@@ -1,0 +1,33 @@
+[project]
+name = "abs-app-builder"
+version = "0.1.0"
+description = "A deployable ABS application-building agent practice project"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "pydantic>=2.9,<3",
+  "uvicorn[standard]>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27,<1",
+  "pytest>=8.3,<9",
+]
+
+[project.scripts]
+abs-agent = "abs_agent.api:main"
+abs-nocodb-probe = "abs_agent.nocodb_probe:main"
+abs-nocodb-canary = "abs_agent.nocodb_canary:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/abs_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

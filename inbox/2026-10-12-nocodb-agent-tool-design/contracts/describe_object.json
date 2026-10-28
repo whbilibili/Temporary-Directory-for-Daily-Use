@@ -1,0 +1,243 @@
+{
+  "name": "describe_object",
+  "contractVersion": "1.0",
+  "status": "proposed_internal_contract",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "context_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "object_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "required": [
+      "context_ref",
+      "object_ref"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "application",
+                  "table",
+                  "dashboard",
+                  "workflow"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "capability_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "details": {
+                "type": "object"
+              },
+              "editable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "object_ref",
+              "kind",
+              "title",
+              "version",
+              "capability_version",
+              "details",
+              "editable"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_ARGUMENT",
+                  "UNSUPPORTED_CAPABILITY",
+                  "NOT_FOUND_OR_FORBIDDEN",
+                  "AUTH_REQUIRED",
+                  "SCOPE_EXPIRED",
+                  "AMBIGUOUS_OBJECT",
+                  "VERSION_CONFLICT",
+                  "PLAN_STALE",
+                  "APPROVAL_REQUIRED",
+                  "IDEMPOTENCY_CONFLICT",
+                  "LIMIT_EXCEEDED",
+                  "RATE_LIMITED",
+                  "TEMPORARY_UNAVAILABLE",
+                  "PARTIAL_FAILURE",
+                  "UNKNOWN_EFFECT"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "safe_next_action": {
+                "type": "string",
+                "enum": [
+                  "fix_input",
+                  "refresh_context",
+                  "choose_candidate",
+                  "read_again",
+                  "replan",
+                  "obtain_authorization",
+                  "wait_then_retry",
+                  "inspect_operation",
+                  "contact_operator"
+                ]
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 300000
+              },
+              "operation_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "details": {
+                "type": "object",
+                "description": "脱敏结构化诊断；不得暴露隐藏对象、凭据或记录自由文本。"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "safe_next_action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "callExample": {
+    "name": "describe_object",
+    "arguments": {
+      "context_ref": "ctx_synthetic",
+      "object_ref": "table_synthetic"
+    }
+  },
+  "successExample": {
+    "ok": true,
+    "request_id": "req_synthetic",
+    "contract_version": "1.0",
+    "data": {
+      "object_ref": "table_synthetic",
+      "kind": "table",
+      "title": "任务",
+      "version": "sv1",
+      "capability_version": "cap_v1",
+      "details": {
+        "fields": [
+          {
+            "field_ref": "field_status_synthetic",
+            "title": "状态",
+            "type": "single_select",
+            "choices": [
+              "待办",
+              "完成"
+            ],
+            "writable": true
+          }
+        ],
+        "views": []
+      },
+      "editable": true
+    }
+  },
+  "errorExample": {
+    "ok": false,
+    "request_id": "req_synthetic_error",
+    "contract_version": "1.0",
+    "error": {
+      "code": "NOT_FOUND_OR_FORBIDDEN",
+      "message": "合成示例：请按错误码恢复，不绕过权限或盲目重试。",
+      "retryable": false,
+      "safe_next_action": "contact_operator"
+    }
+  },
+  "granularityReason": "统一对象详情原子读取；按kind有二级schema，见下文约束；应用不全量返回所有记录。",
+  "acceptance": "工作流定义仅owner/admin；表schema准确；仪表盘组件绑定可追溯。"
+}

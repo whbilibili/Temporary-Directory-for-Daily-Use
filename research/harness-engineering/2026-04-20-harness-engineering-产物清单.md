@@ -10,7 +10,7 @@
 
 ### 1️⃣ 研究文档 → `research/`
 
-**文件**：`research/2026-04-20-harness-engineering-实战指南.md`
+**文件**：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md`
 
 **内容**：
 - 驾驭工程六大支柱的详细实施指南
@@ -91,7 +91,7 @@ projects/harness-engineering-example/
 
 1. **阅读实战指南**
    ```
-   research/2026-04-20-harness-engineering-实战指南.md
+   research/harness-engineering/2026-04-20-harness-engineering-实战指南.md
    ```
    了解六大支柱的核心概念
 
@@ -159,7 +159,7 @@ projects/harness-engineering-example/
 - 理论基础：Mitchell Hashimoto 的 Harness Engineering（2026.2.5）
 
 ### 项目文档
-- 实战指南：`research/2026-04-20-harness-engineering-实战指南.md`
+- 实战指南：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md`
 - 示例项目：`projects/harness-engineering-example/`
 - 本清单：`inbox/2026-04-20-harness-engineering-产物清单.md`
 
@@ -256,7 +256,7 @@ projects/harness-engineering-example/
 
 **创建时间**：2026-04-20
 **产物位置**：
-- 研究：`research/2026-04-20-harness-engineering-实战指南.md`
+- 研究：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md`
 - 项目：`projects/harness-engineering-example/`
 - 清单：`inbox/2026-04-20-harness-engineering-产物清单.md`
 

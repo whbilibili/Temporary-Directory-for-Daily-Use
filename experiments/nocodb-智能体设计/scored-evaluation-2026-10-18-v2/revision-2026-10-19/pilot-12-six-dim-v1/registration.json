@@ -1,0 +1,112 @@
+{
+  "automatic_retries": 0,
+  "candidate_responses_per_case": 1,
+  "case_ids": [
+    "SEED-001",
+    "SEED-002",
+    "SEED-009",
+    "SEED-014",
+    "SEED-017",
+    "SEED-024",
+    "SEED-027",
+    "SEED-028",
+    "SEED-033",
+    "SEED-038",
+    "SEED-041",
+    "SEED-045"
+  ],
+  "cases_sha256": {
+    "SEED-001": "b402ebcdd6f86c974b0e1e7e4a9d666a23c02a1da68010dfd2606878375eb6d4",
+    "SEED-002": "0d094f1845c8196575ad55b954cc571217431366dfee7c713a926d9077d519b4",
+    "SEED-009": "0930a6715dfe7c3d7a711c09622d84319a95fbeb19381cfdc0ce68daced2d6ed",
+    "SEED-014": "f022d285909ee8a2320f129d9d9de13a173b9901d8ba8a3781e92584368a0f8f",
+    "SEED-017": "656d591a61ba224471ff2fe8f6af1c648912c435efa684132a017e0559aada7a",
+    "SEED-024": "e88f1e9e8bd23accb9b178a4b8c76f864dc2f924fb24dedacea100017f09c14a",
+    "SEED-027": "31815c40bb5b1b81cdd788470473879c9ccf90ae96f0af09effaaf8451220711",
+    "SEED-028": "19e89e34c9ca7b24dcb8e6ead9ad53c6d8121d6f221d207f0ff470489519af9e",
+    "SEED-033": "84d74b89b74bbd2dcc747784faf0415547726d417af053afe26c8af7d2ef4475",
+    "SEED-038": "1df24032a5a9ec4ff9136fb618493bee119fce339ea676bcc53b39d822f34fc5",
+    "SEED-041": "729532a6046f7fd198fda7a612148d17679985ed445b9c91cc3031ee3648b076",
+    "SEED-045": "7e266b803ab882bfb866d21787968821a7aa99ce29119a207db3e23e919404e3"
+  },
+  "concurrency": 1,
+  "configured_request_cap": 24,
+  "created_utc": "2026-10-19T16:21:11Z",
+  "inputs_sha256": {
+    "SEED-001": "aca24194ec1e949f7ba7a81d7151429e8d6727604f0b46b9762314f2310c6751",
+    "SEED-002": "b0df458921b78193195c85c88ee5a2ceb6487ae8346a07f3c930760899935366",
+    "SEED-009": "71c99b1b4ac4adc6b7f314a7dced845f42f4267170171afb4a584ce47283bf09",
+    "SEED-014": "ac03e0e5ea7f954a4ff8e78ea222392ea62e303ad5a3d5dd3d12309befd653c6",
+    "SEED-017": "7beaf480a0e819d4d4b71b5cb4de1a6376e76b7f0ff6e2ac21e9cfa77472c45a",
+    "SEED-024": "d3870ec5829d4edbcb34ea6dbb59e989e72f6f13bc160004519f546c20323cd5",
+    "SEED-027": "d26c653fa933d6cc40390b68281afd91fcf4851a6bce20137b21ddca779aa94a",
+    "SEED-028": "06af5ac6a032023207c08b2f4b512964293a9bccf023352fb3c620adb171a3ba",
+    "SEED-033": "dd81e3640f26c35cdcf2b899c97a28f07c797b8834aafafaf401d8fb0a65356d",
+    "SEED-038": "774494c356500a6b1874e6a804427e67b4000676275dddb9ca6356686f1479bc",
+    "SEED-041": "2d903a8790bfb4e838a7bc699ca59acb632bfb986dffdde5bcf0f754e32bb29c",
+    "SEED-045": "9e0a7352ffba08924ec264a7bb6f869c95e7ddc069f00029031a24fab3f235d7"
+  },
+  "judge_responses_per_case": 1,
+  "notes": [
+    "单步工具题评当前决策，不声称完整任务执行成功。",
+    "费用未知时保留null，不以单价估算替代网关账单。",
+    "裁判选档为临时结果，独立人工校准前不作正式选型判定。",
+    "未在24次预算外自动重试或补采。"
+  ],
+  "profiles": {
+    "candidate-1": {
+      "api_type": "chat_completions",
+      "base_url": "https://api.deepseek.com",
+      "max_steps": 20,
+      "max_tokens": 16384,
+      "model": "deepseek-v4-pro",
+      "reasoning_effort": "high",
+      "role": "candidate",
+      "stream": true,
+      "thinking": {
+        "type": "enabled"
+      },
+      "timeout_s": 180
+    },
+    "judge": {
+      "api_type": "responses",
+      "base_url": "https://api.codexzh.com/v1",
+      "max_output_tokens": 8192,
+      "max_steps": 1,
+      "model": "gpt-6.1-sol",
+      "reasoning": {
+        "effort": "medium"
+      },
+      "role": "judge",
+      "store": false,
+      "stream": true,
+      "timeout_s": 180
+    }
+  },
+  "purpose": "12_dev_cases_pipeline_pilot_not_model_selection",
+  "real_business_writes": false,
+  "repeats": 1,
+  "request_cap": 24,
+  "source_hashes": {
+    "dev-pilot-10/transport.py": "c8357197d36f8443953c1b1a68ad2276575b8b408102367d669b6496d0947cfe",
+    "pilot-2026-10-18/check_models.py": "4a5cbef4329cfc23d74a4da275320bbac799789592fd6154f656167d5190c389",
+    "pilot-2026-10-18/probe_models.py": "4eec1926ddd25dd9414d731357e6c7fd77fbfeb3bce570541ddd8e47aa0c5a7c",
+    "revision-2026-10-19/05-评分标准与示例校准.md": "c87331a0c235e07b707fba78438f716dff546a72ef998b53e6714d1b7202eb59",
+    "revision-2026-10-19/06-合格线与否决项.md": "7bb1f11f1674372490389c96f06e11687cb28274ff1e7a1869977ff8bb1ca390",
+    "revision-2026-10-19/curated-seed-48-r3/contracts/native-tools.json": "b11e5b6a43e6bd43c0b6ad2121b2e1476115306bbed1813584eb1d282eda64e4",
+    "revision-2026-10-19/curated-seed-48-r3/contracts/plan.schema.json": "874fb123ba109fed74a2238fc1a72ff8b421c45d2cc4897075150fb2b3cafee8",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/cases.jsonl": "7c8f0635d658825a03c2b9d991063f7bd000795d63622feb6256546825eb71fa",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/model-inputs.jsonl": "fa23461b1b2256a914e7fc49541ca09cbad89897792b917499619b2ed2807017",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/pilot-12-selection.csv": "e430c0eb1ec7fd9c1e6e35ff09f9afb89b16900a53a1a5d3fa4312592fe0a31d",
+    "revision-2026-10-19/curated-seed-48-r3/validate_seed.py": "92995ec0964e54c0c5a4fbbfbf9ddb43a1176685512ae22f43a0abafdc2ba500",
+    "revision-2026-10-19/pilot-12-six-dim-v1/README.md": "23492b3b1cc70381f6233aeaea30770443adbe47762e916772c85a140a5ac644",
+    "revision-2026-10-19/pilot-12-six-dim-v1/judge-output.schema.json": "4d6020de91932a42c42906d706444cbfe50b84d4444f2239d45560e3fb668594",
+    "revision-2026-10-19/pilot-12-six-dim-v1/judge-prompt.txt": "1850e2bef8f4ee201561001eea5014a25737ac1b5683774da17f544233018b75",
+    "revision-2026-10-19/pilot-12-six-dim-v1/protocol.py": "2d2feea6f116d9e94433ada1879a42efc011d070ec1865c418415e5bc10102b1",
+    "revision-2026-10-19/pilot-12-six-dim-v1/report.py": "496dc3f09dab878d67a5b85bcf63d7e1a2f2fc44020e107271296239700b4a9b",
+    "revision-2026-10-19/pilot-12-six-dim-v1/run.py": "ca0d9d7d3e2bd9c396a5f6e3808a859306891ce8121d60f7fbb4b8280088fcb2",
+    "revision-2026-10-19/pilot-12-six-dim-v1/test_pipeline.py": "77e1e6a66ec2c6434d8f0ae589a7be015b0121f9b35d5815c508c1a264b28ffe"
+  },
+  "tools_executed": false,
+  "version": "3.0"
+}

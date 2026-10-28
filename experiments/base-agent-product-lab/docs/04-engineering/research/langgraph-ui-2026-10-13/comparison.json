@@ -1,0 +1,1990 @@
+{
+  "date": "2026-10-13",
+  "scope": "官方文档与公开仓库选型研究；未安装六个候选或执行兼容性POC",
+  "frameworks": [
+    {
+      "name": "Open WebUI",
+      "type": "完整聊天工作台",
+      "license": "新版 Open WebUI License；v0.6.6+ 官方明确非 OSI-approved",
+      "stars_snapshot": "155,215（API）",
+      "langgraph_connection": "官方 Pipelines 示例或兼容聊天 API / Pipe 桥接；不是直接连接 LangGraph Server 即获得完整 graph UI。",
+      "positioning": "带账号、知识库与模型管理的一站式 AI 工作台，以适配层承载 LangGraph。",
+      "best_for": "成熟聊天产品、团队账号、RAG、语音；已有部署、接受品牌条款。",
+      "not_for": "严格 OSI / 无条件白标，或需要原生图状态与审批恢复的业务产品。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生",
+              "detail": "聊天支持 SSE，实时协调还使用 Socket.IO / WebSocket；不能说全链路只有一种协议。",
+              "sources": [
+                "OW18",
+                "OW4"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "原生",
+              "detail": "模型选择与多模型比较；支持 Ollama 与兼容接口。",
+              "sources": [
+                "OW0"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "原生",
+              "detail": "搜索标题/消息/标签；置顶、归档、标签及文件夹。",
+              "sources": [
+                "OW3"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "有条件",
+              "detail": "捕获 provider usage、管理员 token 分析；费用需按模型费率计算，非供应商精确账单。",
+              "sources": [
+                "OW15"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "原生+配置",
+              "detail": "STT、TTS 和语音入口；引擎与权限需配置。",
+              "sources": [
+                "OW16"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "有条件",
+              "detail": "支持 think 标签和 reasoning 类流字段折叠展示；外部图事件需映射。",
+              "sources": [
+                "OW5",
+                "OW2"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生+桥接",
+              "detail": "本体工具有执行展示与结果；外接图中的名称、参数、结果须映射成可识别事件。",
+              "sources": [
+                "OW4"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "实验性",
+              "detail": "Tool Approval 默认关闭，可 Allow/Deny；只覆盖工作台自身的工具执行，不自动拦截外部图内部动作。",
+              "sources": [
+                "OW4"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "原生+边界",
+              "detail": "用户 Memory 跨聊天；与 LangGraph Store / checkpoint 不是同一存储，需要确定主事实源。",
+              "sources": [
+                "OW6"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "原生",
+              "detail": "Automations 支持重复调度与自定义 RRULE；不是标准 Cron 表达式，外接图执行语义待测。",
+              "sources": [
+                "OW7"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "原生",
+              "detail": "本地账号与用户隔离。",
+              "sources": [
+                "OW8"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "原生",
+              "detail": "Admin / User / Pending、组、资源与功能权限。",
+              "sources": [
+                "OW8"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "原生+配置",
+              "detail": "支持 OAuth / OIDC、SSO 和 LDAP。",
+              "sources": [
+                "OW8",
+                "OW9"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：中",
+              "detail": "优先 OIDC；只有 JWT 时由可信网关验证后注入身份头。需用户映射与边界防伪，不能直接复用任意 JWT。",
+              "sources": [
+                "OW9"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "额外服务",
+              "detail": "知识文件与预览可用；执行工作区的文件树/编辑接 Open Terminal，非本体单容器能力。",
+              "sources": [
+                "OW12",
+                "OW10"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "额外服务 / PTY未确认",
+              "detail": "Open Terminal 提供交互 shell 的 Terminal Pane 和 WebSocket；本轮未核验底层 PTY 实现。",
+              "sources": [
+                "OW11"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "未确认专用面板",
+              "detail": "可以经工具执行 git；独立 Open WebUI Computer 产品不算本体 Git 状态面板。",
+              "sources": [
+                "OW17"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "原生+配置",
+              "detail": "知识库、上传、RAG / Full Context、混合检索与引用；索引和向量存储需配置。",
+              "sources": [
+                "OW12"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "原生+配置",
+              "detail": "有联网搜索能力；需要搜索供应商或自托管搜索服务。",
+              "sources": [
+                "OW4"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "SvelteKit + Python/FastAPI；默认 SQLite，生产扩展可用 PostgreSQL；向量库另计。",
+              "sources": [
+                "OW0",
+                "OW13"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "官方支持",
+              "detail": "Docker 与 Kubernetes/Helm；额外 Pipelines / Open Terminal 是独立服务。",
+              "sources": [
+                "OW14",
+                "OW2",
+                "OW17"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "有条件",
+              "detail": "共享 PostgreSQL、Redis 实时协调、向量库和文件存储；默认 SQLite / 本地向量目录不应直接复制成多副本。",
+              "sources": [
+                "OW13"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LibreChat",
+      "type": "完整聊天与 Agent 工作台",
+      "license": "MIT",
+      "stars_snapshot": "约45.6k（GitHub页面）",
+      "langgraph_connection": "有自带 Agent 系统；可通过自定义兼容 endpoint 承载外部 Agent，但不等于现成的任意 LangGraph Deployment 直连客户端。",
+      "positioning": "开源多用户聊天与 Agent 产品，账号、用量、知识、工具和调度较完整。",
+      "best_for": "希望替代完整聊天产品、复用多用户与治理，且接受桥接自研 Agent。",
+      "not_for": "只想给现有图换一个薄前端，或不愿引入 MongoDB、搜索、RAG 等额外服务。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生",
+              "detail": "聊天 SSE；新的 Agents 可恢复流支持独立订阅与 Redis 跨实例恢复。",
+              "sources": [
+                "LC16"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "原生",
+              "detail": "多供应商 / 模型选择与 Agents 配置；外接图由兼容 endpoint 映射为模型。",
+              "sources": [
+                "LC0",
+                "LC1"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "原生 / 部分未确认",
+              "detail": "消息搜索、置顶、归档、项目分类；当前任意标签 UX 未单独核实，不与 Projects 等同。",
+              "sources": [
+                "LC3"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "原生+配置",
+              "detail": "usage / Transactions / balance；实时上下文与费用可开启，费用默认隐藏，自定义模型须配置费率。",
+              "sources": [
+                "LC4"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "原生+配置",
+              "detail": "浏览器或外部 STT / TTS；具体 provider 和浏览器能力决定可用性。",
+              "sources": [
+                "LC5"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "原生+模型条件",
+              "detail": "实时 reasoning 区块与标签；需要模型输出可用 reasoning。",
+              "sources": [
+                "LC2"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生+桥接",
+              "detail": "自带 Agents 有工具活动、细节和结果；外部图经兼容 endpoint 后的事件完整性须验证。",
+              "sources": [
+                "LC2",
+                "LC1"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "原生+配置",
+              "detail": "Ask User / toolApproval 可审批、拒绝、改参数；部署级默认关闭，外部图需要自己的执行前门控。",
+              "sources": [
+                "LC2"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "原生+配置",
+              "detail": "User Memory，需启用配置及权限；可共享或按 Agent 分区。外接图读取关系需接通。",
+              "sources": [
+                "LC6"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "实验性",
+              "detail": "Scheduled Chats 默认关闭，支持五字段 Cron 与时区、运行历史；调度的是保存的 LibreChat Agent。",
+              "sources": [
+                "LC7"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "原生",
+              "detail": "账号、用户隔离、管理入口。",
+              "sources": [
+                "LC9"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "原生",
+              "detail": "角色权限与 Agent / MCP 等资源 ACL。",
+              "sources": [
+                "LC8"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "原生+配置",
+              "detail": "OAuth2/OIDC、SSO、LDAP/AD；也提供 SAML 配置。",
+              "sources": [
+                "LC9",
+                "LC10",
+                "LC11"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：中",
+              "detail": "已有 OIDC issuer 可复用令牌路径；纯私有 JWT 需要认证适配、用户映射与 ACL，不能仅共用签名密钥。",
+              "sources": [
+                "LC11"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "部分+实验性服务",
+              "detail": "上传与 Artifact 面板原生；attached Code workspace 支持文件操作/变更记录，需要额外执行服务，不是完整 IDE 文件树。",
+              "sources": [
+                "LC12"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "Shell可接 / PTY未确认",
+              "detail": "attached worker 可运行 Bash，terminal-style trace 不等于可交互 PTY；未核实成熟原生 PTY 面板。",
+              "sources": [
+                "LC12"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "部分 / 专用状态未确认",
+              "detail": "可配置 Git author、执行 Git；没有据此确认专门 branch/status/diff 面板。",
+              "sources": [
+                "LC12"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "原生界面+服务",
+              "detail": "RAG API / File Search 与文档上传；自托管 RAG 服务与向量数据库需部署。",
+              "sources": [
+                "LC13"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "原生+配置",
+              "detail": "内置 Web Search，搜索/抓取/重排服务按配置接入。",
+              "sources": [
+                "LC14"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "React/TypeScript + Node.js；MongoDB；可选 Meilisearch；RAG API 与 PostgreSQL/pgvector 为独立部分。",
+              "sources": [
+                "LC0",
+                "LC17"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "官方Docker / K8s需配置",
+              "detail": "Compose 可用；容器可部署 K8s，存储和外部依赖仍需自建配置，未核验某一官方 Helm 发行。",
+              "sources": [
+                "LC17",
+                "LC18"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "有条件",
+              "detail": "官方 Redis 支持缓存、会话和跨副本流；Cron + 人审需共享流与持久 checkpoint，不能只扩前端 Pod。",
+              "sources": [
+                "LC15",
+                "LC7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chainlit",
+      "type": "Python 对话应用框架",
+      "license": "Apache-2.0",
+      "stars_snapshot": "12,513（API）",
+      "langgraph_connection": "官方 Python 示例直接调用 LangGraph graph.stream，配 callback / Message / Step；不是原样消费现有自定义 SSE。",
+      "positioning": "用 Python 把 LangGraph 快速变成带过程展示和交互提问的聊天应用。",
+      "best_for": "快速本地验证、Python 团队、工具过程展示、内部原型。",
+      "not_for": "高度定制 Next.js 业务产品，或要求开箱即用的完整 RBAC / 工作区 IDE。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生",
+              "detail": "浏览器链路基于 WebSocket / Socket.IO；Message / Step 可 stream_token，上游 LLM SSE 是另一段链路。",
+              "sources": [
+                "CL2",
+                "CL3",
+                "CL12"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "组件+开发",
+              "detail": "Chat Profiles / Settings 可选择模型或 Agent，开发者实现实际模型路由。",
+              "sources": [
+                "CL5"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "部分",
+              "detail": "配置数据层和认证后可搜索/恢复历史；置顶、归档未确认；Step tags/metadata 不等于成熟会话标签管理。",
+              "sources": [
+                "CL6",
+                "CL3"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "需开发 / 未确认默认显示",
+              "detail": "本轮未找到开箱即用的统一聊天 Token / 费用面板；可记录 LLM metadata 后自建展示和费率计算。",
+              "sources": [
+                "CL3",
+                "CL13"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "入口+开发",
+              "detail": "麦克风音频流回调与语音示例；需实现音频处理/STT，非自动带模型转写服务。",
+              "sources": [
+                "CL10"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "可实现",
+              "detail": "Step 支持流式、嵌套与中间步骤展示；专用 thinking 字段需要回调映射。",
+              "sources": [
+                "CL3"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生组件+配置",
+              "detail": "Step 有名称、input、output；输入默认不显示，需设置 show_input，callback可呈现工具步骤。",
+              "sources": [
+                "CL3",
+                "CL1"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "原生交互原语+开发",
+              "detail": "AskActionMessage 等等待确认/取消；把它放在危险工具之前并接 checkpoint / resume，策略仍由应用实现。",
+              "sources": [
+                "CL4"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "后端实现",
+              "detail": "历史持久化不等于跨会话语义记忆；记忆检索由 LangGraph Store/自建后端提供。",
+              "sources": [
+                "CL6"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "需外部调度",
+              "detail": "未确认内置 Cron 管理产品；由应用调度器或基础设施触发 Agent。",
+              "sources": [
+                "CL13"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "支持配置",
+              "detail": "启用认证并设置唯一 user identifier，可隔离历史。",
+              "sources": [
+                "CL7",
+                "CL6"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "需开发",
+              "detail": "用户 metadata / 条件 Chat Profile 可做角色限制；未提供完整 RBAC 管理产品。",
+              "sources": [
+                "CL5",
+                "CL7"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "部分原生",
+              "detail": "支持 OAuth 和 Header Auth；SSO 可经 provider 接入；未确认直接 LDAP 配置。",
+              "sources": [
+                "CL7",
+                "CL9"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：低到中",
+              "detail": "Header callback验证现有JWT并返回 User，再同步所有数据层与工具权限；应用承担身份可信性。",
+              "sources": [
+                "CL8"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "显示组件 / 工作区需开发",
+              "detail": "有文件/PDF/图表等 Elements 和上传；不是服务器工作区文件浏览与编辑。",
+              "sources": [
+                "CL10",
+                "CL3"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "需开发",
+              "detail": "未核实原生服务器 PTY；代码展示或可执行函数不是浏览器终端。",
+              "sources": [
+                "CL13"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "需开发",
+              "detail": "未核实原生 Git 状态面板。",
+              "sources": [
+                "CL13"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "上传原生 / RAG后端自建",
+              "detail": "支持文档附件；检索、向量库、知识管理由 LangGraph/LangChain 或应用实现。",
+              "sources": [
+                "CL10",
+                "CL1"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "需工具接入",
+              "detail": "联网搜索由自定义 tool 提供，不是现成内置搜索产品。",
+              "sources": [
+                "CL1",
+                "CL13"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "Python/FastAPI + React/TypeScript + Socket.IO；数据层可选 SQLAlchemy/Postgres/SQLite、DynamoDB，文件存储单独配置。",
+              "sources": [
+                "CL12",
+                "CL11"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "可部署",
+              "detail": "官方给 Docker 运行注意事项；K8s可自行部署容器，但本轮未核验官方完整 Helm 方案。",
+              "sources": [
+                "CL2"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "有条件 / Redis方案未确认",
+              "detail": "官方要求 WebSocket 会话亲和；持久 DB 不自动共享活跃内存会话，未确认内置 Redis 即可无状态扩容。",
+              "sources": [
+                "CL2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CopilotKit",
+      "type": "嵌入产品的 Agent UI + Runtime",
+      "license": "MIT 核心；Intelligence 商业平台另计",
+      "stars_snapshot": "37,978（API）",
+      "langgraph_connection": "官方 LangGraph adapter；自托管 FastAPI 可用 ag-ui-langgraph 暴露 AG-UI。现有自定义 SSE 不自动兼容。",
+      "positioning": "面向业务应用的人机协作、工具卡片、共享状态和生成式 UI 开发栈。",
+      "best_for": "AppSpec 预览/表单/确认卡片、Agent与业务页面共享状态，接受协议适配和部分自建基础设施。",
+      "not_for": "希望装一个容器就获得免费完整账号、会话、知识库与运维产品。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生协议+适配",
+              "detail": "通常 HTTP/SSE 的 AG-UI 事件；协议可拓展其他传输，当前不是依赖 Socket.IO。",
+              "sources": [
+                "CK1",
+                "CK9"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "需应用路由",
+              "detail": "支持多个 Agent/后端模型；不是完整模型管理平台，模型选择和授权自行配置。",
+              "sources": [
+                "CK1"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "核心需自建 / 平台增强",
+              "detail": "开源核心传 threadId；自建列表、搜索/置顶/标签。Rich Threads有归档等，但属于Intelligence，不与自建DB即插即用等同。",
+              "sources": [
+                "CK6",
+                "CK7"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "需开发",
+              "detail": "模型 usage 可经后端事件接出；本轮未核实开源 chat 自带统一费用/账单 UI。",
+              "sources": [
+                "CK2"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "组件+配置",
+              "detail": "当前官方 Voice支持runtime转写；需转写服务配置与供应商支持，非无依赖免费语音。",
+              "sources": [
+                "CK4"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "原生+事件条件",
+              "detail": "v2 reasoning专用消息与折叠卡片；上游必须发相应 reasoning事件，不会推导模型隐藏思维。",
+              "sources": [
+                "CK3"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生",
+              "detail": "默认工具渲染及自定义工具 renderer，可展示执行、参数和返回。",
+              "sources": [
+                "CK2"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "可实现 / 版本门槛",
+              "detail": "useHumanInTheLoop 提供确认卡片；图interrupt仍需后端暂停/恢复。当前Python文档同时有说明与“不支持”提示，视为兼容性冲突，必须锁版本POC。",
+              "sources": [
+                "CK5"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "后端自建 / 平台另计",
+              "detail": "开源可用 LangGraph checkpointer / Store，自行决定会话与语义记忆；Intelligence User Memories不算免费核心。",
+              "sources": [
+                "CK6",
+                "CK10"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "后端自建",
+              "detail": "本轮未确认开源核心内置 Cron；由运行时调度 Agent，别把平台或其他产品功能算进 UI。",
+              "sources": [
+                "CK0",
+                "CK1"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "宿主提供",
+              "detail": "核心库无完整用户账号产品，使用宿主应用身份。",
+              "sources": [
+                "CK8"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "宿主提供",
+              "detail": "角色、工具权限和资源所有权由业务后端实施。",
+              "sources": [
+                "CK8"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "宿主/商业平台",
+              "detail": "React核心通过宿主接SSO/OAuth；无独立LDAP目录；Intelligence企业能力另计。",
+              "sources": [
+                "CK8",
+                "CK10"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：低到中",
+              "detail": "官方 headers透传 Bearer JWT；Runtime / FastAPI验签与所有权校验，避免把token放可见图状态。",
+              "sources": [
+                "CK8"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "业务组件需开发",
+              "detail": "能渲染卡片/内容/生成式UI；无通用服务器工作区文件树。",
+              "sources": [
+                "CK2"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "需额外执行层",
+              "detail": "没有据此核实核心内置 PTY；接终端服务与隔离运行时。",
+              "sources": [
+                "CK0"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "需开发",
+              "detail": "业务工具可取 Git 状态，专用面板自行建设。",
+              "sources": [
+                "CK0"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "附件组件+后端",
+              "detail": "支持多模态输入；知识库/RAG ingestion与检索由 Agent后端建设。",
+              "sources": [
+                "CK1",
+                "CK4"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "后端工具",
+              "detail": "联网检索由 LangGraph工具接入，不是自带搜索平台。",
+              "sources": [
+                "CK2"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "React/TypeScript + Copilot Runtime（Node等server适配）+ Python/FastAPI/LangGraph；核心不规定数据库。",
+              "sources": [
+                "CK1",
+                "CK8"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "自托管可容器化 / 平台另计",
+              "detail": "核心随宿主应用做Docker/K8s；Intelligence自托管Helm/企业部署不能当免费核心。",
+              "sources": [
+                "CK10"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "需整体设计",
+              "detail": "前端静态资源易扩；Runtime、stream、checkpoint、thread所有权与Redis协调需要应用/Agent服务实现，平台托管另计。",
+              "sources": [
+                "CK6",
+                "CK10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "assistant-ui",
+      "type": "React 对话 UI 组件与 Runtime adapters",
+      "license": "MIT 核心；Assistant Cloud 单独产品",
+      "stars_snapshot": "约12.5k（GitHub页面）",
+      "langgraph_connection": "有 LangGraph / LangChain React / AG-UI adapter；也可用 LocalRuntime / ExternalStoreRuntime 适配当前 FastAPI SSE。",
+      "positioning": "把成熟聊天交互组件嵌入自己的 React 产品，同时保留自研 Agent 与账号后端。",
+      "best_for": "保留当前 Next.js / FastAPI；快速替换自写聊天细节，加入业务工具卡片和AppSpec预览。",
+      "not_for": "希望开箱即用账号、RBAC、知识库、Cron、终端和完整运维。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生+适配",
+              "detail": "支持流式；LangGraph adapter常用SDK事件，自建SSE可通过模型/外部store adapter映射，不能只换URL。",
+              "sources": [
+                "AU1",
+                "AU2"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "组件+应用路由",
+              "detail": "模型选择 UI 可组合；实际模型清单、路由与权限来自应用后端。",
+              "sources": [
+                "AU6",
+                "AU1"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "原语+存储适配",
+              "detail": "有多线程/归档等生命周期适配；远程持久列表需自建adapter或Cloud。搜索、置顶、标签需补，不能当成现成聊天平台。",
+              "sources": [
+                "AU3"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "组件/metadata +开发",
+              "detail": "可接usage/上下文组件，但需后端提供数据；未确认统一原生货币计费与供应商账单。",
+              "sources": [
+                "AU9"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "原生组件+adapter",
+              "detail": "有 Dictation / Speech adapters与麦克风组件；浏览器或外部STT可配置。",
+              "sources": [
+                "AU8"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "原生+数据条件",
+              "detail": "Reasoning / ChainOfThought 可折叠实时展示模型提供内容与工具步骤。",
+              "sources": [
+                "AU7"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生组件",
+              "detail": "Tool fallback、tool group和自定义renderer支持名称、args、result/status；数据必须正确转换。",
+              "sources": [
+                "AU6",
+                "AU9"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "原生组件+后端",
+              "detail": "有 Approval UI / interrupt-resume教程；后端必须在执行前暂停并持久化，卡片不能自动识别所有危险动作。",
+              "sources": [
+                "AU4",
+                "AU5"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "后端实现",
+              "detail": "自建持久历史和LangGraph Store可实现跨会话记忆；Cloud历史持久化不等于语义Memory。",
+              "sources": [
+                "AU3"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "需外部调度",
+              "detail": "React库无独立Cron执行系统；调用后端调度API可自行做界面。",
+              "sources": [
+                "AU1"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "宿主提供",
+              "detail": "账号认证与用户隔离由宿主应用/后端完成，核心不是多用户产品。",
+              "sources": [
+                "AU1",
+                "AU10"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "宿主提供",
+              "detail": "RBAC与资源所有权自己实现。",
+              "sources": [
+                "AU1"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "宿主提供",
+              "detail": "接已有SSO/OAuth体系；无核心LDAP登录服务器。",
+              "sources": [
+                "AU1",
+                "AU10"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：低到中",
+              "detail": "在fetch/adapter或同源API附JWT，由FastAPI验签；无需替换已有账号库，需开发服务端权限。",
+              "sources": [
+                "AU1",
+                "AU9"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "附件展示 / 工作区需开发",
+              "detail": "有文件附件、预览和业务卡片；不自带服务器文件树/通用编辑器。",
+              "sources": [
+                "AU6",
+                "AU9"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "需额外服务",
+              "detail": "无已核实原生PTY，需要终端组件与执行服务。",
+              "sources": [
+                "AU1"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "需开发",
+              "detail": "没有开箱即用Git状态工作区；自定义工具renderer可呈现Git信息。",
+              "sources": [
+                "AU9"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "上传组件+后端",
+              "detail": "附件处理adapter可接上传；RAG/知识库索引、ACL和检索需后端实现。",
+              "sources": [
+                "AU9"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "需工具接入",
+              "detail": "有工具显示能力，不内置搜索provider或搜索业务。",
+              "sources": [
+                "AU6"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "TypeScript/React，常嵌入Next.js；数据库与Agent服务自选，Assistant Cloud非必选。",
+              "sources": [
+                "AU0",
+                "AU1"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "随宿主部署",
+              "detail": "可随Next.js应用容器化和部署K8s；核心是npm库，非完整多服务发行包。",
+              "sources": [
+                "AU0"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "需后端实现",
+              "detail": "静态前端可扩；thread store、用户隔离、Agent checkpoint和Redis由宿主设计。",
+              "sources": [
+                "AU1",
+                "AU3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agent Chat UI",
+      "type": "LangChain 官方参考应用",
+      "license": "MIT",
+      "stars_snapshot": "3,214（API）",
+      "langgraph_connection": "直连实现 LangGraph Server / Agent Server API 的服务，要求 graph消息键。普通 FastAPI /api/chat 不能直接当Deployment URL。",
+      "positioning": "开箱验证 LangGraph 运行、工具调用、中断和状态分支的官方聊天应用。",
+      "best_for": "已有标准Agent Server，想最快展示/调试自己的图，而非完整企业聊天产品。",
+      "not_for": "坚持当前自定义SSE又不适配协议，或需要成熟多用户/知识库/模型市场产品。",
+      "dimensions": [
+        {
+          "dimension": "核心对话能力",
+          "rows": [
+            {
+              "item": "流式与协议",
+              "status": "原生+服务协议",
+              "detail": "LangGraph SDK实时流，标准部署通常SSE；协议版本需与Agent Server匹配。",
+              "sources": [
+                "AG1",
+                "AG2"
+              ]
+            },
+            {
+              "item": "多模型切换",
+              "status": "主要切换graph",
+              "detail": "可配置Deployment URL与Graph/Assistant ID；模型选择由图配置，不是多供应商模型管理台。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "会话搜索 / 置顶 / 归档 / 标签",
+              "status": "部分 / 未确认高级项",
+              "detail": "支持threads/中断线程及状态分支；未确认完整搜索/置顶/归档/标签产品能力。",
+              "sources": [
+                "AG1",
+                "AG2"
+              ]
+            },
+            {
+              "item": "Token / 费用",
+              "status": "需开发",
+              "detail": "本轮未核验原生Token费用展示；可从模型metadata加组件，账单仍自建。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "语音输入",
+              "status": "未确认原生",
+              "detail": "本轮未核验默认语音输入；需要扩展输入与音频后端。",
+              "sources": [
+                "AG2"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "Agent 特有能力",
+          "rows": [
+            {
+              "item": "Thinking 展示",
+              "status": "未确认专用thinking",
+              "detail": "能流式展示消息和工具；默认专用reasoning折叠块未核实，不能把tool轨迹当全部思维。",
+              "sources": [
+                "AG1",
+                "AG2"
+              ]
+            },
+            {
+              "item": "工具名称 / 参数 / 返回结果",
+              "status": "原生",
+              "detail": "官方明确开箱渲染tool calls和tool results，支持定制消息可见性。",
+              "sources": [
+                "AG1"
+              ]
+            },
+            {
+              "item": "危险操作确认",
+              "status": "原生+图条件",
+              "detail": "自动识别interrupts，提供人审交互；危险策略和执行前暂停由图实现。",
+              "sources": [
+                "AG1",
+                "AG3"
+              ]
+            },
+            {
+              "item": "持久化跨会话记忆",
+              "status": "Agent后端负责",
+              "detail": "threads与checkpoints可持久，跨会话语义记忆仍需Agent Store；UI不是Memory引擎。",
+              "sources": [
+                "AG1",
+                "AG2"
+              ]
+            },
+            {
+              "item": "Cron / 定时任务",
+              "status": "后端能力",
+              "detail": "UI无已核实Cron面板；Agent Server是否提供任务调度需独立核验许可/部署。",
+              "sources": [
+                "AG2"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "用户与权限",
+          "rows": [
+            {
+              "item": "多用户",
+              "status": "生产需自建",
+              "detail": "参考应用的API连接/密钥不是完整用户账户系统；生产需代理、认证与thread隔离。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "RBAC",
+              "status": "需自建",
+              "detail": "未提供完整RBAC管理台；后端所有权/工具权限另做。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "SSO / OAuth2 / LDAP",
+              "status": "需自建",
+              "detail": "业务SSO/OAuth/LDAP未内置，生产代理或Agent Server auth集成。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "自研 JWT 集成成本",
+              "status": "工程推断：中",
+              "detail": "README有生产代理与自定义auth路径；接JWT还需建立用户到thread授权，成本不止添加请求头。",
+              "sources": [
+                "AG2"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "文件与工作区",
+          "rows": [
+            {
+              "item": "文件浏览 / 编辑面板",
+              "status": "Artifacts面板",
+              "detail": "支持右侧生成内容/产物panel，不是服务器文件树和通用编辑器。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "Web 终端 / PTY",
+              "status": "需额外服务",
+              "detail": "未核验原生交互PTY；需自建终端与执行层。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "Git 状态感知",
+              "status": "需开发",
+              "detail": "未核验原生Git状态面板；需业务工具及组件。",
+              "sources": [
+                "AG2"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "知识与搜索",
+          "rows": [
+            {
+              "item": "RAG / 文档上传",
+              "status": "后端Agent负责",
+              "detail": "生成式UI可展示结果；上传/RAG检索与知识库管理不是现成平台能力。",
+              "sources": [
+                "AG1",
+                "AG2"
+              ]
+            },
+            {
+              "item": "原生联网搜索",
+              "status": "后端工具",
+              "detail": "由图提供search工具，UI展示，不内置搜索provider。",
+              "sources": [
+                "AG1"
+              ]
+            }
+          ]
+        },
+        {
+          "dimension": "部署与扩展",
+          "rows": [
+            {
+              "item": "前后端 / 数据库",
+              "status": "已核实",
+              "detail": "Next.js/React/TypeScript；Agent Server另部署，UI不带业务数据库。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "Docker / Kubernetes",
+              "status": "自行容器化",
+              "detail": "可容器化并部署K8s；没有从此确认免费生产Agent Server发行/Helm许可。",
+              "sources": [
+                "AG2"
+              ]
+            },
+            {
+              "item": "水平扩展 / Redis",
+              "status": "需后端实现",
+              "detail": "UI可多副本；线程、执行任务、数据库/Redis与auth由Agent服务承担。",
+              "sources": [
+                "AG2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "OW0",
+      "title": "Open WebUI 仓库",
+      "url": "https://github.com/open-webui/open-webui",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW1",
+      "title": "Open WebUI 许可说明",
+      "url": "https://docs.openwebui.com/license/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW2",
+      "title": "官方 LangGraph Pipeline 示例",
+      "url": "https://github.com/open-webui/pipelines/blob/main/examples/pipelines/integrations/langgraph_pipeline/README.md",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW3",
+      "title": "会话历史与搜索",
+      "url": "https://docs.openwebui.com/features/chat-conversations/chat-features/history-search/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW4",
+      "title": "工具与 Tool Approval",
+      "url": "https://docs.openwebui.com/features/extensibility/plugin/tools/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW5",
+      "title": "Reasoning Models",
+      "url": "https://docs.openwebui.com/features/chat-conversations/chat-features/reasoning-models/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW6",
+      "title": "Memory",
+      "url": "https://docs.openwebui.com/features/chat-conversations/memory/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW7",
+      "title": "Automations",
+      "url": "https://docs.openwebui.com/features/chat-conversations/chat-features/automations/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW8",
+      "title": "认证与访问",
+      "url": "https://docs.openwebui.com/features/authentication-access/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW9",
+      "title": "SSO 与可信身份头",
+      "url": "https://docs.openwebui.com/features/authentication-access/auth/sso/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW10",
+      "title": "Open Terminal 文件面板",
+      "url": "https://docs.openwebui.com/features/open-terminal/file-browser/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW11",
+      "title": "Open Terminal 终端面板",
+      "url": "https://docs.openwebui.com/features/open-terminal/terminal-pane/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW12",
+      "title": "知识库",
+      "url": "https://docs.openwebui.com/features/workspace/knowledge/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW13",
+      "title": "水平扩展",
+      "url": "https://docs.openwebui.com/getting-started/advanced-topics/scaling/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW14",
+      "title": "Kubernetes",
+      "url": "https://docs.openwebui.com/deployment/kubernetes/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW15",
+      "title": "使用分析",
+      "url": "https://docs.openwebui.com/features/administration/analytics/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW16",
+      "title": "聊天功能与语音",
+      "url": "https://docs.openwebui.com/features/chat-conversations/chat-features/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW17",
+      "title": "Open Terminal 生态与产品边界",
+      "url": "https://docs.openwebui.com/ecosystem/open-terminal/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "OW18",
+      "title": "聊天性能与流式",
+      "url": "https://docs.openwebui.com/troubleshooting/performance/",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC0",
+      "title": "LibreChat 仓库及许可证",
+      "url": "https://github.com/LibreChat-AI/LibreChat",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC1",
+      "title": "自定义兼容接口",
+      "url": "https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/custom_endpoint",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC2",
+      "title": "Agents 的推理与工具、人审",
+      "url": "https://www.librechat.ai/docs/features/agents",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC3",
+      "title": "侧栏、置顶与归档",
+      "url": "https://www.librechat.ai/docs/features/navigation",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC4",
+      "title": "Token 与费用",
+      "url": "https://www.librechat.ai/docs/configuration/token_usage",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC5",
+      "title": "语音设置",
+      "url": "https://www.librechat.ai/docs/configuration/stt_tts",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC6",
+      "title": "User Memory",
+      "url": "https://www.librechat.ai/docs/features/memory",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC7",
+      "title": "Scheduled Chats",
+      "url": "https://www.librechat.ai/docs/features/scheduled_chats",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC8",
+      "title": "Access Control",
+      "url": "https://www.librechat.ai/docs/features/access_control",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC9",
+      "title": "认证",
+      "url": "https://www.librechat.ai/docs/configuration/authentication",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC10",
+      "title": "LDAP",
+      "url": "https://www.librechat.ai/docs/configuration/authentication/ldap",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC11",
+      "title": "OAuth2 / OIDC",
+      "url": "https://www.librechat.ai/docs/configuration/authentication/OAuth2-OIDC",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC12",
+      "title": "Code Interpreter 与 attached environments",
+      "url": "https://www.librechat.ai/docs/features/code_interpreter",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC13",
+      "title": "RAG API",
+      "url": "https://www.librechat.ai/docs/features/rag_api",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC14",
+      "title": "Web Search",
+      "url": "https://www.librechat.ai/docs/features/web_search",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC15",
+      "title": "Redis",
+      "url": "https://www.librechat.ai/docs/configuration/redis",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC16",
+      "title": "Resumable Streams",
+      "url": "https://www.librechat.ai/docs/features/resumable_streams",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC17",
+      "title": "官方 Compose 服务组成",
+      "url": "https://github.com/LibreChat-AI/LibreChat/blob/main/docker-compose.yml",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "LC18",
+      "title": "远程部署",
+      "url": "https://www.librechat.ai/docs/remote",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL0",
+      "title": "Chainlit 仓库、Apache2 及维护说明",
+      "url": "https://github.com/Chainlit/chainlit",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL1",
+      "title": "LangChain / LangGraph 集成",
+      "url": "https://docs.chainlit.io/integrations/langchain",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL2",
+      "title": "部署、WebSocket 与 session affinity",
+      "url": "https://docs.chainlit.io/deploy/overview",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL3",
+      "title": "Step 名称、输入输出与流式",
+      "url": "https://docs.chainlit.io/api-reference/step-class",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL4",
+      "title": "AskActionMessage",
+      "url": "https://docs.chainlit.io/api-reference/ask/ask-for-action",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL5",
+      "title": "Chat Profiles",
+      "url": "https://docs.chainlit.io/api-reference/chat-profiles",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL6",
+      "title": "聊天历史",
+      "url": "https://docs.chainlit.io/data-persistence/history",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL7",
+      "title": "认证入口",
+      "url": "https://docs.chainlit.io/authentication/overview",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL8",
+      "title": "Header Auth",
+      "url": "https://docs.chainlit.io/authentication/header",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL9",
+      "title": "OAuth",
+      "url": "https://docs.chainlit.io/authentication/oauth",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL10",
+      "title": "多模态、麦克风与文件上传",
+      "url": "https://docs.chainlit.io/advanced-features/multi-modal",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL11",
+      "title": "SQLAlchemy Data Layer",
+      "url": "https://docs.chainlit.io/data-layers/sqlalchemy",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL12",
+      "title": "官方源码中的技术栈地图",
+      "url": "https://github.com/Chainlit/chainlit/blob/main/AGENTS.md",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CL13",
+      "title": "官方文档索引（功能范围核查）",
+      "url": "https://docs.chainlit.io/llms.txt",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK0",
+      "title": "CopilotKit 仓库及 MIT",
+      "url": "https://github.com/CopilotKit/CopilotKit",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK1",
+      "title": "LangGraph Python / FastAPI Quickstart",
+      "url": "https://docs.copilotkit.ai/langgraph-python/quickstart?agent=bring-your-own",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK2",
+      "title": "Tool Rendering",
+      "url": "https://docs.copilotkit.ai/langgraph-python/generative-ui/tool-rendering",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK3",
+      "title": "Reasoning",
+      "url": "https://docs.copilotkit.ai/langgraph-python/generative-ui/reasoning",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK4",
+      "title": "Voice",
+      "url": "https://docs.copilotkit.ai/langgraph-python/voice",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK5",
+      "title": "Human-in-the-loop 概览（含能力提示冲突）",
+      "url": "https://docs.copilotkit.ai/langgraph-python/human-in-the-loop",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK6",
+      "title": "自建会话持久化边界",
+      "url": "https://docs.copilotkit.ai/ag2/threads-self-managed",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK7",
+      "title": "Rich Threads / Intelligence",
+      "url": "https://docs.copilotkit.ai/langgraph-python/threads",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK8",
+      "title": "JWT / 自托管认证接入",
+      "url": "https://docs.copilotkit.ai/langgraph-typescript/auth",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK9",
+      "title": "AG-UI 官方客户端传输",
+      "url": "https://www.npmjs.com/package/@ag-ui/client",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "CK10",
+      "title": "Intelligence 自托管与商业边界",
+      "url": "https://www.copilotkit.ai/blog/copilotkit-enterprise-intelligence-platform",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU0",
+      "title": "assistant-ui 仓库与 MIT",
+      "url": "https://github.com/assistant-ui/assistant-ui",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU1",
+      "title": "Runtime 架构与自定义后端",
+      "url": "https://www.assistant-ui.com/docs/runtimes/concepts/architecture",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU2",
+      "title": "LangGraph Streaming",
+      "url": "https://www.assistant-ui.com/docs/runtimes/langgraph/streaming",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU3",
+      "title": "LangGraph Threads 自建与云持久化",
+      "url": "https://www.assistant-ui.com/docs/runtimes/langgraph/threads",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU4",
+      "title": "Interrupts / checkpoints",
+      "url": "https://www.assistant-ui.com/docs/runtimes/langgraph/interrupts",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU5",
+      "title": "Approval UI 教程",
+      "url": "https://www.assistant-ui.com/docs/runtimes/langgraph/tutorial/part-3",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU6",
+      "title": "组件与附件 / 语音 / 工具",
+      "url": "https://www.assistant-ui.com/components",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU7",
+      "title": "ChainOfThoughtPrimitive",
+      "url": "https://www.assistant-ui.com/docs/api-reference/primitives/chain-of-thought",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU8",
+      "title": "Speech / Dictation adapters",
+      "url": "https://www.assistant-ui.com/docs/api-reference/voice/speech-dictation",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU9",
+      "title": "适配器接口",
+      "url": "https://www.assistant-ui.com/docs/api-reference/adapters",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AU10",
+      "title": "Cloud 身份与产品范围",
+      "url": "https://www.assistant-ui.com/docs/cloud/concepts",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AG0",
+      "title": "Agent Chat UI 仓库与 MIT",
+      "url": "https://github.com/langchain-ai/agent-chat-ui",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AG1",
+      "title": "官方 Agent Chat UI 说明",
+      "url": "https://docs.langchain.com/oss/python/langchain/ui",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AG2",
+      "title": "README / 服务连接 / 生产代理 / artifacts",
+      "url": "https://github.com/langchain-ai/agent-chat-ui/blob/main/README.md",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    },
+    {
+      "id": "AG3",
+      "title": "人审 UI 源码目录",
+      "url": "https://github.com/langchain-ai/agent-chat-ui/tree/main/src/components/thread/agent-inbox",
+      "checked_at": "2026-10-13",
+      "type": "official_documentation_or_repository",
+      "credibility": "一手资料；功能是否进入具体稳定版本仍需确认"
+    }
+  ]
+}

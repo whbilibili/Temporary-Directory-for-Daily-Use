@@ -1,0 +1,119 @@
+### [Current Focus]
+用户已报告“需求与缺陷管理-Agent对照”模拟数据验收无问题，记录FACTS L26，未独立绑定执行链。当前转入工具评测方案：RELATION-TOOL-EVAL-V1八题准备完成，尚未运行或评分；不扩展任意应用编辑。模型只生成Schema，工具调用由代码编排，不能把执行结果当模型选工具准确率。
+R04首次用户实测失败：用户确认并实际新建应用，将需求表命名为“需求表（旧表）”，代替对已有目标的受控操作。先补原始输入、对象ID和trace，再判断细分归因；不以修改提示词掩盖服务端范围缺口。
+2026-10-16 APP-008 completed：动态应用每表1—5条合成数据预览、独立审批、追加/关联、后台状态及原数据哈希保护/回读核验已接入。454测试/Ruff和前端typecheck/lint/build通过，四表真实只读预检12记录/12关联通过；没有真实写入。下一步用户在/design已完成应用下预览并明确确认；T103保持in-progress。人员留空，必填人员拒绝，每表追加后100条上限。以下为历史交接。
+2026-10-15用户确认当前动态方案符合初稿设计，评审门已通过；见session14。尚未启动通用执行任务，不新增模型调用或业务写入。下一步定义动态Schema审批/MCP映射/实态核验；具体写入仍需冻结方案确认，T103保持in-progress。
+2026-10-15 APP-006 completed：用户质疑固定模板后改为动态建模优先，决策0008留痕；/design真实模型按通用Schema自主输出1—4表，Python校验编译，无平台调用或写入票据。真实1表/3表、澄清及网页2表生成，27专项/419全量、Ruff和前端typecheck/build通过。语义缺口见DYNAMIC-DESIGN-SMOKE，不称准确率；下一步用户评审再做通用执行适配，T103仍in-progress。
+2026-10-15 APP-005真实修改验收补证：用户确认新增字段；实际执行的是后续run 0ded4d84-d76f-40e7-ad85-d48a73e40d22，两步骤成功且记录的8项实态检查全通过。原1ee3ed07预览未批准。本轮仅核对既存记录并更新文档，无业务写入；见session12。下一步最小任务评测/失败证据与求职表达，T103仍in-progress。
+2026-10-15 APP-005工程completed：已有应用追加固定修复说明字段，独立差异确认/旧快照防漂移/数据关联保护/未知防重放；392pytest与Ruff、前端typecheck/build通过。真实模型与MCP只读预览已通过，变更run 1ee3ed07-f00c-4995-87ec-f5cd9f1167fc等待用户批准；实际写入未测，T103仍in-progress。见session11，不重建当前应用。
+2026-10-15 APP-004 completed：真实模型固定两表预览、网页确认/拒绝、隔离Base创建及状态/核验可见；真实拒绝零执行，已观察到网页批准任务8步及67项核验通过。380后端测试、Ruff、前端typecheck/build通过。详见session10；T103仍in-progress，下一步创建后修改场景，不扩展工作流/仪表盘。
+2026-10-15最小模型复核：DeepSeek官方文档确认`deepseek-flash`仍有效且状态页正常；当前账号`GET /models`为HTTP 200并返回`deepseek-flash`、`deepseek-v4-pro`，`GET /user/balance`也返回`is_available=true`。但两模型在显式关闭thinking、最多8/32 token的最小生成请求中均20秒`ReadTimeout`，故障位于生成调度/网络链路，不是余额、模型名、BM25或RAG切片。官方允许生成请求排队保持连接、最长10分钟才关闭，但不符合本Demo的60秒体验目标。live smoke新增安全的`error_type`诊断字段；91项专项与Ruff通过，完整live smoke仍在检索后收到后端60秒超时并失败，结束`init.sh --skip-test`通过。不改模型配置、不提高超时掩盖问题，T111保持in_progress。
+2026-10-15续跑KB-001/T111：`init.sh --skip-test`通过；本地后端/前端状态均HTTP 200，知识库`configured=true/state=ready`，BM25真实查询命中5个官方chunk。真实RAG在检索后超过全局60秒，普通真实模型smoke同时出现`incomplete chunked read`，当前证据指向上游模型调用延迟/断流而非检索故障。未改代码，T111保持in_progress；下一次先做最小模型连通性复核，不以增加RAG重试掩盖外部故障。
+2026-10-15核心执行清单v2完成：依据官方工业界资料将路线调整为事实/价值→人机协同→任务规格/工具→受控执行→本地纵向闭环→评测→RAG次案例→求职材料。原清单降为能力库存；工作流/仪表盘首版二选一，多智能体、全量工具和完整平台不作投递前置。当前只补阶段0三项事实与职责矩阵，不恢复编码。
+2026-10-15职责收敛v0.1完成：按产品结果划分场景与人机协同、任务与工具治理、知识与RAG、Agent平台与质量基础设施四模块；本人面试主责收敛到前两项，RAG作为协作/本地补证，运行时和多智能体等归为Bots底座。组织建议为一个端到端业务DRI加模块协作，不按技术名词机械拆PM岗位。
+2026-10-15自然语言创建应用场景v0.1完成：记录结构化澄清、Schema规划确认、原子执行、终态校验、异步锁定交付及本人澄清/高危确认/Skill/Prompt贡献；用官方资料完成有限类比，明确OpenAPI不等于消除风险、当前计划版本冻结不等于永久不可变、无证据不称自动回滚。下一步确认3项事实后画架构图v0.1。
+2026-10-15用户要求暂停编码并从公司实际经历重新推进：T111保留in_progress但暂停执行。事实账本新增单主Agent、ReAct+状态机、RAG工具化、Bots底座归属、待核验质量机制及Plan-and-Execute/人类断点边界；执行清单改为先做历史事实链和架构图，再选择性恢复本地验证。
+2026-10-14用户要求启用知识库：KB-001/T111 in_progress，复用官方tables/fields两页，哈希核验/重新入库后配置BM25并验证真实模型与引用/拒答；不扩大到完整同步或向量质量。
+2026-10-14 OWUI-001/T110 completed：现有后端接入OpenWebUI，localhost:3000选择「本地 Agent · LangGraph」。用户正常登录手动导入启用，确认两轮56000→28000、3→1与OWUI-TEST上下文正确；过滤访问日志create/toggle/chat两次均HTTP200。专项82/全量324/Ruff、直接Pipe真实模型smoke、容器可达/实例化通过；结束init --skip-test通过（149链接/11任务）。见session11。
+管理员Key未配置，但手工接入已实际验收，不再以Key作为完成前提。未运行认证安装/API smoke或浏览器自动化；教程知识库disabled，真实RAG展示/质量仍待验证；写审批保留3100入口，不引入Deep Agents。
+原RAG-001～010工程完成，T108质量仍in-progress。当前无pending任务，后续按用户范围定义一个原子任务，不自动扩大RAG评测或迁移运行时。
+
+### [Key Decisions]
+- 2026-10-13：采用单体、串行 harness。`tasks/feature_list.json` 管工作台里程碑，当前文件同目录的 feature-list 管 T108 原子工程任务，不是重复状态源。
+- 2026-10-13：采用受控 Agentic RAG。教程/混合问题强制至少一次检索；模型可改写 query 并补检索一次；最多两次，无真实引用则拒答。
+- 2026-10-13：官方英文 Markdown 是唯一事实源；中文用于提问和回答。同步优先 `llms.txt`/sitemap + 页面 `.md`，不手工复制、不公开提交全量快照。
+- 2026-10-13：向量层计划为 Qdrant Local + FastEmbed，BM25 是基线和降级路径；不在 LangGraph 内通过 Shell/npm CLI 调检索。
+- 2026-10-13：RAG 配置默认关闭且加载无副作用；首版知识库 ID 固定为 `nocodb-official-docs`，query ≤500 字符、top_k 1..10，运行目录为项目 `.runtime/rag`。
+- 2026-10-13：同步器只接受两个官方发现入口和 `https://nocodb.com/docs/` 页面；使用 ETag/Last-Modified 条件请求与内容 SHA-256 双重去重，manifest 和快照均原子替换，单页失败保留上一版并标记 stale。
+- 2026-10-14：**任何 embedding 调用（含构造期的维度探针）都必须包成 `VectorUnavailable`**。`embedder_dim()` 原先在 `_ensure_collection` 里裸调，模型失败会抛原始 `RuntimeError`，直接绕过降级契约——降级链静默失效。
+- 2026-10-14：**Qdrant Local 对 storage 目录持独占文件锁**。同一路径开第二个 client 会抛 `AlreadyLocked`，必须先调 `close()`。测试里凡「建索引再重开」都要显式关闭。
+- 2026-10-14：**向量检索用的是确定性哈希 embedder，不是语义模型**。它只验证管道可跑通，**不能回答「向量能否跨语言」**。实测中它在英文精确查询上反而错（`link column` 命中 workflow），因为哈希无语义。真实跨语言结论必须用真实多语言模型重测。
+- 2026-10-14：**RRF 公式的一个反直觉特性**（已锁进回归测试）：k=60 时 `1/61 + 1/63 > 2/62`，即「单侧第一 + 单侧第三」胜过「双侧第二」。别以为「稳定中游」一定赢。
+- 2026-10-13：RAG-003 切块规则——chunk 块首拼接标题路径（外部实测 Hit@1 提升最大项）；代码围栏与列表项视为原子块，超长段落只按空行切；`chunk_id` 由 document_id + heading_path + ordinal + 正文哈希得出，故重复运行完全一致；跳过一级标题时沿用最近的已知父级，不臆造父节点。
+- 2026-10-13：切块只认 H1 作为文档标题，无 H1 即拒绝入库（无标题层级则无溯源路径）；域名/路径白名单复用 `SourceMetadata` 校验器，避免两层规则漂移。
+- 2026-10-13：**必须用 `BM25Plus` 而非 `BM25Okapi`**。本机实测：两文档仅其一匹配时，Okapi 返回 `[0.0, 0.0]`，Plus 返回 `[2.197, 4.262]`。Okapi 的 IDF 在词条出现在多数文档时为负，会把小语料上唯一匹配的 chunk 静默压成 0 分。回归测试已锁定该行为。
+- 2026-10-13：**RAG-004 不要实现 query 英译**（`docs/decisions/0006`）。只做字符 bigram + `terms.json` 术语映射。英译延后到 RAG-009 作为第四实验变量；理由是默认开启会掩盖跨语言鸿沟这一核心实验对象，且把检索问题变成模型能力问题。
+- 2026-10-14：外部会话的完成声明必须做边界反证。RAG-003 曾允许 `../snapshot_path` 读取运行目录外文件，并接受伪造 content_hash / 非法 fetched_at；现已在入库前拒绝并由 3 条回归测试锁定。
+- 2026-10-14：RAG-004 的 CJK bigram 实现方向相反，`tokenize('关联字段') == []`；RAG-005 对合法 `top_k=6..10` 抛错、保留已删除 Qdrant 点，且尚未实现 FastEmbed。三项都已有独立实测，不得以旧测试全绿覆盖。
+- 2026-10-14：RAG-004 已修复。tokenizer 只对连续 CJK 片段生成重叠 bigram；标点和 Latin 是边界，单个 CJK 字符因不构成 bigram而忽略。术语映射仍是独立、可关闭的跨语言增强，不把 CJK bigram 误写成中英翻译能力。
+- 2026-10-14：RAG-005 生产默认模型选 `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`（FastEmbed 0.9.0，384 维，多语言，Apache-2.0）。collection 身份绑定模型名称、维度与名称哈希；同名 collection 维度不符直接降级，禁止混用向量。
+- 2026-10-14：Qdrant 持久化重开必须先对账当前 chunk ID 并删除旧点；hybrid 的双路候选深度为 `min(top_k * 2, 10)`，公共 top_k 契约仍为 1..10。
+- 2026-10-14：RAG-006 工具边界约定——校验失败与检索失败的公开异常一律 `raise ... from None`，事件载荷不含内部异常文本与本地路径；检索异常在信任边界盲捕 `Exception` 并以 `noqa: BLE001` 标注，这是有意设计而非疏漏。
+- 2026-10-14：RAG-007 策略图约定——classifier/assessor/answerer 三个模型侧可调用全部注入（测试零 LLM 调用）；分类失败/未知意图保守默认 docs_qa；retry 上限在条件边代码判断而非提示词；引用与本轮真实命中求交，零有效即拒答；nocodb_action 只交接不答题，图内无写执行节点。
+- 2026-10-14：**变异反证必须确认变异真的能被执行路径触达**。RAG-007 初版「上限」测试的 assessor 桩只请求一次 retry，`<=` 变异因此逃逸；改为连续两次 retry 请求后变异即被捕获。变异测试不红，先怀疑测试而非实现。
+- 2026-10-14：**「测试全绿」不等于验收完成**。RAG-006 上一会话遗留 17 项测试全过但 5 处 Ruff 错误未修。验收四件套缺一不可：专项测试、全量测试、Ruff、至少一个失败用例（变异反证）。
+
+### [Blockers & Solutions]
+- ~~旧 RAG-PRD 仍把“用户提供中文语料”和 Q0/Q1 写成阻塞项~~ **已解决**（2026-10-13 第七轮）：裁决见 `docs/decisions/0005-语料与翻译方案.md`——官方英文 Markdown 为唯一事实源，中文只作 query 与回答语言，翻译在生成环节，不建翻译语料库。PRD 已同步至 v0.5，Q0/Q1 关闭，R-1/R-7 消解。
+- FastEmbed 首次使用可能需要下载模型。RAG-005 必须先以 fixture 测离线失败降级；任何联网下载都需单独记录，不能让 RAG-001 被它阻塞。
+- NocoDB robots 允许抓取不等于获得再发布许可。全量正文只存在本地运行目录，仓库仅放最小测试 fixture 和来源元数据。
+- 父级 Git 工作区已有大量与本项目无关的改动和未跟踪文件。禁止清理、重置或把它们纳入本任务。
+- `IngestionSummary` 只承载计数与拒绝原因，**不返回 chunk 载荷**；chunk 体积大，调用方应读 `chunks.jsonl`。测试若需要 chunk 必须读文件。
+- **本机网络下载极慢（实测约 22 KB/s）**。11.8 MiB 的 grpcio 需要约 9 分钟。之前误判「装不上qdrant」是因为没等够——**以后遇到大依赖，放后台跑并给足超时，不要提前宣布失败**。判断可安装性应看 PyPI 是否有预编译 wheel，而非实际下载速度。
+- Qdrant 客户端在解释器关停时会在 `__del__` 抛 `ImportError: sys.meta_path is None`，属上游噪音，**不影响退出码**（实测为 0），测试套件也不受影响。
+
+### [Next Steps]
+1. 阅读REPORT.md与session09，确认10项工程验收与T108质量验收的区别。
+2. 若用户继续授权开发，围绕RAG-EVAL-001或实际模型/人工信度/网页展示定义一个任务，先写依赖、范围、验收及verification。
+3. 初始化next=none为当前预期；不自动添加未授权外部写入或后台任务。
+4. 真实实验必须使用固定snapshot和实际embedding/模型；缺失权重降级不能冒充向量质量。
+5. Q2拒答阈值/Q4人工信度仍开放；有真实引用不等于内容支撑，不把合成成绩用于履历。
+
+### [Verified vs Unverified]
+已验证：RAG-003 31 项、RAG-004 40 项、RAG-005 47 项、RAG-006 17 项、RAG-007 24 项、RAG-008 22 项专项通过；最新 RAG-008 verification 含审批回归共 46 项，全量 256 项；Ruff、依赖锁与 init.sh 通过。top_k 全边界、Qdrant 删除旧点、模型/维度绑定、FastEmbed 离线缺失降级、工具事件、强制检索/上限/拒答均有测试。SSE 真实引用、轨迹关联会话/请求、普通聊天降级、无自动写入、生命周期释放、超时释放锁均通过；RAG-006～008 均做过变异反证。详见 sessions/2026-10-14-07.md。
+
+**未验证（勿当成已通过）**：
+- 已完成两页官方真实同步/12chunk入库/BM25读取，全文仅在.runtime/rag-smoke/official；全站覆盖、语义质量仍未验证，合成评测不代表官方语料成绩
+- **向量跨语言能力无结论** —— 用的是确定性哈希 embedder（无语义），实测在英文精确查询 `link column` 上反而错
+- FastEmbed 0.9.0 已安装并接入，但真实模型权重未下载，跨语言召回能力仍无结论
+- RAG 图与 SSE/API 已实现且离线验证；真实外部模型 RAG 闭环未验证，前端引用卡片/状态展示未实现，分数拒答阈值仍待评测
+- **合成 fixture 的命中率数字不可对外引用**
+
+### [RAG-010 Handoff]
+- scripts/rag_smoke.py --offline连续两次16项检查通过，引用校验变异被捕获；同步→切块→真实索引→TestClient SSE全链路，BM25零命中、降级、多轮、planner零调用、Qdrant重开与篡改拒绝均验证。
+- 完整bash init.sh通过288项后端/Ruff/前端typecheck/build；脚本单独Ruff通过。当前模型调用0、NocoDB写入0。
+- 官方默认前三页中bases.md真实404，初次和重试报告保留；显式offset1/limit2选择tables/fields，两轮unchanged2、failed0，hash/入库/读取通过。
+- robots允许/，请求至少1秒，HTTPS官方白名单，不跟随重定向。源无ETag，重复仍下载正文再核hash。日期/URL/hash/HTTP状态见evals/results/nocodb-rag-v1.json。
+- 运行全文和逐题query/答案/引用只留.runtime；仓库摘要只含来源/hash和合成检查/统计；REPORT明确实验与历史公司经历分开。
+- 本轮必要范围扩展为FACTS/状态清单/PLANS与session交接。真实LLM、语义embedding质量、人工一致性、矛盾版本/翻译偏差、网页引用展示均未完成，T108不标done。
+
+### [RAG-009 Handoff]
+- 最新验收：32项专项、288项全量后端测试、Ruff、初始化通过；指标虚高变异被独立手算测试捕获。
+- 固定7条英文合成片段与18题，各split6题；默认只跑dev。三策略同registry/corpus，gold不传入模型，原始与英译query明确保留。
+- `python -m agent_server.rag.evaluate` 输出本地 `.runtime/rag-evaluation/report.json`；dev-raw.json/dev-mapped.json为本轮两次实测证据，reserved只结构校验，未用它调参或给质量结论。
+- 查询/答案/引用片段在评测报告中本地持久化，与聊天不落query日志的约定不同；不会写业务checkpoint。
+- Recall为gold召回比例宏平均，Hit@5另报，MRR限top5；无答案不参与召回分母，误拒率单列，零分母null。引用有效率仅验证命中归属/URL/片段。
+- 默认哈希embedding/extractive生成不是语义效果；cached/live/--translate显式选择，真实模型英译本轮未执行，失败不回退。降级/错误独立标记。
+- dev-06有button关键词但问轨道力学，策略有命中仍回答；所有原样向量/混合无答案题也回答。保留失败，不制造拒答率通过。
+- 必要范围扩展：README运行说明、PRD Q2/Q4边界、FACTS/状态/问题记录/session收口；未修改生产策略图或检索器。
+
+### [RAG-008 Handoff]
+- live 模型通过 CompatibleModel.complete_json 执行分类/补查判断/回答，不配置业务工具；测试用 MockTransport，未消费外部模型额度。
+- 生命周期读取 RAG_RUNTIME_DIR/chunks.jsonl，校验来源；索引复用，关停 close；FastEmbed 仅用 RAG_RUNTIME_DIR/models 既有权重，缺失降级 BM25。
+- query/命中片段仅在本次 SSE，不持久化 checkpoint/日志；会话内存只保留用户消息和最终答案。
+- nocodb_action/mixed 只返回既有规划入口 handoff，用户另行提交审批；RAG 不直接调用 planning 图。
+- 除 metadata 三个代码文件，README/FACTS/STATUS/active/T108 清单/session 的收口更新为必要文档扩展；旧日期历史保留，最新入口已同步。
+2026-10-15: Completed static architecture review of the user-provided HAP MCP App Builder skill. Added a reference review and refined career checklist phases 2-5 with readable-plan/executable-AppSpec separation, capability ownership matrix, three-state separation, orchestrator-owned transitions, dependency joins, and resume idempotency. No HAP MCP call, company-history inference, or coding resumed.
+
+2026-10-15: Started the application-creation career case. Corrected the unverified historical Agent task-spec claim, closed remaining history gaps as explicit unknowns, froze the test-project/defect-management scenario, and added the manual-baseline brief. Next action is the real local NocoDB manual baseline; no Agent coding resumed.
+
+2026-10-15: Manual baseline reviewed: user-reported 1064 seconds, approximate 140+ interactions, 2 tables and 7 records visible. Added baseline review and proposed Agent plan; status-label and severity-sort differences retained as development cases. Next: status semantics and relationship cardinality, then AppSpec. No Agent performance claim or external write.
+
+2026-10-15: Domain clarification received: handled=fixed; defect belongs to a requirement; requirements may span projects. Added readable plan and logical AppSpec v1 for requirements+defects, retained original baseline with comparison caveats. Next: capability verification and tool mapping; no external write.
+
+2026-10-15: User approved product plan v1. Added seven-tool domain contract and static runtime gap assessment. Next: read-only live MCP schema/capability probe; no business writes or implementation performed.
+
+2026-10-15: Live read-only MCP probe succeeded outside sandbox. Field options and view/filter/sort schemas inspected; required-field enforcement and explicit enum/null ordering remain gaps. No business reads or writes. Capability report added; next: missing-capability evidence and isolated behavior validation design.
+
+2026-10-15 APP-001 completed: strict two-table validation and side-effect-free domain compiler, eight ordered steps plus approval fingerprint. 43 targeted/approval regression tests, Ruff and CLI passed. User accepts Agent-only required checks and native sorting. Next define APP-002 for approval/execution and verified ID resolution; no business writes or UI/model integration yet. T108/KB status unchanged.
+
+2026-10-15 APP-002 completed: durable approval/execution kernel with trusted-owner checks, plan/binding fingerprints, single-use tokens, references, per-run file lock and checkpoint before effects. 59 offline/regression tests and Ruff passed. Fake adapter only, no MCP writes/HTTP/UI or terminal grader; final status executed_unverified. Next APP-003 real adapter and target/user preflight, preserving GuardedWriter. KB/T108 quality unchanged.
+
+2026-10-15 connection update: user-provided local MCP credentials saved only in ignored backend/.env. Read-only tools/list returned 71 direct tools and five schema categories resolved. No business mutation, no permission/model/base_id changes; running-process reload not verified. APP-003 remains next.
+
+2026-10-15 updated credential: createBase granted. Explicitly authorized isolated container created through GuardedWriter with idempotency key; getBase verified ID/name/workspace. Base pe9nkrio1e1s0o3, workspace wwvuume0. No tables/records created. APP-003 must reuse this base and bind revised plan, not replay create_app. No secrets in versioned documents; old NOCODB_BASE_ID unchanged.
+
+2026-10-15 APP-003 completed: existing base bound into plan hash; MCP adapter scopes each operation to approved started step/owner/base, opt-in GuardedWriter writes preserve legacy defaults. Real 2 tables, mo relation, filtered/sorted grid and 2+5 synthetic records created; paused after 5 steps and resumed in new process without duplicate creation. 67 snapshot checks passed, 373 backend tests/Ruff passed. Next APP-004 natural-language + visible approval integration; no efficiency or full-demo claim.
+
+2026-10-16 APP-007 completed: dynamic model proofs are HMAC-bound to the original schema and expiry; preview binds trusted owner/workspace and persists an access-scoped approval run. Generic 1–4 table plans map to allowlisted MCP operations, require explicit approval, checkpoint before effects, reject replay/target drift/concurrent runs, and resume in bounded batches. Read-back verifies base/table/field types, choices, display fields, many-to-one links, and empty records. 434 backend tests, Ruff, frontend typecheck/build, and tamper/expiry/unknown-outcome falsification passed. Real dynamic creation remains user-approved and was not auto-triggered.
+

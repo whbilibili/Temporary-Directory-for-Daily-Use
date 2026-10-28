@@ -1,0 +1,385 @@
+{
+  "name": "aggregate_records",
+  "contractVersion": "1.0",
+  "status": "proposed_internal_contract",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "context_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "table_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "schema_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "filter": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "eq",
+                    "neq",
+                    "gt",
+                    "gte",
+                    "lt",
+                    "lte",
+                    "in",
+                    "is_null"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 100
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field_ref",
+                "operator"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "all"
+        ],
+        "additionalProperties": false
+      },
+      "metrics": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "count",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ]
+            },
+            "field_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "alias",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 10
+      },
+      "group_by": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "minItems": 0,
+        "maxItems": 2
+      },
+      "max_groups": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      }
+    },
+    "required": [
+      "context_ref",
+      "table_ref",
+      "schema_version",
+      "metrics"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "query_hash": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "schema_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "consistency": {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "snapshot"
+                ]
+              }
+            },
+            "required": [
+              "groups",
+              "truncated",
+              "query_hash",
+              "schema_version",
+              "consistency"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_ARGUMENT",
+                  "UNSUPPORTED_CAPABILITY",
+                  "NOT_FOUND_OR_FORBIDDEN",
+                  "AUTH_REQUIRED",
+                  "SCOPE_EXPIRED",
+                  "AMBIGUOUS_OBJECT",
+                  "VERSION_CONFLICT",
+                  "PLAN_STALE",
+                  "APPROVAL_REQUIRED",
+                  "IDEMPOTENCY_CONFLICT",
+                  "LIMIT_EXCEEDED",
+                  "RATE_LIMITED",
+                  "TEMPORARY_UNAVAILABLE",
+                  "PARTIAL_FAILURE",
+                  "UNKNOWN_EFFECT"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "safe_next_action": {
+                "type": "string",
+                "enum": [
+                  "fix_input",
+                  "refresh_context",
+                  "choose_candidate",
+                  "read_again",
+                  "replan",
+                  "obtain_authorization",
+                  "wait_then_retry",
+                  "inspect_operation",
+                  "contact_operator"
+                ]
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 300000
+              },
+              "operation_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "details": {
+                "type": "object",
+                "description": "脱敏结构化诊断；不得暴露隐藏对象、凭据或记录自由文本。"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "safe_next_action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "callExample": {
+    "name": "aggregate_records",
+    "arguments": {
+      "context_ref": "ctx_synthetic",
+      "table_ref": "table_synthetic",
+      "schema_version": "sv1",
+      "metrics": [
+        {
+          "alias": "total",
+          "op": "count"
+        }
+      ],
+      "max_groups": 20
+    }
+  },
+  "successExample": {
+    "ok": true,
+    "request_id": "req_synthetic",
+    "contract_version": "1.0",
+    "data": {
+      "groups": [
+        {
+          "keys": {},
+          "values": {
+            "total": 10
+          }
+        }
+      ],
+      "truncated": false,
+      "query_hash": "synthetic_aggregate_hash",
+      "schema_version": "sv1",
+      "consistency": "live"
+    }
+  },
+  "errorExample": {
+    "ok": false,
+    "request_id": "req_synthetic_error",
+    "contract_version": "1.0",
+    "error": {
+      "code": "LIMIT_EXCEEDED",
+      "message": "合成示例：请按错误码恢复，不绕过权限或盲目重试。",
+      "retryable": false,
+      "safe_next_action": "fix_input"
+    }
+  },
+  "granularityReason": "任务级统计，固定支持的指标组合；不返回大量明细。",
+  "acceptance": "同口径参考查询一致；时间区/空值口径明确；超分组量标截断。"
+}

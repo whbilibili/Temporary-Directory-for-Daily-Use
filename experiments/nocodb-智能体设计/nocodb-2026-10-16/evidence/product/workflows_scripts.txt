@@ -1,0 +1,335 @@
+Source: https://nocodb.com/docs/workflows/scripts
+Fetched: 2026-10-16
+
+Scripts
+Product
+Workflows
+Interfaces
+Apps
+APIs & MCP
+Self Hosting
+Changelog
+Search Docs...
+⌘ K
+YouTube
+X
+LinkedIn
+Go to App
+Product
+Workflows
+Interfaces
+Apps
+APIs & MCP
+Self Hosting
+Changelog
+Workflows
+Scripts
+API Reference
+Examples
+Changelog
+AI tools
+Connect your AI agent
+Copy as Markdown
+Claude
+Ask Claude
+OpenAI
+Ask ChatGPT
+On this page
+Overview
+Key Features
+Getting Started
+Script Structure
+Core Concepts
+Scripts
+Docs
+Scripts
+Scripts
+Overview
+NocoDB Scripts is an automation engine. You write JavaScript code that works with your NocoDB projects. Use scripts to automate workflows, do complex operations, transform data and connect to external services. You do all of this in the NocoDB interface.
+Scripts are available from the NocoDB Plus plan on the cloud, and with the Enterprise license in self-hosted environments. On NocoDB Cloud, script runs execute in a managed sandbox and consume
+credits
+based on execution time.
+Key Features
+JavaScript Environment
+: Write and run JavaScript code in NocoDB.
+Database Access
+: Query tables and views. Create, update and delete records.
+User Interaction
+: Collect input from users with interactive prompts.
+External Integration
+: Connect to third-party services through HTTP requests.
+External Package Imports
+: Import and use NPM packages from a CDN (for example, lodash and dayjs).
+Visual Output
+: Show results as formatted tables, markdown and more.
+TypeScript Support
+: Get code completion and type checking in the script editor.
+Getting Started
+To create your first script:
+In the left sidebar, click
++ Create New
+.
+Select
+Script
+from the dropdown menu. You can also select a template to start with a predefined structure.
+In the pop-up modal, give your script a name and a description. These help you identify its purpose.
+Write your JavaScript code in the script editor. Use the built-in
+API
+to work with your NocoDB project, tables and records. NocoDB saves your changes automatically.
+Click the ▶️ button to run your script.
+Script Structure
+A typical NocoDB script has this pattern:
+// 1. Get input from user for interactive scripts
+const
+table
+=
+await
+input.
+tableAsync
+(
+'Select a table to analyze:'
+);
+const
+field
+=
+await
+input.
+fieldAsync
+(
+'Which field would you like to analyze?'
+, table);
+// 2. Perform operations with enhanced query capabilities
+const
+query
+=
+await
+table.
+selectRecordsAsync
+({
+fields: [field.name],
+sorts: [{ field: field.name, direction:
+'asc'
+}],
+pageSize:
+100
+});
+// 3. Process records with rich cell value handling
+let
+count
+=
+0
+;
+let
+totalRecords
+=
+query.records.
+length
+;
+// Handle pagination if there are more records
+while
+(query.hasMoreRecords) {
+await
+query.
+loadMoreRecords
+();
+totalRecords
+=
+query.records.
+length
+;
+}
+// Count non-empty values
+for
+(
+const
+record
+of
+query.records) {
+const
+value
+=
+record.
+getCellValue
+(field.name);
+if
+(value
+!==
+null
+&&
+value
+!==
+undefined
+&&
+value
+!==
+''
+) {
+count
+++
+;
+}
+}
+// 4. Display formatted output with progress
+output.
+markdown
+(
+`# Field Analysis Results`
+);
+output.
+text
+(
+`Field: ${
+field
+.
+name
+} (${
+field
+.
+type
+})`
+);
+output.
+text
+(
+`Total records analyzed: ${
+totalRecords
+}`
+);
+output.
+text
+(
+`Records with values: ${
+count
+}`
+);
+output.
+text
+(
+`Empty records: ${
+totalRecords
+-
+count
+}`
+);
+output.
+text
+(
+`Fill rate: ${
+((
+count
+/
+totalRecords
+)
+*
+100
+).
+toFixed
+(
+1
+)
+}%`
+);
+// 5. Show sample values in a table
+if
+(count
+>
+0
+) {
+const
+sampleData
+=
+query.records
+.
+filter
+(
+record
+=>
+record.
+getCellValue
+(field.name)
+!==
+null
+)
+.
+slice
+(
+0
+,
+5
+)
+.
+map
+(
+record
+=>
+({
+'Record ID'
+: record.id,
+'Value'
+: record.
+getCellValueAsString
+(field.name)
+}));
+output.
+markdown
+(
+'## Sample Values'
+);
+output.
+table
+(sampleData);
+}
+Core Concepts
+Project Object
+: The entry point to your database (
+base
+).
+Tables and Views
+: Access the structure of your project.
+Records
+: Work with individual data entries.
+Fields
+: Define the structure of your tables.
+RecordQueryResult
+: Handle paginated query results, with advanced loading options.
+Collaborators
+: Work with user data.
+Session
+: Access the current user context and session information.
+Input
+: Collect user input with interactive prompts and file uploads.
+Output
+: Show formatted results as text, markdown, tables and progress indicators.
+API Integration
+: Connect to external services and NocoDB's REST APIs.
+External Packages
+: Import and use NPM packages.
+Last updated on
+October 9, 2026
+Latest product updates?
+See Changelog
+Stay in the loop? Follow us on
+LinkedIn
+LinkedIn
+·
+YouTube
+YouTube
+·
+X
+X
+Ask NocoAI
+
+OUTLINKS
+/docs/apis-and-mcp
+/docs/apis-and-mcp/mcp
+/docs/apps
+/docs/changelog
+/docs/interfaces
+/docs/product
+/docs/product/workspaces/credits
+/docs/self-hosting
+/docs/workflows
+/docs/workflows/scripts
+/docs/workflows/scripts/api-reference
+/docs/workflows/scripts/changelog
+/docs/workflows/scripts/examples

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>序 · AI 产品经理工作台</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="工作台首页"><span class="seal">序</span><span>产品工作台<small>AI PRODUCT STUDIO</small></span></a>
+  <div class="side-label">工作空间 <button id="new-project" class="icon-button" aria-label="新建项目">＋</button></div>
+  <nav id="projects" aria-label="项目列表"></nav>
+  <div class="side-note"><span class="signal"></span> 本地 Harness 已就绪<p>把问题变成产品，<br>让每一步都有据可循。</p><small>文件 · Skills · 持久状态<br>执行入口：Codex</small></div>
+</aside>
+<main>
+  <header class="topbar"><span>PRODUCT OPERATING SYSTEM <i>/</i> <span id="breadcrumb">工作空间</span></span><button id="refresh" class="text-button">刷新状态 ↻</button></header>
+  <section id="empty" class="empty hidden"><span class="eyebrow">从一个值得解决的问题开始</span><h1>下一件产品，<br>从这里生长。</h1><p>建立项目，带上证据，开始第一项有明确结果的任务。</p><button id="empty-new" class="primary">建立第一个项目 ＋</button></section>
+  <section id="workspace" class="hidden">
+    <div class="project-heading"><div><div class="eyebrow">你的 AI 产品经理 · 本地工作空间</div><h1 id="project-name"></h1><p id="project-goal"></p></div><div class="heading-actions"><button id="context-button" class="secondary">准备 Codex 工作包 ↗</button><button id="handoff-button" class="text-button">生成会话交接 ↓</button></div></div>
+    <div class="overview"><div><span class="metric-label">当前阶段</span><strong id="current-stage"></strong></div><div><span class="metric-label">阶段审阅</span><strong id="stage-count"></strong></div><div><span class="metric-label">任务进展</span><strong id="task-count"></strong></div><div><span class="metric-label">来源与决定</span><strong id="evidence-count"></strong></div></div>
+    <section class="workflow-section"><div class="section-caption"><h2>产品全流程</h2><span>草拟可以并行 · 批准依次推进 · 内容变化重新审阅</span></div><nav id="stages" class="stages" aria-label="产品阶段"></nav></section>
+    <section class="work-area">
+      <div class="work-main"><div class="work-heading"><div><span id="stage-number" class="eyebrow"></span><h2 id="stage-name"></h2></div><span id="stage-status" class="pill"></span></div>
+        <div class="tabs" role="tablist" aria-label="阶段内容"><button role="tab" aria-selected="true" data-tab="tasks">任务</button><button role="tab" aria-selected="false" data-tab="artifact">产物</button><button role="tab" aria-selected="false" data-tab="evidence">证据与决定</button><button role="tab" aria-selected="false" data-tab="activity">过程记录</button></div>
+        <div id="panel-tasks" class="panel" role="tabpanel"><div class="panel-toolbar"><p>一次推进一项任务，让结果可以被检查。</p><button id="add-task" class="secondary small">＋ 添加任务</button></div><div id="tasks"></div></div>
+        <div id="panel-artifact" class="panel hidden" role="tabpanel"><div class="panel-toolbar"><p id="artifact-filename"></p><button id="save-artifact" class="primary small">保存产物</button></div><label for="artifact-editor" class="sr-only">阶段产物 Markdown 内容</label><textarea id="artifact-editor" spellcheck="false"></textarea><p class="subtle">支持 Markdown 编辑。保存后旧版审阅会失效；草稿不会被自动视为已完成。</p></div>
+        <div id="panel-evidence" class="panel hidden" role="tabpanel"><div class="panel-toolbar"><p>事实、用户资料和假设分别保存。</p><div><button id="add-evidence" class="secondary small">＋ 来源</button><button id="add-decision" class="secondary small">＋ 决定</button></div></div><h3>本阶段来源</h3><div id="evidence"></div><h3>已记录决定</h3><div id="decisions"></div></div>
+        <div id="panel-activity" class="panel hidden" role="tabpanel"><div id="activity"></div></div>
+      </div>
+      <aside class="review-panel"><div class="review-heading"><span class="eyebrow">QUALITY CHECK</span><h2>下一步，清晰可见。</h2></div><div id="check-summary"></div><ul id="checks"></ul><div class="review-actions"><button id="run-check" class="secondary">重新检查</button><button id="approve" class="primary">人工审阅并批准 →</button></div><p class="review-note">自动检查只验证结构、来源登记和流程条件。<br>产品价值与业务质量，由你判断。</p><div class="skill-box"><span>当前工作方法</span><strong id="skill-name"></strong><small>由 Codex 按需读取对应 Skill，<br>网页不在后台调用模型。</small></div></aside>
+    </section>
+    <footer>序 · AI PRODUCT STUDIO <span id="project-meta"></span></footer>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" class="hidden"></div>
+<dialog id="form-dialog"><form id="modal-form"><div class="dialog-header"><span class="eyebrow">PRODUCT STUDIO</span><button type="button" class="icon-button close-dialog" aria-label="关闭弹窗">×</button></div><h2 id="dialog-title"></h2><div id="dialog-fields"></div><p id="form-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary close-dialog">取消</button><button id="form-submit" class="primary" type="submit">保存</button></div></form></dialog>
+<dialog id="text-dialog"><div class="dialog-header"><span class="eyebrow">SESSION CONTINUITY</span><button class="icon-button close-text" aria-label="关闭工作包">×</button></div><h2 id="text-title"></h2><p id="text-description"></p><label class="sr-only" for="context-text">工作包内容</label><textarea id="context-text" readonly></textarea><div class="dialog-actions"><button id="download-context" class="secondary">下载 Markdown</button><button id="copy-context" class="primary">复制工作包</button></div></dialog>
+</body></html>

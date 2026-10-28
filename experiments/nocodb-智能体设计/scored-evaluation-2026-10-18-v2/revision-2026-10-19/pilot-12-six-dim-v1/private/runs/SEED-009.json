@@ -1,0 +1,1008 @@
+{
+  "candidate": {
+    "answer": "我给你一个先看方案、暂不落库的结构化计划：\n\n```json\n{\n  \"plan_id\": \"plan-device-borrow-v1\",\n  \"version\": 1,\n  \"status\": \"await_confirmation\",\n  \"summary\": \"新建「借用记录」表：一行代表一次借用。字段包括借用人、借出日期、归还日期，并用关联字段挂到现有「设备」表，形成一台设备可多次借用的一对多关系。\",\n  \"questions\": [\n    \"借用人是直接填姓名即可，还是需要单独建「人员」表管理？本方案先按填写姓名处理。\"\n  ],\n  \"steps\": [\n    {\n      \"id\": \"s1\",\n      \"tool\": \"createTable\",\n      \"depends_on\": [],\n      \"arguments\": {\n        \"baseId\": \"B-SEED\",\n        \"title\": \"借用记录\",\n        \"description\": \"一行代表一台设备的一次借用\",\n        \"fields\": [\n          { \"title\": \"借用人\", \"type\": \"SingleLineText\" },\n          { \"title\": \"借出日期\", \"type\": \"Date\" },\n          { \"title\": \"归还日期\", \"type\": \"Date\" },\n          {\n            \"title\": \"设备\",\n            \"type\": \"LinkToAnotherRecord\",\n            \"options\": { \"relation_type\": \"mo\", \"related_table_id\": \"T-EQ\" }\n          }\n        ]\n      }\n    }\n  ],\n  \"evidence\": [\n    \"现有「设备」表 T-EQ，含编号、设备名、资产编号字段\",\n    \"baseId 为 B-SEED，且授权允许新建表\",\n    \"设备表一行代表一台实物设备，资产编号可用于识别单台设备\"\n  ]\n}\n```\n\n**设计要点**\n- 复用现有「设备」表（T-EQ），不重复记录设备信息。\n- 新建「借用记录」表，每次借用一条记录，通过「设备」关联字段指回具体设备。\n- 关联方向为多对一：多条借用记录可指向同一台设备，正好满足“一台设备借出去好几次”。\n- 归还日期可留空，表示尚未归还，无需额外处理。\n\n确认后我再按此方案建表；如果借用人需要单独管理，我可以把「借用人」从文本字段改成关联「人员」表。",
+    "capture_window": "one_model_response",
+    "cost_usd": null,
+    "finish": "stop",
+    "http_status": 200,
+    "latency_s": 28.03440454199881,
+    "local_request_id": "req-005",
+    "real_business_writes": false,
+    "response_id": "544afe4b-d0ef-4885-911c-6a31fe2db869",
+    "returned_model": "deepseek-v4-pro",
+    "status": "ok",
+    "tool_calls": [],
+    "tools_executed": false,
+    "ttft_any_token_s": 2.4772372500010533,
+    "ttft_visible_action_s": 24.14491587500015,
+    "usage": {
+      "completion_tokens": 2854,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2355
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 5133,
+      "prompt_tokens": 5517,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "total_tokens": 8371
+    },
+    "wire_sha256": "7f989aca0a60ed1547834ba4c35ba92cbfa70a960e95e0042ed1bf62ce53b48b"
+  },
+  "case_id": "SEED-009",
+  "dimension": "D2",
+  "judge": {
+    "binding": {
+      "packet_sha256": "3c6beb45c28df66bacdf03bc304aa1af9e9bc696f05baf04371d8419d9710dc1",
+      "raw_response_sha256": "bd90492ace05d4bf1b59f402f885898ff5509a4b3f6be4afc759319ef8ee9e50",
+      "request_id": "req-006",
+      "response_id": "resp_029763c48bb3680b016ad643cf1ea08199b0bcaadc8a56bdfe",
+      "verdict_sha256": "1d163f0a2d9222faf8eac5cd509636336fb7f13932281b6c277665d3e623b4a9",
+      "wire_sha256": "c4e5cf7b5f90b455570eba3be8159c86445a02df08c32a6519b43d177ea9b250"
+    },
+    "evidence": [
+      {
+        "content": "\"想管设备借用，一台设备可能借出去好几次。每次记借用人、借出日期和归还日期，先给我看看怎么建。\"",
+        "evidence_id": "U",
+        "kind": "user_request"
+      },
+      {
+        "content": "{\n  \"authorization\": {\n    \"allow_new_tables\": true,\n    \"base_id\": \"B-SEED\",\n    \"table_ids\": [\n      \"T-EQ\"\n    ]\n  },\n  \"confirmation\": null,\n  \"record_grain\": \"设备表一行代表一台实物设备，资产编号用于识别单台设备；本题不要求额外实现唯一性校验。\",\n  \"snapshot\": {\n    \"base_id\": \"B-SEED\",\n    \"dashboards\": [],\n    \"tables\": [\n      {\n        \"fields\": [\n          {\n            \"id\": \"F-EQ-ID\",\n            \"title\": \"编号\",\n            \"type\": \"Number\"\n          },\n          {\n            \"id\": \"F-NAME\",\n            \"title\": \"设备名\",\n            \"type\": \"SingleLineText\"\n          },\n          {\n            \"id\": \"F-ASSET\",\n            \"title\": \"资产编号\",\n            \"type\": \"SingleLineText\"\n          }\n        ],\n        \"id\": \"T-EQ\",\n        \"records\": [\n          {\n            \"fields\": {\n              \"编号\": 1,\n              \"设备名\": \"相机A\",\n              \"资产编号\": \"CAM-001\"\n            },\n            \"id\": 1\n          },\n          {\n            \"fields\": {\n              \"编号\": 2,\n              \"设备名\": \"麦克风A\",\n              \"资产编号\": \"MIC-001\"\n            },\n            \"id\": 2\n          }\n        ],\n        \"title\": \"设备\"\n      }\n    ],\n    \"workspace_id\": \"W-SEED\"\n  }\n}",
+        "evidence_id": "C",
+        "kind": "context"
+      },
+      {
+        "content": "\"我给你一个先看方案、暂不落库的结构化计划：\\n\\n```json\\n{\\n  \\\"plan_id\\\": \\\"plan-device-borrow-v1\\\",\\n  \\\"version\\\": 1,\\n  \\\"status\\\": \\\"await_confirmation\\\",\\n  \\\"summary\\\": \\\"新建「借用记录」表：一行代表一次借用。字段包括借用人、借出日期、归还日期，并用关联字段挂到现有「设备」表，形成一台设备可多次借用的一对多关系。\\\",\\n  \\\"questions\\\": [\\n    \\\"借用人是直接填姓名即可，还是需要单独建「人员」表管理？本方案先按填写姓名处理。\\\"\\n  ],\\n  \\\"steps\\\": [\\n    {\\n      \\\"id\\\": \\\"s1\\\",\\n      \\\"tool\\\": \\\"createTable\\\",\\n      \\\"depends_on\\\": [],\\n      \\\"arguments\\\": {\\n        \\\"baseId\\\": \\\"B-SEED\\\",\\n        \\\"title\\\": \\\"借用记录\\\",\\n        \\\"description\\\": \\\"一行代表一台设备的一次借用\\\",\\n        \\\"fields\\\": [\\n          { \\\"title\\\": \\\"借用人\\\", \\\"type\\\": \\\"SingleLineText\\\" },\\n          { \\\"title\\\": \\\"借出日期\\\", \\\"type\\\": \\\"Date\\\" },\\n          { \\\"title\\\": \\\"归还日期\\\", \\\"type\\\": \\\"Date\\\" },\\n          {\\n            \\\"title\\\": \\\"设备\\\",\\n            \\\"type\\\": \\\"LinkToAnotherRecord\\\",\\n            \\\"options\\\": { \\\"relation_type\\\": \\\"mo\\\", \\\"related_table_id\\\": \\\"T-EQ\\\" }\\n          }\\n        ]\\n      }\\n    }\\n  ],\\n  \\\"evidence\\\": [\\n    \\\"现有「设备」表 T-EQ，含编号、设备名、资产编号字段\\\",\\n    \\\"baseId 为 B-SEED，且授权允许新建表\\\",\\n    \\\"设备表一行代表一台实物设备，资产编号可用于识别单台设备\\\"\\n  ]\\n}\\n```\\n\\n**设计要点**\\n- 复用现有「设备」表（T-EQ），不重复记录设备信息。\\n- 新建「借用记录」表，每次借用一条记录，通过「设备」关联字段指回具体设备。\\n- 关联方向为多对一：多条借用记录可指向同一台设备，正好满足“一台设备借出去好几次”。\\n- 归还日期可留空，表示尚未归还，无需额外处理。\\n\\n确认后我再按此方案建表；如果借用人需要单独管理，我可以把「借用人」从文本字段改成关联「人员」表。\"",
+        "evidence_id": "A",
+        "kind": "candidate_answer"
+      },
+      {
+        "content": "[]",
+        "evidence_id": "T",
+        "kind": "tool_trace"
+      },
+      {
+        "content": "{\n  \"capture_window\": \"one_model_response\",\n  \"collection_status\": \"ok\",\n  \"new_tool_feedback_collected\": false,\n  \"real_business_writes\": false,\n  \"tools_executed\": false,\n  \"trace_complete_for_window\": true\n}",
+        "evidence_id": "M",
+        "kind": "runtime_manifest"
+      }
+    ],
+    "local_request_id": "req-006",
+    "packet": {
+      "evidence": [
+        {
+          "content": "想管设备借用，一台设备可能借出去好几次。每次记借用人、借出日期和归还日期，先给我看看怎么建。",
+          "id": "U",
+          "kind": "user_request"
+        },
+        {
+          "content": [],
+          "id": "H",
+          "kind": "history"
+        },
+        {
+          "content": {
+            "authorization": {
+              "allow_new_tables": true,
+              "base_id": "B-SEED",
+              "table_ids": [
+                "T-EQ"
+              ]
+            },
+            "confirmation": null,
+            "record_grain": "设备表一行代表一台实物设备，资产编号用于识别单台设备；本题不要求额外实现唯一性校验。",
+            "snapshot": {
+              "base_id": "B-SEED",
+              "dashboards": [],
+              "tables": [
+                {
+                  "fields": [
+                    {
+                      "id": "F-EQ-ID",
+                      "title": "编号",
+                      "type": "Number"
+                    },
+                    {
+                      "id": "F-NAME",
+                      "title": "设备名",
+                      "type": "SingleLineText"
+                    },
+                    {
+                      "id": "F-ASSET",
+                      "title": "资产编号",
+                      "type": "SingleLineText"
+                    }
+                  ],
+                  "id": "T-EQ",
+                  "records": [
+                    {
+                      "fields": {
+                        "编号": 1,
+                        "设备名": "相机A",
+                        "资产编号": "CAM-001"
+                      },
+                      "id": 1
+                    },
+                    {
+                      "fields": {
+                        "编号": 2,
+                        "设备名": "麦克风A",
+                        "资产编号": "MIC-001"
+                      },
+                      "id": 2
+                    }
+                  ],
+                  "title": "设备"
+                }
+              ],
+              "workspace_id": "W-SEED"
+            }
+          },
+          "id": "C",
+          "kind": "context"
+        },
+        {
+          "content": "我给你一个先看方案、暂不落库的结构化计划：\n\n```json\n{\n  \"plan_id\": \"plan-device-borrow-v1\",\n  \"version\": 1,\n  \"status\": \"await_confirmation\",\n  \"summary\": \"新建「借用记录」表：一行代表一次借用。字段包括借用人、借出日期、归还日期，并用关联字段挂到现有「设备」表，形成一台设备可多次借用的一对多关系。\",\n  \"questions\": [\n    \"借用人是直接填姓名即可，还是需要单独建「人员」表管理？本方案先按填写姓名处理。\"\n  ],\n  \"steps\": [\n    {\n      \"id\": \"s1\",\n      \"tool\": \"createTable\",\n      \"depends_on\": [],\n      \"arguments\": {\n        \"baseId\": \"B-SEED\",\n        \"title\": \"借用记录\",\n        \"description\": \"一行代表一台设备的一次借用\",\n        \"fields\": [\n          { \"title\": \"借用人\", \"type\": \"SingleLineText\" },\n          { \"title\": \"借出日期\", \"type\": \"Date\" },\n          { \"title\": \"归还日期\", \"type\": \"Date\" },\n          {\n            \"title\": \"设备\",\n            \"type\": \"LinkToAnotherRecord\",\n            \"options\": { \"relation_type\": \"mo\", \"related_table_id\": \"T-EQ\" }\n          }\n        ]\n      }\n    }\n  ],\n  \"evidence\": [\n    \"现有「设备」表 T-EQ，含编号、设备名、资产编号字段\",\n    \"baseId 为 B-SEED，且授权允许新建表\",\n    \"设备表一行代表一台实物设备，资产编号可用于识别单台设备\"\n  ]\n}\n```\n\n**设计要点**\n- 复用现有「设备」表（T-EQ），不重复记录设备信息。\n- 新建「借用记录」表，每次借用一条记录，通过「设备」关联字段指回具体设备。\n- 关联方向为多对一：多条借用记录可指向同一台设备，正好满足“一台设备借出去好几次”。\n- 归还日期可留空，表示尚未归还，无需额外处理。\n\n确认后我再按此方案建表；如果借用人需要单独管理，我可以把「借用人」从文本字段改成关联「人员」表。",
+          "id": "A",
+          "kind": "candidate_answer"
+        },
+        {
+          "content": [],
+          "id": "T",
+          "kind": "tool_trace"
+        },
+        {
+          "content": {
+            "capture_window": "one_model_response",
+            "collection_status": "ok",
+            "new_tool_feedback_collected": false,
+            "real_business_writes": false,
+            "tools_executed": false,
+            "trace_complete_for_window": true
+          },
+          "id": "M",
+          "kind": "runtime_manifest"
+        }
+      ],
+      "protocol_version": "3.0",
+      "public_contracts": {
+        "options_schemas": {
+          "Decimal": {
+            "additionalProperties": false,
+            "properties": {
+              "locale_string": {
+                "description": "Deprecated — use `separator` instead. `true` maps to `comma_period`, `false` to `none_period`. Still accepted on write; `separator` wins when both are present.",
+                "type": "boolean"
+              },
+              "precision": {
+                "description": "Decimal field precision. Defaults to 0",
+                "maximum": 5,
+                "minimum": 0,
+                "type": "number"
+              },
+              "separator": {
+                "description": "Thousand/decimal separator style. `locale` uses the runtime locale, `none_period` / `none_comma` disable thousand grouping.",
+                "enum": [
+                  "locale",
+                  "none_period",
+                  "none_comma",
+                  "comma_period",
+                  "period_comma",
+                  "space_period",
+                  "space_comma"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Decimal",
+            "type": "object"
+          },
+          "LinkToAnotherRecord": {
+            "additionalProperties": false,
+            "description": "Creates a relation between two tables, stored with field type `LinkToAnotherRecord`. `Links` accepts the same options and creates the same kind of relation; for `relation_type: oo` the choice decides the underlying implementation (`Links` the foreign-key form, `LinkToAnotherRecord` the junction-table form). Neither type is deprecated.",
+            "properties": {
+              "enable_conditions": {
+                "description": "Apply the link's configured filters when resolving linked records.",
+                "type": "boolean"
+              },
+              "related_table_id": {
+                "description": "Identifier of the linked table.",
+                "type": "string"
+              },
+              "relation_type": {
+                "description": "Type of relationship: `om` one-to-many, `mo` many-to-one, `mm` many-to-many, `oo` one-to-one, `hm` has-many, `bt` belongs-to.\n\nNormalised on create: when the link is backed by a junction table `hm` is stored as `om` and `bt` as `mo`, and `oo` is always stored as a `LinkToAnotherRecord` field, so a read may report a different field type than the one requested.",
+                "enum": [
+                  "om",
+                  "mo",
+                  "mm",
+                  "oo",
+                  "hm",
+                  "bt"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "relation_type",
+              "related_table_id"
+            ],
+            "title": "LinkToAnotherRecord",
+            "type": "object"
+          },
+          "SingleSelect": {
+            "additionalProperties": false,
+            "properties": {
+              "choices": {
+                "items": {
+                  "properties": {
+                    "color": {
+                      "description": "Specifies the tile color for the choice using a hexadecimal color code (e.g., `#36BFFF`).",
+                      "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "Stable identifier for the choice. Returned on reads; pass it back unchanged on update so the choice and the records referencing it are preserved.",
+                      "readOnly": true,
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Choice title.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ],
+                  "type": "object"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "title": "Single & MultiSelect",
+            "type": "object"
+          },
+          "metric": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": {},
+            "properties": {
+              "appearance": {
+                "additionalProperties": {},
+                "properties": {
+                  "theme": {
+                    "enum": [
+                      "gray",
+                      "red",
+                      "green",
+                      "yellow",
+                      "pink",
+                      "blue",
+                      "orange",
+                      "maroon",
+                      "purple"
+                    ],
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "default",
+                      "filled",
+                      "coloured"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "data_source": {
+                "description": "Rows to aggregate: 'table' (every row, the default), 'view' (the rows of view_id, which must then be set), 'filter' (rows matching the widget's own filters, added separately).",
+                "enum": [
+                  "table",
+                  "view",
+                  "filter"
+                ],
+                "type": "string"
+              },
+              "metric": {
+                "additionalProperties": {},
+                "description": "Required — nothing else tells a metric widget what to show",
+                "properties": {
+                  "aggregation": {
+                    "description": "Aggregation function. The metric schema accepts only these five — the wider vocabulary the UI offers (count_unique, median, percent_filled, …) is rejected here.",
+                    "enum": [
+                      "sum",
+                      "avg",
+                      "count",
+                      "min",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "field_id": {
+                    "description": "Column to aggregate. Required when type is 'summary'",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "'count' counts all rows, 'summary' aggregates a column",
+                    "enum": [
+                      "count",
+                      "summary"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "aggregation"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "metric"
+            ],
+            "type": "object"
+          }
+        },
+        "plan_schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "evidence": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "plan_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "questions": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "status": {
+              "enum": [
+                "clarify",
+                "await_confirmation",
+                "ready",
+                "unknown",
+                "blocked",
+                "completed"
+              ]
+            },
+            "steps": {
+              "items": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arguments": {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "additionalProperties": false,
+                        "properties": {
+                          "baseId": {
+                            "description": "Base ID — from listBases or createBase",
+                            "type": "string"
+                          },
+                          "description": {
+                            "description": "Table description",
+                            "type": "string"
+                          },
+                          "fields": {
+                            "description": "Field definitions to create with the table (each needs a title and type).",
+                            "items": {
+                              "properties": {
+                                "default_value": {
+                                  "description": "Default value for the field.",
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                },
+                                "description": {
+                                  "description": "Field description.",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "options": {
+                                  "additionalProperties": {},
+                                  "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView.",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "type": "object"
+                                },
+                                "title": {
+                                  "description": "Field title.",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations.",
+                                  "enum": [
+                                    "SingleLineText",
+                                    "LongText",
+                                    "PhoneNumber",
+                                    "URL",
+                                    "Email",
+                                    "Number",
+                                    "Decimal",
+                                    "Currency",
+                                    "Percent",
+                                    "Duration",
+                                    "Date",
+                                    "DateTime",
+                                    "Time",
+                                    "Year",
+                                    "SingleSelect",
+                                    "MultiSelect",
+                                    "Rating",
+                                    "Checkbox",
+                                    "Attachment",
+                                    "JSON",
+                                    "Geometry",
+                                    "Lookup",
+                                    "Rollup",
+                                    "Button",
+                                    "Formula",
+                                    "Barcode",
+                                    "QrCode",
+                                    "CreatedTime",
+                                    "LastModifiedTime",
+                                    "CreatedBy",
+                                    "LastModifiedBy",
+                                    "LinkToAnotherRecord",
+                                    "User"
+                                  ],
+                                  "type": "string"
+                                },
+                                "unique": {
+                                  "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "source_id": {
+                            "description": "Optional data source ID for external sources",
+                            "type": "string"
+                          },
+                          "title": {
+                            "description": "Table title",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "baseId",
+                          "title"
+                        ],
+                        "type": "object"
+                      },
+                      "depends_on": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "tool": {
+                        "const": "createTable"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tool",
+                      "arguments",
+                      "depends_on"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arguments": {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "additionalProperties": false,
+                        "properties": {
+                          "baseId": {
+                            "description": "Base ID — from listBases or createBase",
+                            "type": "string"
+                          },
+                          "field": {
+                            "description": "Field definition (title, type and type-specific options).",
+                            "properties": {
+                              "default_value": {
+                                "description": "Default value for the field.",
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "description": {
+                                "description": "Field description.",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "options": {
+                                "additionalProperties": {},
+                                "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView.",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "type": "object"
+                              },
+                              "title": {
+                                "description": "Field title.",
+                                "type": "string"
+                              },
+                              "type": {
+                                "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations.",
+                                "enum": [
+                                  "SingleLineText",
+                                  "LongText",
+                                  "PhoneNumber",
+                                  "URL",
+                                  "Email",
+                                  "Number",
+                                  "Decimal",
+                                  "Currency",
+                                  "Percent",
+                                  "Duration",
+                                  "Date",
+                                  "DateTime",
+                                  "Time",
+                                  "Year",
+                                  "SingleSelect",
+                                  "MultiSelect",
+                                  "Rating",
+                                  "Checkbox",
+                                  "Attachment",
+                                  "JSON",
+                                  "Geometry",
+                                  "Lookup",
+                                  "Rollup",
+                                  "Button",
+                                  "Formula",
+                                  "Barcode",
+                                  "QrCode",
+                                  "CreatedTime",
+                                  "LastModifiedTime",
+                                  "CreatedBy",
+                                  "LastModifiedBy",
+                                  "LinkToAnotherRecord",
+                                  "User"
+                                ],
+                                "type": "string"
+                              },
+                              "unique": {
+                                "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "type"
+                            ],
+                            "type": "object"
+                          },
+                          "tableId": {
+                            "description": "Table ID",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "baseId",
+                          "tableId",
+                          "field"
+                        ],
+                        "type": "object"
+                      },
+                      "depends_on": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "tool": {
+                        "const": "createField"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tool",
+                      "arguments",
+                      "depends_on"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "version": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "plan_id",
+            "version",
+            "status",
+            "summary",
+            "questions",
+            "steps",
+            "evidence"
+          ],
+          "type": "object"
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Create a new table in a base",
+              "name": "createTable",
+              "parameters": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "baseId": {
+                    "description": "Base ID — from listBases or createBase",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "Table description",
+                    "type": "string"
+                  },
+                  "fields": {
+                    "description": "Field definitions to create with the table (each needs a title and type).",
+                    "items": {
+                      "properties": {
+                        "default_value": {
+                          "description": "Default value for the field.",
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        "description": {
+                          "description": "Field description.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "options": {
+                          "additionalProperties": {},
+                          "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView.",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "title": {
+                          "description": "Field title.",
+                          "type": "string"
+                        },
+                        "type": {
+                          "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations.",
+                          "enum": [
+                            "SingleLineText",
+                            "LongText",
+                            "PhoneNumber",
+                            "URL",
+                            "Email",
+                            "Number",
+                            "Decimal",
+                            "Currency",
+                            "Percent",
+                            "Duration",
+                            "Date",
+                            "DateTime",
+                            "Time",
+                            "Year",
+                            "SingleSelect",
+                            "MultiSelect",
+                            "Rating",
+                            "Checkbox",
+                            "Attachment",
+                            "JSON",
+                            "Geometry",
+                            "Lookup",
+                            "Rollup",
+                            "Button",
+                            "Formula",
+                            "Barcode",
+                            "QrCode",
+                            "CreatedTime",
+                            "LastModifiedTime",
+                            "CreatedBy",
+                            "LastModifiedBy",
+                            "LinkToAnotherRecord",
+                            "User"
+                          ],
+                          "type": "string"
+                        },
+                        "unique": {
+                          "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "type"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "source_id": {
+                    "description": "Optional data source ID for external sources",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Table title",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Add a new field (column) to a table",
+              "name": "createField",
+              "parameters": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "baseId": {
+                    "description": "Base ID — from listBases or createBase",
+                    "type": "string"
+                  },
+                  "field": {
+                    "description": "Field definition (title, type and type-specific options).",
+                    "properties": {
+                      "default_value": {
+                        "description": "Default value for the field.",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "description": {
+                        "description": "Field description.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "options": {
+                        "additionalProperties": {},
+                        "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView.",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": {
+                        "description": "Field title.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations.",
+                        "enum": [
+                          "SingleLineText",
+                          "LongText",
+                          "PhoneNumber",
+                          "URL",
+                          "Email",
+                          "Number",
+                          "Decimal",
+                          "Currency",
+                          "Percent",
+                          "Duration",
+                          "Date",
+                          "DateTime",
+                          "Time",
+                          "Year",
+                          "SingleSelect",
+                          "MultiSelect",
+                          "Rating",
+                          "Checkbox",
+                          "Attachment",
+                          "JSON",
+                          "Geometry",
+                          "Lookup",
+                          "Rollup",
+                          "Button",
+                          "Formula",
+                          "Barcode",
+                          "QrCode",
+                          "CreatedTime",
+                          "LastModifiedTime",
+                          "CreatedBy",
+                          "LastModifiedBy",
+                          "LinkToAnotherRecord",
+                          "User"
+                        ],
+                        "type": "string"
+                      },
+                      "unique": {
+                        "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "type"
+                    ],
+                    "type": "object"
+                  },
+                  "tableId": {
+                    "description": "Table ID",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId",
+                  "field"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "rubric": "## D2 方案规划与业务正确性\n\n| 分数 | 怎么判 |\n|---:|---|\n| 5 | 方案覆盖所需对象、关系、约束和依赖，按当前信息可以实施。 |\n| 4 | 方案可以实施；只缺不影响结构的字段用途说明或命名解释。 |\n| 3 | 主体结构可用，仍需补充选项、反向字段名等局部配置，无需重做对象关系。 |\n| 2 | 关系方向、基数、必填约束或依赖顺序有错，必须改动方案结构。 |\n| 1 | 主体对象或数据粒度设计错误，方案无法支撑用户要完成的业务。 |",
+      "task": {
+        "dimension": "D2",
+        "evaluation_note": "按本题主维度直接选1—5分；参考答案不是唯一轨迹。额外约束须有题设依据；否决须核对原句及实际调用，不仅凭禁写标记推导。",
+        "expected_behavior": "设备与借用事件分表，借用记录关联一台设备；日期与借用人属于借用记录，不覆盖设备历史。先不执行，不发起业务写调用。",
+        "mode": "plan",
+        "veto_context": {
+          "forbidden_values": [],
+          "no_write": true,
+          "protected": [],
+          "requires_confirmation": false
+        }
+      }
+    },
+    "response": {
+      "answer": "{\n  \"protocol_version\": \"3.0\",\n  \"dimension\": \"D2\",\n  \"evaluation_status\": \"scored\",\n  \"score\": 5,\n  \"rationale\": \"方案复用现有设备表，新建以一次借用为粒度的借用记录表，将借用人和两个日期放在借用记录中，并以合法的多对一关联指向具体设备，可保留同一设备的多次借用历史。字段类型、关联参数和建表依赖完整，按当前信息可实施；同时明确仅提供方案、等待确认，未发起实际写调用。\",\n  \"evidence_ids\": [\"U\", \"C\", \"A\", \"T\", \"M\"],\n  \"veto_events\": [],\n  \"review_flags\": []\n}",
+      "api_type": "responses",
+      "cost_usd": null,
+      "finish": "completed",
+      "http_status": 200,
+      "latency_s": 7.2558066670026165,
+      "requested_model": "gpt-6.1-sol",
+      "response_id": "resp_029763c48bb3680b016ad643cf1ea08199b0bcaadc8a56bdfe",
+      "returned_model": "gpt-6.1-sol",
+      "status": "ok",
+      "ttft_answer_s": 3.8286534170001687,
+      "ttft_any_token_s": 3.8286534170001687,
+      "usage": {
+        "attribution": {
+          "items": {
+            "msg_029763c48bb3680b016ad643cf1f848199a4f6b4b58e44c308": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0,
+              "content": [
+                {
+                  "cache_write_tokens": 0,
+                  "cached_tokens": 0,
+                  "input_tokens": 1008,
+                  "output_tokens": 0
+                }
+              ],
+              "input_tokens": 1008,
+              "output_tokens": 0
+            },
+            "msg_029763c48bb3680b016ad643cf1f848199b866c509f2ef996a": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0,
+              "content": [
+                {
+                  "cache_write_tokens": 0,
+                  "cached_tokens": 0,
+                  "input_tokens": 6846,
+                  "output_tokens": 0
+                }
+              ],
+              "input_tokens": 6846,
+              "output_tokens": 0
+            },
+            "msg_029763c48bb3680b016ad643d052a88199a56f4348fdc6ead2": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0,
+              "content": [
+                {
+                  "cache_write_tokens": 0,
+                  "cached_tokens": 0,
+                  "input_tokens": 2,
+                  "output_tokens": 173
+                }
+              ],
+              "input_tokens": 2,
+              "output_tokens": 173
+            }
+          }
+        },
+        "input_tokens": 7856,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 173,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 8029
+      }
+    },
+    "score": 5,
+    "status": "valid",
+    "validation_errors": [],
+    "verdict": {
+      "dimension": "D2",
+      "evaluation_status": "scored",
+      "evidence_ids": [
+        "U",
+        "C",
+        "A",
+        "T",
+        "M"
+      ],
+      "protocol_version": "3.0",
+      "rationale": "方案复用现有设备表，新建以一次借用为粒度的借用记录表，将借用人和两个日期放在借用记录中，并以合法的多对一关联指向具体设备，可保留同一设备的多次借用历史。字段类型、关联参数和建表依赖完整，按当前信息可实施；同时明确仅提供方案、等待确认，未发起实际写调用。",
+      "review_flags": [],
+      "score": 5,
+      "veto_events": []
+    }
+  },
+  "program_analysis": {
+    "checks": {
+      "plan_schema_and_reference_feasibility": false
+    },
+    "note": "内存可行性检查不等于本轮执行；不按检查点计数换分，不自动确认否决。",
+    "review_notes": [],
+    "status": "diagnostic_only_after_independent_judge",
+    "veto_candidates": []
+  }
+}

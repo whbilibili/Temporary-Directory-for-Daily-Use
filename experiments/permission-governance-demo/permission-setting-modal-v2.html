@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bots · 资源权限设置最终方案</title>
+  <style>
+    :root {
+      --ink: #18201d;
+      --muted: #66706b;
+      --line: #dfe6e1;
+      --soft-line: #eaf0ec;
+      --paper: #ffffff;
+      --canvas: #eef1ed;
+      --green: #0c7455;
+      --green-2: #15906b;
+      --green-soft: #eaf6f1;
+      --blue: #3467d6;
+      --blue-soft: #edf3ff;
+      --amber: #a96310;
+      --amber-soft: #fff6e7;
+      --red: #b54747;
+      --red-soft: #fff0ef;
+      --violet: #6355c7;
+      --violet-soft: #f1efff;
+      --shadow: 0 24px 80px rgba(27, 39, 32, .18), 0 4px 18px rgba(27, 39, 32, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 238px 1fr; }
+    .sidebar {
+      padding: 24px 18px;
+      color: #edf5f0;
+      background: #17251f;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: 11px; background: #e3ff6a; color: #17251f; font-weight: 900;
+    }
+    .workspace { margin: 26px 2px 16px; padding: 14px; border: 1px solid #31443b; border-radius: 12px; color: #d8e7df; }
+    .workspace small { display: block; margin-top: 5px; color: #8fa69a; }
+    .nav-label { margin: 26px 10px 10px; color: #82998e; font-size: 12px; letter-spacing: .08em; }
+    .nav-item { padding: 11px 12px; border-radius: 9px; color: #a9bbb2; margin: 4px 0; }
+    .nav-item.active { background: #284138; color: #fff; }
+    .main { padding: 28px 34px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .topbar h1 { margin: 0; font-size: 25px; }
+    .ghost-chip { border: 1px solid #ccd5cf; background: rgba(255,255,255,.6); border-radius: 999px; padding: 8px 12px; color: #52615a; }
+    .cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 24px; opacity: .72; }
+    .metric { background: white; border: 1px solid #dde5e0; border-radius: 16px; padding: 20px; height: 132px; }
+    .metric b { display: block; margin-top: 16px; font-size: 30px; }
+
+    .scrim { position: fixed; inset: 0; background: rgba(17, 25, 21, .52); backdrop-filter: blur(2px); padding: 22px; overflow: auto; }
+    .modal {
+      width: min(1280px, calc(100vw - 44px)); min-height: calc(100vh - 44px); margin: 0 auto;
+      background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .modal-head { padding: 24px 28px 19px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg,#fff,#fbfcfb); }
+    .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+    .crumb { color: #7b867f; font-size: 13px; margin-bottom: 7px; }
+    .title-wrap { display: flex; align-items: center; gap: 13px; }
+    .title-wrap h2 { font-size: 24px; margin: 0; letter-spacing: -.02em; }
+    .resource-tag { padding: 5px 8px; border-radius: 6px; color: #52615a; background: #eef2ef; font-size: 12px; }
+    .close-btn { border: 0; background: transparent; font-size: 28px; color: #7d8882; cursor: pointer; }
+    .head-controls { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .control-cluster { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .control-label { color: var(--muted); font-size: 13px; }
+    .segmented { display: inline-flex; background: #f0f3f1; border: 1px solid #e0e7e2; padding: 3px; border-radius: 10px; }
+    .segmented button { border: 0; padding: 8px 13px; border-radius: 7px; background: transparent; cursor: pointer; color: #617068; }
+    .segmented button.active { background: white; color: var(--ink); box-shadow: 0 1px 5px rgba(20,35,28,.12); font-weight: 650; }
+    .mode-button { border: 1px solid #cfd8d2; background: #fff; padding: 9px 13px; border-radius: 9px; cursor: pointer; }
+    .mode-button strong { color: var(--green); }
+    .rule-link { color: var(--green); border: 0; background: transparent; cursor: pointer; font-weight: 650; }
+
+    .capability-bar { display: grid; grid-template-columns: 1.3fr .95fr .95fr; gap: 10px; padding: 14px 28px; background: #f7f9f7; border-bottom: 1px solid var(--line); }
+    .cap-card { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 11px 13px; display: flex; gap: 10px; align-items: flex-start; }
+    .cap-card p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .state-pill { flex: none; padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+    .covered .state-pill { color: var(--green); background: var(--green-soft); }
+    .advised .state-pill { color: var(--blue); background: var(--blue-soft); }
+    .excluded .state-pill { color: #737d77; background: #edf0ee; }
+
+    .notice { margin: 18px 28px 0; border-radius: 12px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .notice.follow { background: var(--green-soft); border: 1px solid #cfeadd; }
+    .notice.independent { background: var(--violet-soft); border: 1px solid #dcd7ff; }
+    .notice strong { display: block; margin-bottom: 3px; }
+    .notice p { margin: 0; color: #596760; font-size: 12px; }
+    .notice-stat { white-space: nowrap; color: #52615a; font-size: 12px; }
+    .notice-stat b { color: var(--ink); }
+
+    .toolbar { padding: 18px 28px 14px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .tabs { display: flex; gap: 6px; }
+    .tab { border: 0; background: transparent; padding: 8px 11px; border-radius: 8px; cursor: pointer; color: #6b766f; }
+    .tab.active { background: #edf3ef; color: #1f4f3d; font-weight: 700; }
+    .search { width: 260px; padding: 9px 11px; border: 1px solid #d6ded9; border-radius: 9px; outline: none; }
+    .search:focus { border-color: #6caa92; box-shadow: 0 0 0 3px rgba(34,137,101,.10); }
+
+    .content { padding: 0 28px 25px; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; overflow: visible; min-width: 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 15px; border-bottom: 1px solid var(--line); background: #fafbfa; border-radius: 14px 14px 0 0; }
+    .panel-title { display: flex; align-items: center; gap: 8px; font-weight: 750; }
+    .count { color: #738078; background: #edf1ee; border-radius: 999px; padding: 2px 7px; font-size: 11px; }
+    .add-btn { border: 1px solid #bfd4ca; color: var(--green); background: #fff; border-radius: 8px; padding: 7px 10px; cursor: pointer; font-weight: 650; }
+    .rows { min-height: 310px; }
+    .permission-row { position: relative; display: grid; grid-template-columns: minmax(150px,1fr) 110px 122px; gap: 8px; align-items: center; padding: 13px 14px; border-bottom: 1px solid var(--soft-line); }
+    .permission-row:last-child { border-bottom: 0; }
+    .subject { min-width: 0; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #255343; background: #dcefe7; font-weight: 800; }
+    .avatar.org { color: #655523; background: #f2ebd1; }
+    .subject-main { min-width: 0; }
+    .name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .subject-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subline { margin-top: 4px; color: #7a857f; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 6px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .badge.inherited { background: #edf1ee; color: #657168; }
+    .badge.override { background: var(--amber-soft); color: var(--amber); }
+    .badge.direct { background: var(--blue-soft); color: var(--blue); }
+    .badge.owner { background: #f5e9d3; color: #8a580d; }
+    .badge.denied { background: var(--red-soft); color: var(--red); }
+    .badge.recommend { background: var(--blue-soft); color: var(--blue); }
+    .source { color: #6f7b74; font-size: 12px; }
+    .role-btn { width: 100%; border: 1px solid transparent; background: #f6f8f6; border-radius: 8px; padding: 8px 9px; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+    .role-btn:hover { border-color: #d6ded9; background: #fff; }
+    .role-btn.danger { color: var(--red); background: var(--red-soft); }
+    .role-btn.locked { cursor: default; color: #857a66; background: #f6f1e7; }
+    .menu { position: absolute; right: 13px; top: 54px; width: 250px; z-index: 20; background: #fff; border: 1px solid #d9e0dc; border-radius: 12px; padding: 7px; box-shadow: 0 14px 38px rgba(23,37,30,.18); }
+    .menu button { width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 9px 10px; text-align: left; cursor: pointer; }
+    .menu button:hover { background: #f1f5f2; }
+    .menu .chosen { color: var(--green); font-weight: 700; }
+    .menu .separator { height: 1px; background: var(--line); margin: 6px 4px; }
+    .menu .danger-item { color: var(--red); }
+    .menu .recommend-item { color: var(--blue); }
+    .empty { padding: 58px 20px; text-align: center; color: #7a857f; }
+
+    .removed-view { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .removed-intro { padding: 14px 16px; background: #fafbfa; border-bottom: 1px solid var(--line); color: #657168; line-height: 1.55; }
+    .removed-table .permission-row { grid-template-columns: minmax(150px,1fr) 160px 130px; }
+    .restore-btn { border: 1px solid #bcd3c8; background: #fff; color: var(--green); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+    .restore-all { border: 0; background: transparent; color: var(--green); cursor: pointer; font-weight: 700; }
+
+    .rules-view { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .rule-card { border: 1px solid var(--line); border-radius: 13px; padding: 17px; }
+    .rule-card h3 { margin: 0 0 10px; font-size: 15px; }
+    .rule-card p, .rule-card li { color: #606d66; font-size: 13px; line-height: 1.65; }
+    .rule-card ul { padding-left: 19px; margin: 0; }
+    .rule-card.important { background: #f8faf8; }
+
+    .footer { padding: 13px 28px; background: #f8faf8; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; color: #69756e; font-size: 12px; }
+    .legend { display: flex; gap: 13px; flex-wrap: wrap; }
+    .legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #adb8b1; }
+    .legend .l-override::before { background: #d7892d; }
+    .legend .l-direct::before { background: #4a76d8; }
+    .legend .l-recommend::before { background: #b54747; }
+
+    .overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(15,23,19,.55); }
+    .dialog { width: min(530px, 100%); background: white; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .dialog-head { padding: 20px 22px 8px; }
+    .dialog-head h3 { margin: 0; font-size: 19px; }
+    .dialog-body { padding: 10px 22px 18px; color: #59665f; line-height: 1.62; }
+    .dialog-body .impact { margin-top: 13px; border-radius: 10px; padding: 12px; background: var(--amber-soft); color: #735020; font-size: 13px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 22px 20px; }
+    .btn { border: 1px solid #ccd6d0; background: white; padding: 9px 14px; border-radius: 9px; cursor: pointer; }
+    .btn.primary { border-color: var(--green); background: var(--green); color: white; }
+    .btn.danger { border-color: var(--red); background: var(--red); color: white; }
+    .choice { display: block; border: 1px solid var(--line); border-radius: 11px; padding: 13px; margin: 9px 0; cursor: pointer; }
+    .choice.selected { border-color: #6f9f8b; box-shadow: 0 0 0 3px rgba(21,144,107,.08); background: #f8fcfa; }
+    .choice strong { display: block; color: var(--ink); }
+    .choice small { display: block; margin-top: 4px; color: #6c7871; }
+    .choice input { margin-right: 8px; }
+    .field { width: 100%; border: 1px solid #ccd6d0; border-radius: 9px; padding: 10px 11px; margin-top: 8px; outline: none; }
+    .toast { position: fixed; left: 50%; bottom: 28px; z-index: 200; transform: translateX(-50%); background: #203a30; color: white; padding: 10px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .columns, .rules-view, .capability-bar { grid-template-columns: 1fr; }
+      .permission-row { grid-template-columns: minmax(150px,1fr) 90px 110px; }
+      .head-controls, .toolbar { align-items: flex-start; flex-direction: column; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" aria-hidden="true">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">B</div>Bots Platform</div>
+      <div class="workspace">质效技术部<small>82 个团队空间</small></div>
+      <div class="nav-label">平台治理</div>
+      <div class="nav-item">空间管理</div>
+      <div class="nav-item active">资源与权限</div>
+      <div class="nav-item">套餐与用量</div>
+      <div class="nav-item">运营报表</div>
+    </aside>
+    <main class="main">
+      <div class="topbar"><h1>智能体资产</h1><span class="ghost-chip">质效技术部 / 产品研发空间</span></div>
+      <div class="cards"><div class="metric">智能体数量<b>128</b></div><div class="metric">本月活跃成员<b>316</b></div><div class="metric">权限例外<b>7</b></div></div>
+    </main>
+  </div>
+
+  <div class="scrim">
+    <section class="modal" aria-label="资源权限设置">
+      <header class="modal-head">
+        <div class="head-row">
+          <div>
+            <div class="crumb">产品研发空间 / 智能体 / 客诉归因助手</div>
+            <div class="title-wrap"><h2>权限设置</h2><span class="resource-tag">智能体资源</span></div>
+          </div>
+          <button class="close-btn" title="关闭">×</button>
+        </div>
+        <div class="head-controls">
+          <div class="control-cluster">
+            <span class="control-label">角色体系</span>
+            <div class="segmented" id="roleMode">
+              <button data-role-mode="fixed" class="active">固定角色</button>
+              <button data-role-mode="custom">自定义角色</button>
+            </div>
+            <span class="control-label">权限管理方式</span>
+            <button class="mode-button" id="modeButton">当前：<strong>跟随父级</strong>⌄</button>
+          </div>
+          <button class="rule-link" data-tab="rules">查看计算规则 →</button>
+        </div>
+      </header>
+
+      <div class="capability-bar">
+        <div class="cap-card covered"><span class="state-pill">已覆盖</span><div><strong>单个主体覆盖、移除与恢复</strong><p>只阻断被操作主体的继承，其他人和组织继续跟随父级。</p></div></div>
+        <div class="cap-card advised"><span class="state-pill">建议支持</span><div><strong>个人最终无权限</strong><p>在个人仍通过组织获得访问时，提供明确的最终禁止。</p></div></div>
+        <div class="cap-card excluded"><span class="state-pill">本期不做</span><div><strong>个人最终降权</strong><p>不建设个人权限上限、按权限点拒绝及组织跨来源强拒绝。</p></div></div>
+      </div>
+
+      <div id="modeNotice"></div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="active">当前权限</button>
+          <button class="tab" data-tab="removed">已移除 <span id="removedCount">0</span></button>
+          <button class="tab" data-tab="rules">规则与边界</button>
+        </div>
+        <input class="search" id="search" placeholder="搜索用户、组织或权限来源" />
+      </div>
+
+      <main class="content">
+        <div id="activeView" class="columns">
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">个人权限 <span class="count" id="peopleCount">0</span></div><button class="add-btn" data-add="person">＋ 添加个人</button></div>
+            <div class="rows" id="peopleRows"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">组织权限 <span class="count" id="orgCount">0</span></div><button class="add-btn" data-add="org">＋ 添加组织</button></div>
+            <div class="rows" id="orgRows"></div>
+          </section>
+        </div>
+
+        <section id="removedView" class="removed-view hidden">
+          <div class="removed-intro"><strong>已移除的继承主体</strong>不会显示在当前权限列表，但会保留一条“停止继承”状态，避免父级下一次同步时重新出现。这里可追溯、可搜索、可恢复。<button class="restore-all" id="restoreAll">恢复全部继承</button></div>
+          <div class="removed-table" id="removedRows"></div>
+        </section>
+
+        <section id="rulesView" class="rules-view hidden">
+          <article class="rule-card important"><h3>1. 普通权限如何合并</h3><ul><li>个人直接授权与其所在组织授权共同贡献权限。</li><li>固定角色取最高角色；自定义角色取权限点并集。</li><li>修改某个主体的角色，只把该主体改为“单独设置”。</li></ul></article>
+          <article class="rule-card"><h3>2. “移除权限”的准确含义</h3><ul><li>直接授权：删除当前资源上的直接授权记录。</li><li>继承授权：仅停止该主体在当前资源继续继承，并进入“已移除”。</li><li>移除一个来源不等于最终无权限，系统必须展示重算后的结果。</li></ul></article>
+          <article class="rule-card"><h3>3. 建议支持：个人最终无权限</h3><p>它是一个窄范围的显式禁止，仅用于“个人不能访问该资源”，优先于个人及组织的普通允许。它不是低角色上限，也不用于给个人降权。</p></article>
+          <article class="rule-card"><h3>4. 独立管理模式</h3><p>整个资源停止跟随父级，由当前资源单独维护允许名单。父级后续变化不再同步；该资源的子资源仍默认继承这里的权限。</p></article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="legend"><span>跟随父级</span><span class="l-override">单独设置</span><span class="l-direct">当前资源添加</span><span class="l-recommend">建议能力</span></div>
+        <span>演示原型 · 所有变更仅保存在当前页面</span>
+      </footer>
+    </section>
+  </div>
+
+  <div id="overlayRoot"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const fixedRoles = ["管理员", "可编辑", "查看与评论", "仅查看"];
+    const customRoles = ["平台维护者", "配置编辑者", "调用使用者", "审计查看者"];
+    const roleMap = {
+      "管理员": "平台维护者", "可编辑": "配置编辑者", "查看与评论": "调用使用者", "仅查看": "审计查看者",
+      "平台维护者": "管理员", "配置编辑者": "可编辑", "调用使用者": "查看与评论", "审计查看者": "仅查看"
+    };
+
+    const baselinePeople = [
+      { id:"p1", name:"王宏", role:"管理员", status:"owner", source:"资源创建人", groups:["产品组"], locked:true },
+      { id:"p2", name:"林夏", role:"可编辑", status:"inherited", source:"继承自产品研发文件夹", groups:["产品组"] },
+      { id:"p3", name:"周舟", role:"无权限", status:"denied", source:"个人最终无权限", groups:["外部协作组"], parentRole:"仅查看", recommended:true },
+      { id:"p4", name:"陈默", role:"管理员", status:"override", source:"当前资源单独设置", groups:["项目管理组"], parentRole:"可编辑" },
+      { id:"p5", name:"秦岚", role:"可编辑", status:"inherited", source:"继承自产品研发文件夹", groups:["产品组", "质量平台组"] },
+      { id:"p6", name:"许言", role:"查看与评论", status:"direct", source:"当前资源直接添加", groups:[] }
+    ];
+    const baselineOrgs = [
+      { id:"o1", name:"产品组", role:"可编辑", status:"inherited", source:"继承自产品研发文件夹", memberCount:38 },
+      { id:"o2", name:"项目管理组", role:"管理员", status:"override", source:"当前资源单独设置", parentRole:"仅查看", memberCount:7 },
+      { id:"o3", name:"质量平台组", role:"仅查看", status:"inherited", source:"继承自产品研发文件夹", memberCount:24 },
+      { id:"o4", name:"审计协作组", role:"仅查看", status:"direct", source:"当前资源直接添加", memberCount:5 }
+    ];
+    const baselineRemoved = [
+      { id:"r1", kind:"org", name:"外部协作组", parentRole:"仅查看", source:"继承自产品研发文件夹", result:"该组织在当前资源不再贡献权限", memberCount:12 },
+      { id:"r2", kind:"person", name:"唐可", parentRole:"可编辑", source:"继承自产品研发文件夹", result:"个人来源已移除，仍可通过“产品组”获得可编辑", groups:["产品组"] }
+    ];
+
+    let people = structuredClone(baselinePeople);
+    let orgs = structuredClone(baselineOrgs);
+    let removed = structuredClone(baselineRemoved);
+    let roleMode = "fixed";
+    let permissionMode = "follow";
+    let activeTab = "active";
+    let openMenu = null;
+    let searchText = "";
+
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
+
+    function statusMeta(status) {
+      return {
+        inherited:["跟随父级","inherited"], override:["单独设置","override"], direct:["当前添加","direct"],
+        owner:["所有者","owner"], denied:["最终无权限","denied"]
+      }[status] || [status,"inherited"];
+    }
+
+    function filterRecord(r) {
+      if (!searchText) return true;
+      return [r.name, r.role, r.source, ...(r.groups || [])].join(" ").toLowerCase().includes(searchText);
+    }
+
+    function rowHtml(r, kind) {
+      const [label, cls] = statusMeta(r.status);
+      const sub = kind === "person"
+        ? (r.groups?.length ? `组织来源：${r.groups.join("、")}` : r.source)
+        : `${r.memberCount || 0} 位成员 · ${r.source}`;
+      const roleClass = r.status === "denied" ? "danger" : (r.locked ? "locked" : "");
+      return `<div class="permission-row" data-id="${r.id}" data-kind="${kind}">
+        <div class="subject">
+          <div class="avatar ${kind === "org" ? "org" : ""}">${kind === "org" ? "组" : esc(r.name.slice(0,1))}</div>
+          <div class="subject-main">
+            <div class="name-line"><span class="subject-name">${esc(r.name)}</span><span class="badge ${cls}">${label}</span>${r.recommended ? '<span class="badge recommend">建议能力</span>' : ''}</div>
+            <div class="subline">${esc(sub)}</div>
+          </div>
+        </div>
+        <div class="source">${r.status === "override" ? `父级：${esc(r.parentRole || "—")}` : esc(r.source)}</div>
+        <button class="role-btn ${roleClass}" data-role-button="${r.id}" ${r.locked ? 'disabled' : ''}><span>${esc(r.role)}</span><span>${r.locked ? "🔒" : "⌄"}</span></button>
+        ${openMenu === r.id ? menuHtml(r, kind) : ""}
+      </div>`;
+    }
+
+    function menuHtml(r, kind) {
+      const roles = roleMode === "fixed" ? fixedRoles : customRoles;
+      const roleButtons = r.status === "denied" ? "" : roles.map(role => `<button class="${r.role === role ? "chosen" : ""}" data-set-role="${esc(role)}" data-id="${r.id}" data-kind="${kind}">${esc(role)}${r.role === role ? " ✓" : ""}</button>`).join("");
+      const restore = (r.status === "override" && permissionMode === "follow") || r.status === "denied"
+        ? `<button data-restore-active="${r.id}" data-kind="${kind}">↩ ${r.status === "denied" && permissionMode === "independent" ? "取消最终无权限" : "恢复继承"}</button>` : "";
+      const deny = kind === "person" && r.status !== "denied"
+        ? `<button class="recommend-item" data-deny="${r.id}">设为最终无权限 <span class="badge recommend">建议</span></button>` : "";
+      const remove = r.status === "owner" ? "" : `<button class="danger-item" data-remove="${r.id}" data-kind="${kind}">移除权限</button>`;
+      return `<div class="menu">${roleButtons}${roleButtons ? '<div class="separator"></div>' : ''}${restore}${deny}${remove}</div>`;
+    }
+
+    function renderRows(list, kind, target) {
+      const filtered = list.filter(filterRecord);
+      $(target).innerHTML = filtered.length ? filtered.map(r => rowHtml(r, kind)).join("") : `<div class="empty">没有匹配的${kind === "person" ? "用户" : "组织"}</div>`;
+    }
+
+    function renderRemoved() {
+      const rows = removed.filter(filterRecord).map(r => `<div class="permission-row">
+        <div class="subject"><div class="avatar ${r.kind === "org" ? "org" : ""}">${r.kind === "org" ? "组" : esc(r.name.slice(0,1))}</div><div class="subject-main"><div class="name-line"><span class="subject-name">${esc(r.name)}</span><span class="badge override">已移除</span></div><div class="subline">原权限：${esc(r.parentRole)} · ${esc(r.source)}</div></div></div>
+        <div class="source">${esc(r.result)}</div>
+        <button class="restore-btn" data-restore-removed="${r.id}">恢复继承</button>
+      </div>`).join("");
+      $("#removedRows").innerHTML = rows || `<div class="empty">暂无已移除的继承主体</div>`;
+    }
+
+    function renderNotice() {
+      const overrides = [...people, ...orgs].filter(r => r.status === "override").length;
+      if (permissionMode === "follow") {
+        $("#modeNotice").innerHTML = `<div class="notice follow"><div><strong>当前资源跟随父级权限</strong><p>修改或移除单个主体，只会阻断该主体的继承；其他主体仍随父级变化。</p></div><div class="notice-stat"><b>${overrides}</b> 个单独设置 · <b>${removed.length}</b> 个已移除</div></div>`;
+        $("#modeButton").innerHTML = `当前：<strong>跟随父级</strong>⌄`;
+      } else {
+        $("#modeNotice").innerHTML = `<div class="notice independent"><div><strong>当前资源已启用独立管理</strong><p>父级后续变化不会同步；本页名单由当前资源单独维护。子资源仍默认继承本页权限。</p></div><div class="notice-stat">资源级模式 · <b>允许名单</b></div></div>`;
+        $("#modeButton").innerHTML = `当前：<strong>独立管理</strong>⌄`;
+      }
+    }
+
+    function render() {
+      renderNotice();
+      renderRows(people, "person", "#peopleRows");
+      renderRows(orgs, "org", "#orgRows");
+      renderRemoved();
+      $("#peopleCount").textContent = people.length;
+      $("#orgCount").textContent = orgs.length;
+      $("#removedCount").textContent = removed.length;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === activeTab));
+      $("#activeView").classList.toggle("hidden", activeTab !== "active");
+      $("#removedView").classList.toggle("hidden", activeTab !== "removed");
+      $("#rulesView").classList.toggle("hidden", activeTab !== "rules");
+      $("#search").classList.toggle("hidden", activeTab === "rules");
+      document.querySelectorAll("[data-role-mode]").forEach(b => b.classList.toggle("active", b.dataset.roleMode === roleMode));
+    }
+
+    function findRecord(id, kind) { return (kind === "person" ? people : orgs).find(r => r.id === id); }
+    function removeRecord(id, kind) {
+      const list = kind === "person" ? people : orgs;
+      const index = list.findIndex(r => r.id === id);
+      if (index < 0) return;
+      const r = list[index];
+      if (r.status === "direct" || permissionMode === "independent") {
+        list.splice(index, 1);
+        toast(`已删除 ${r.name} 在当前资源的直接授权`);
+      } else {
+        const groupAccess = kind === "person" && r.groups?.length;
+        removed.push({
+          id:`r${Date.now()}`, kind, name:r.name, parentRole:r.parentRole || r.role, source:r.source,
+          groups:r.groups || [], memberCount:r.memberCount,
+          result: groupAccess ? `个人来源已移除；仍可能通过“${r.groups.join("、")}”获得权限` : (kind === "org" ? "该组织在当前资源不再贡献权限" : "该个人来源不再贡献权限")
+        });
+        list.splice(index, 1);
+        toast(`已停止 ${r.name} 在当前资源的继承`);
+      }
+      openMenu = null; render();
+    }
+
+    function confirmRemove(r, kind) {
+      const direct = r.status === "direct" || permissionMode === "independent";
+      const groupWarning = kind === "person" && r.groups?.length
+        ? `<div class="impact"><strong>重算结果：</strong>移除这条个人来源后，${esc(r.name)}仍可能通过“${esc(r.groups.join("、"))}”获得访问。这不是最终禁止。</div>`
+        : `<div class="impact"><strong>重算结果：</strong>${direct ? "当前资源上的直接授权将被删除。" : "只停止该主体继承；其他主体仍跟随父级。"}</div>`;
+      showDialog({
+        title: direct ? "删除直接授权？" : "移除并停止该主体继承？",
+        body:`${direct ? "这条记录由当前资源直接添加。删除后，系统会重新计算其其他权限来源。" : `父级权限不会再同步给“${esc(r.name)}”，记录会进入“已移除”，可随时恢复继承。`}${groupWarning}`,
+        confirmText:"确认移除", danger:true, onConfirm:() => removeRecord(r.id, kind)
+      });
+    }
+
+    function confirmDeny(r) {
+      showDialog({
+        title:"将个人设为最终无权限？",
+        body:`这是建议支持的窄范围能力。启用后，“${esc(r.name)}”即使通过组织或其他普通授权获得权限，也不能访问当前资源。<div class="impact">它只表达“无权限”，不能把管理员限制为仅查看，也不会影响所属组织的其他成员。</div>`,
+        confirmText:"设为无权限", danger:true,
+        onConfirm:() => { r.parentRole = r.status === "inherited" ? r.role : (r.parentRole || r.role); r.role = "无权限"; r.status = "denied"; r.source = "个人最终无权限"; r.recommended = true; openMenu = null; render(); toast("已按建议能力设置个人最终无权限"); }
+      });
+    }
+
+    function restoreActive(r) {
+      if (r.status === "denied" || r.status === "override") {
+        r.role = r.parentRole || "仅查看";
+        r.status = permissionMode === "follow" ? "inherited" : "direct";
+        r.source = permissionMode === "follow" ? "继承自产品研发文件夹" : "当前资源直接添加";
+        delete r.recommended;
+        openMenu = null; render(); toast(`${r.name} 已恢复继承`);
+      }
+    }
+
+    function restoreRemoved(id) {
+      const idx = removed.findIndex(r => r.id === id);
+      if (idx < 0) return;
+      const r = removed[idx];
+      const restored = { id:`${r.kind[0]}${Date.now()}`, name:r.name, role:r.parentRole, status:"inherited", source:"继承自产品研发文件夹" };
+      if (r.kind === "person") { restored.groups = r.groups || []; people.push(restored); }
+      else { restored.memberCount = r.memberCount || 0; orgs.push(restored); }
+      removed.splice(idx,1); render(); toast(`${r.name} 已恢复继承`);
+    }
+
+    function modeDialog() {
+      if (permissionMode === "follow") {
+        showDialog({
+          title:"切换为独立管理",
+          body:`切换后，当前资源不再接收父级权限变化，需要由管理员单独维护。其子资源仍会默认继承这里的权限。
+            <label class="choice selected"><input type="radio" name="modeChoice" value="keep" checked><strong>保留当前有效主体（推荐）</strong><small>把当前用户和组织按主体复制为当前资源授权；组织不会展开成大量个人记录。</small></label>
+            <label class="choice"><input type="radio" name="modeChoice" value="owner"><strong>仅保留所有者</strong><small>从一份最小允许名单开始，再逐个添加用户或组织。</small></label>`,
+          confirmText:"启用独立管理",
+          onConfirm:() => {
+            const choice = document.querySelector('input[name="modeChoice"]:checked')?.value || "keep";
+            if (choice === "owner") { people = people.filter(r => r.status === "owner"); orgs = []; }
+            else {
+              people = people.map(r => r.status === "denied" ? {...r} : ({...r, status:r.status === "owner" ? "owner" : "direct", source:r.status === "owner" ? r.source : "独立管理时保留"}));
+              orgs = orgs.map(r => ({...r, status:"direct", source:"独立管理时保留"}));
+            }
+            removed = []; permissionMode = "independent"; openMenu = null; activeTab = "active"; render(); toast("已切换为独立管理");
+          }
+        });
+      } else {
+        showDialog({
+          title:"恢复跟随父级？",
+          body:`恢复后，当前资源的独立允许名单会被父级当前权限替换；后续父级变更将继续同步。<div class="impact">原型将恢复到初始的“跟随父级”示例状态。真实产品需要在确认前列出将新增、变化和失去权限的主体。</div>`,
+          confirmText:"恢复跟随父级",
+          onConfirm:() => { people=structuredClone(baselinePeople); orgs=structuredClone(baselineOrgs); removed=structuredClone(baselineRemoved); permissionMode="follow"; activeTab="active"; openMenu=null; render(); toast("已恢复跟随父级"); }
+        });
+      }
+    }
+
+    function showAdd(kind) {
+      const label = kind === "person" ? "个人" : "组织";
+      showDialog({
+        title:`添加${label}权限`,
+        body:`在当前资源创建一条直接授权记录。<input class="field" id="newSubjectName" placeholder="输入${label}名称" /><label class="choice selected"><strong>初始角色：${roleMode === "fixed" ? "仅查看" : "审计查看者"}</strong><small>添加后可在列表中继续调整。</small></label>`,
+        confirmText:"添加",
+        onConfirm:() => {
+          const name = $("#newSubjectName")?.value.trim();
+          if (!name) { toast(`请输入${label}名称`); return false; }
+          const rec = { id:`${kind[0]}${Date.now()}`, name, role:roleMode === "fixed" ? "仅查看" : "审计查看者", status:"direct", source:"当前资源直接添加" };
+          if (kind === "person") { rec.groups=[]; people.push(rec); } else { rec.memberCount=0; orgs.push(rec); }
+          render(); toast(`${name} 已添加`);
+        }
+      });
+    }
+
+    function showDialog({title, body, confirmText="确认", danger=false, onConfirm}) {
+      $("#overlayRoot").innerHTML = `<div class="overlay"><div class="dialog"><div class="dialog-head"><h3>${title}</h3></div><div class="dialog-body">${body}</div><div class="dialog-actions"><button class="btn" id="cancelDialog">取消</button><button class="btn ${danger ? "danger" : "primary"}" id="confirmDialog">${confirmText}</button></div></div></div>`;
+      $("#cancelDialog").onclick = () => $("#overlayRoot").innerHTML = "";
+      $("#confirmDialog").onclick = () => { const result = onConfirm?.(); if (result !== false) $("#overlayRoot").innerHTML = ""; };
+      document.querySelectorAll(".choice input").forEach(i => i.onchange = () => document.querySelectorAll(".choice").forEach(c => c.classList.toggle("selected", c.contains(document.querySelector('input[name="modeChoice"]:checked')))));
+    }
+
+    function toast(msg) {
+      const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.add("hidden"), 2300);
+    }
+
+    document.addEventListener("click", e => {
+      const roleButton = e.target.closest("[data-role-button]");
+      if (roleButton) { openMenu = openMenu === roleButton.dataset.roleButton ? null : roleButton.dataset.roleButton; render(); return; }
+      const role = e.target.closest("[data-set-role]");
+      if (role) {
+        const r = findRecord(role.dataset.id, role.dataset.kind);
+        if (r) { if (r.status === "inherited") { r.parentRole = r.role; r.status = "override"; r.source = "当前资源单独设置"; } r.role = role.dataset.setRole; openMenu = null; render(); toast(`${r.name} 已改为单独设置`); }
+        return;
+      }
+      const removeBtn = e.target.closest("[data-remove]");
+      if (removeBtn) { confirmRemove(findRecord(removeBtn.dataset.remove, removeBtn.dataset.kind), removeBtn.dataset.kind); return; }
+      const denyBtn = e.target.closest("[data-deny]");
+      if (denyBtn) { confirmDeny(findRecord(denyBtn.dataset.deny, "person")); return; }
+      const restoreActiveBtn = e.target.closest("[data-restore-active]");
+      if (restoreActiveBtn) { restoreActive(findRecord(restoreActiveBtn.dataset.restoreActive, restoreActiveBtn.dataset.kind)); return; }
+      const restoreRemovedBtn = e.target.closest("[data-restore-removed]");
+      if (restoreRemovedBtn) { restoreRemoved(restoreRemovedBtn.dataset.restoreRemoved); return; }
+      const tab = e.target.closest("[data-tab]");
+      if (tab) { activeTab = tab.dataset.tab; openMenu = null; render(); return; }
+      const add = e.target.closest("[data-add]");
+      if (add) { showAdd(add.dataset.add); return; }
+      if (!e.target.closest(".menu")) { if (openMenu) { openMenu = null; render(); } }
+    });
+
+    $("#roleMode").addEventListener("click", e => {
+      const btn = e.target.closest("[data-role-mode]"); if (!btn || btn.dataset.roleMode === roleMode) return;
+      roleMode = btn.dataset.roleMode;
+      [...people,...orgs].forEach(r => { if (r.role !== "无权限") r.role = roleMap[r.role] || r.role; if (r.parentRole) r.parentRole = roleMap[r.parentRole] || r.parentRole; });
+      removed.forEach(r => r.parentRole = roleMap[r.parentRole] || r.parentRole);
+      openMenu = null; render(); toast(roleMode === "fixed" ? "已切换固定角色展示" : "已切换自定义角色展示");
+    });
+    $("#modeButton").onclick = modeDialog;
+    $("#search").oninput = e => { searchText = e.target.value.trim().toLowerCase(); render(); };
+    $("#restoreAll").onclick = () => {
+      if (!removed.length) return;
+      showDialog({ title:"恢复全部继承？", body:`将 ${removed.length} 个已移除主体重新加入当前列表，并按父级当前角色继续继承。`, confirmText:"全部恢复", onConfirm:() => { [...removed].forEach(r => restoreRemoved(r.id)); toast("已恢复全部继承"); } });
+    };
+
+    render();
+  </script>
+</body>
+</html>

@@ -40,6 +40,10 @@ Also read the selected task's `plan_path` when present.
 
 - Run the repo bootstrap or health check command required by the project prompt.
 - If environment setup fails, stop and record the issue. Do not attempt speculative repair.
+- For Python tasks, do not rely on a machine-specific absolute interpreter path from inherited documentation when that path is unavailable. Read the project's version constraints, discover installed interpreters, and choose the newest compatible stable version.
+- If no compatible Python is installed, provision one with the available environment manager (prefer `uv python install`) under the host's normal permission and network-approval rules. Keep it separate from the operating system Python.
+- Use a project-local virtual environment for dependencies, prefer `uv` when available, and invoke pip through the selected interpreter with `python -m pip`.
+- Print the resolved interpreter path and `--version` output before continuing so all later verification uses the same runtime.
 
 ### 3. Lock the only target
 

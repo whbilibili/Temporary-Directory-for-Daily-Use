@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ABS 智能助手</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20261029-1" />
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <p class="eyebrow">ABS APP BUILDER · PRACTICE PROJECT</p>
+        <h1>把业务意图变成可审阅、可执行、可验收的应用方案</h1>
+        <p class="lede">当前为表格层 MVP：先输出同源 JSON / Markdown 详细规划，经人工确认后，可选择本地模拟执行或在隔离 NocoDB Base 创建真实应用。</p>
+      </header>
+
+      <section class="panel connection-panel">
+        <div class="section-title"><span>00</span><h2>真实平台能力探测</h2></div>
+        <p>这个步骤只读 NocoDB 的身份授权摘要、Base、表清单和表结构，不产生外部写入。</p>
+        <button id="probe-platform" class="ghost">运行只读探测</button>
+        <button id="show-canary" class="ghost">查看真实写入证据</button>
+        <button id="show-real-app" class="ghost">查看真实应用证据</button>
+        <div id="probe-result"></div>
+        <div id="canary-result"></div>
+        <div id="real-app-result"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><span>01</span><h2>表达需求与关键决策</h2></div>
+        <form id="task-form">
+          <label>业务目标<textarea id="goal" required>帮我创建一个项目和缺陷管理应用，并查看待处理缺陷。</textarea></label>
+          <div class="grid">
+            <label>工作区<input id="workspace" value="demo-workspace" required /></label>
+            <label>应用名称<input id="app-name" value="项目缺陷管理" required /></label>
+            <label>终态名称<input id="resolved-status" value="已处理" required /></label>
+            <label>待处理状态<input id="pending-statuses" value="新建,处理中" required /></label>
+            <label>严重度顺序<input id="severity-order" value="阻断,高,中,低" required /></label>
+            <label>同级缺陷排序<select id="sort"><option value="created_at_asc">创建时间升序</option><option value="created_at_desc">创建时间降序</option></select></label>
+          </div>
+          <label class="check"><input id="relation-required" type="checkbox" checked /> 每个缺陷必须关联一个项目</label>
+          <button type="submit">生成可审阅方案</button>
+        </form>
+      </section>
+
+      <section id="review" class="panel hidden">
+        <div class="section-title"><span>02</span><h2>审阅与确认</h2></div>
+        <div id="task-meta" class="status"></div>
+        <div id="plan"></div>
+        <a id="plan-markdown" class="text-link" target="_blank" rel="noopener">打开 Markdown 详细规划</a>
+        <button id="confirm" class="secondary">确认当前版本</button>
+      </section>
+
+      <section id="execution" class="panel hidden">
+        <div class="section-title"><span>03</span><h2>执行与验收</h2></div>
+        <button id="execute">在本地模拟器执行</button>
+        <article class="plan-card live-execution-card">
+          <h3>创建真实 NocoDB 应用</h3>
+          <p>只在服务端配置的 <code>ABS_AGENT_LAB_</code> 测试 Base 中新建两张表、关系、视图和 2＋5 条合成数据。不会覆盖或删除已有资源。</p>
+          <label>输入授权短语<input id="live-authorization" placeholder="创建真实应用" autocomplete="off" /></label>
+          <button id="execute-live" class="danger">创建并回读验收</button>
+        </article>
+        <div id="result"></div>
+      </section>
+    </main>
+    <script src="/static/app.js?v=20261029-1"></script>
+  </body>
+</html>
+

@@ -1,0 +1,941 @@
+{
+  "name": "plan_build",
+  "contractVersion": "1.0",
+  "status": "proposed_internal_contract",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "context_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "capability_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "blueprint": {
+        "type": "object",
+        "properties": {
+          "application": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ],
+            "additionalProperties": false
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "number",
+                          "single_select",
+                          "date",
+                          "boolean"
+                        ]
+                      },
+                      "choices": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 0,
+                        "maxItems": 100
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "title",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 100
+                },
+                "views": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "grid",
+                          "kanban"
+                        ]
+                      },
+                      "group_field_key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "title",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 10
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "fields"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "from_table_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "to_table_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "cardinality": {
+                  "type": "string",
+                  "enum": [
+                    "one_to_many",
+                    "many_to_many"
+                  ]
+                },
+                "inverse_title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "from_table_key",
+                "to_table_key",
+                "cardinality",
+                "inverse_title"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 40
+          },
+          "workflows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "nodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "trigger.button",
+                          "trigger.record_created",
+                          "trigger.schedule",
+                          "condition",
+                          "records.query",
+                          "records.update",
+                          "records.create",
+                          "end"
+                        ]
+                      },
+                      "config": {
+                        "type": "object",
+                        "description": "必须额外通过get_context返回的该node type JSON Schema；不得写任意URL、脚本或凭据。"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "type",
+                      "config"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2,
+                  "maxItems": 30
+                },
+                "edges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "to": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "port": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 60
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "enabled",
+                "nodes",
+                "edges"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "dashboards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "widgets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "number",
+                          "bar",
+                          "line",
+                          "pie",
+                          "table"
+                        ]
+                      },
+                      "table_key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "metric": {
+                        "type": "object",
+                        "properties": {
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "count",
+                              "sum",
+                              "avg",
+                              "min",
+                              "max"
+                            ]
+                          },
+                          "field_key": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "op"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "group_field_key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "filter": {
+                        "type": "object",
+                        "properties": {
+                          "all": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "field_key": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                },
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "eq",
+                                    "neq",
+                                    "gt",
+                                    "gte",
+                                    "lt",
+                                    "lte",
+                                    "in",
+                                    "is_null"
+                                  ]
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "number",
+                                        "boolean",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": [
+                                          "string",
+                                          "number",
+                                          "boolean",
+                                          "null"
+                                        ]
+                                      },
+                                      "minItems": 0,
+                                      "maxItems": 100
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "field_key",
+                                "operator"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 0,
+                            "maxItems": 50
+                          }
+                        },
+                        "required": [
+                          "all"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "layout": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 11
+                          },
+                          "y": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000
+                          },
+                          "w": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12
+                          },
+                          "h": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 30
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y",
+                          "w",
+                          "h"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "title",
+                      "type",
+                      "table_key",
+                      "metric",
+                      "layout"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "widgets"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "application",
+          "tables",
+          "relations",
+          "workflows",
+          "dashboards"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "context_ref",
+      "capability_version",
+      "blueprint"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "plan_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "plan_hash": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "expires_at": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10000
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "action": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "depends_on": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "minItems": 0,
+                      "maxItems": 100
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "create",
+                        "configure",
+                        "publish"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "action",
+                    "depends_on",
+                    "effect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 500
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "authorization_required": {
+                "type": "boolean"
+              },
+              "runtime_principal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "plan_ref",
+              "revision",
+              "plan_hash",
+              "expires_at",
+              "summary",
+              "steps",
+              "warnings",
+              "authorization_required",
+              "runtime_principal"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_ARGUMENT",
+                  "UNSUPPORTED_CAPABILITY",
+                  "NOT_FOUND_OR_FORBIDDEN",
+                  "AUTH_REQUIRED",
+                  "SCOPE_EXPIRED",
+                  "AMBIGUOUS_OBJECT",
+                  "VERSION_CONFLICT",
+                  "PLAN_STALE",
+                  "APPROVAL_REQUIRED",
+                  "IDEMPOTENCY_CONFLICT",
+                  "LIMIT_EXCEEDED",
+                  "RATE_LIMITED",
+                  "TEMPORARY_UNAVAILABLE",
+                  "PARTIAL_FAILURE",
+                  "UNKNOWN_EFFECT"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "safe_next_action": {
+                "type": "string",
+                "enum": [
+                  "fix_input",
+                  "refresh_context",
+                  "choose_candidate",
+                  "read_again",
+                  "replan",
+                  "obtain_authorization",
+                  "wait_then_retry",
+                  "inspect_operation",
+                  "contact_operator"
+                ]
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 300000
+              },
+              "operation_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "details": {
+                "type": "object",
+                "description": "脱敏结构化诊断；不得暴露隐藏对象、凭据或记录自由文本。"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "safe_next_action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "callExample": {
+    "name": "plan_build",
+    "arguments": {
+      "context_ref": "ctx_synthetic",
+      "capability_version": "cap_v1",
+      "blueprint": {
+        "application": {
+          "title": "项目进度管理",
+          "description": "合成示例，管理项目和任务"
+        },
+        "tables": [
+          {
+            "key": "projects",
+            "title": "项目",
+            "fields": [
+              {
+                "key": "name",
+                "title": "项目名称",
+                "type": "text"
+              }
+            ],
+            "views": [
+              {
+                "key": "grid",
+                "title": "项目列表",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "key": "tasks",
+            "title": "任务",
+            "fields": [
+              {
+                "key": "name",
+                "title": "任务名称",
+                "type": "text"
+              },
+              {
+                "key": "status",
+                "title": "状态",
+                "type": "single_select",
+                "choices": [
+                  "待办",
+                  "完成"
+                ]
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "key": "project_tasks",
+            "title": "所属项目",
+            "from_table_key": "tasks",
+            "to_table_key": "projects",
+            "cardinality": "one_to_many",
+            "inverse_title": "项目任务"
+          }
+        ],
+        "workflows": [
+          {
+            "key": "complete_task",
+            "title": "完成任务",
+            "enabled": true,
+            "nodes": [
+              {
+                "key": "start",
+                "type": "trigger.button",
+                "config": {
+                  "table_key": "tasks",
+                  "button_field_key": "complete"
+                }
+              },
+              {
+                "key": "update",
+                "type": "records.update",
+                "config": {
+                  "table_key": "tasks",
+                  "record_ref_expression": "trigger.record_ref",
+                  "fields": {
+                    "status": "完成"
+                  }
+                }
+              },
+              {
+                "key": "finish",
+                "type": "end",
+                "config": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "start",
+                "to": "update"
+              },
+              {
+                "from": "update",
+                "to": "finish"
+              }
+            ]
+          }
+        ],
+        "dashboards": [
+          {
+            "key": "progress",
+            "title": "任务看板",
+            "widgets": [
+              {
+                "key": "total",
+                "title": "任务总数",
+                "type": "number",
+                "table_key": "tasks",
+                "metric": {
+                  "op": "count"
+                },
+                "layout": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 4,
+                  "h": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "successExample": {
+    "ok": true,
+    "request_id": "req_synthetic",
+    "contract_version": "1.0",
+    "data": {
+      "plan_ref": "plan_synthetic",
+      "revision": 1,
+      "plan_hash": "synthetic_hash",
+      "expires_at": "2026-10-12T10:00:00+08:00",
+      "summary": "创建应用/2表/1关联/1启用工作流及其按钮/1看板；工作流尚未实跑。",
+      "steps": [
+        {
+          "key": "app",
+          "action": "create_application_and_initialize_permissions",
+          "depends_on": [],
+          "effect": "create"
+        },
+        {
+          "key": "tables",
+          "action": "create_tables",
+          "depends_on": [
+            "app"
+          ],
+          "effect": "create"
+        },
+        {
+          "key": "relations",
+          "action": "configure_relations",
+          "depends_on": [
+            "tables"
+          ],
+          "effect": "configure"
+        },
+        {
+          "key": "workflow",
+          "action": "compile_validate_bind_and_publish_workflow",
+          "depends_on": [
+            "relations"
+          ],
+          "effect": "publish"
+        },
+        {
+          "key": "dashboard",
+          "action": "compile_and_save_dashboard",
+          "depends_on": [
+            "tables"
+          ],
+          "effect": "create"
+        }
+      ],
+      "warnings": [
+        "示例运行账号需由服务端从配置解析；不得模型提供凭据。"
+      ],
+      "authorization_required": true,
+      "runtime_principal": "configured_platform_service_account"
+    }
+  },
+  "errorExample": {
+    "ok": false,
+    "request_id": "req_synthetic_error",
+    "contract_version": "1.0",
+    "error": {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "message": "合成示例：请按错误码恢复，不绕过权限或盲目重试。",
+      "retryable": false,
+      "safe_next_action": "fix_input"
+    }
+  },
+  "granularityReason": "任务级编译，整应用闭环；计划存储写不产生业务对象；编译步骤可确定性执行。",
+  "acceptance": "权限初始化/关联目标/流程图/按钮双侧/图表schema布局/预算全部校验；无真实API则返回UNSUPPORTED_CAPABILITY。"
+}

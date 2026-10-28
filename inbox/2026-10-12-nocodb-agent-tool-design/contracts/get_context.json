@@ -1,0 +1,344 @@
+{
+  "name": "get_context",
+  "contractVersion": "1.0",
+  "status": "proposed_internal_contract",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "context_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "space_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "capability_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "supported_object_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "application",
+                    "table",
+                    "dashboard",
+                    "workflow"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 4
+              },
+              "field_types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "workflow_node_schemas": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object"
+                }
+              },
+              "limits": {
+                "type": "object",
+                "properties": {
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "total_rows": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "tables": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "workflow_nodes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "page_size",
+                  "total_rows",
+                  "tables",
+                  "workflow_nodes"
+                ],
+                "additionalProperties": false
+              },
+              "permissions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "current_object_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "context_ref",
+              "space_ref",
+              "capability_version",
+              "supported_object_kinds",
+              "field_types",
+              "workflow_node_schemas",
+              "limits",
+              "permissions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contract_version": {
+            "const": "1.0"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_ARGUMENT",
+                  "UNSUPPORTED_CAPABILITY",
+                  "NOT_FOUND_OR_FORBIDDEN",
+                  "AUTH_REQUIRED",
+                  "SCOPE_EXPIRED",
+                  "AMBIGUOUS_OBJECT",
+                  "VERSION_CONFLICT",
+                  "PLAN_STALE",
+                  "APPROVAL_REQUIRED",
+                  "IDEMPOTENCY_CONFLICT",
+                  "LIMIT_EXCEEDED",
+                  "RATE_LIMITED",
+                  "TEMPORARY_UNAVAILABLE",
+                  "PARTIAL_FAILURE",
+                  "UNKNOWN_EFFECT"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "safe_next_action": {
+                "type": "string",
+                "enum": [
+                  "fix_input",
+                  "refresh_context",
+                  "choose_candidate",
+                  "read_again",
+                  "replan",
+                  "obtain_authorization",
+                  "wait_then_retry",
+                  "inspect_operation",
+                  "contact_operator"
+                ]
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 300000
+              },
+              "operation_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "details": {
+                "type": "object",
+                "description": "脱敏结构化诊断；不得暴露隐藏对象、凭据或记录自由文本。"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "safe_next_action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "contract_version",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "callExample": {
+    "name": "get_context",
+    "arguments": {}
+  },
+  "successExample": {
+    "ok": true,
+    "request_id": "req_synthetic",
+    "contract_version": "1.0",
+    "data": {
+      "context_ref": "ctx_synthetic",
+      "space_ref": "space_synthetic",
+      "capability_version": "cap_v1",
+      "supported_object_kinds": [
+        "application",
+        "table",
+        "dashboard",
+        "workflow"
+      ],
+      "field_types": [
+        "text",
+        "number",
+        "single_select",
+        "date",
+        "boolean"
+      ],
+      "workflow_node_schemas": {
+        "trigger.button": {
+          "type": "object",
+          "properties": {
+            "table_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "button_field_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "table_key",
+            "button_field_key"
+          ],
+          "additionalProperties": false
+        },
+        "records.update": {
+          "type": "object",
+          "properties": {
+            "table_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "record_ref_expression": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "fields": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "table_key",
+            "record_ref_expression",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
+        "end": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "limits": {
+        "page_size": 100,
+        "total_rows": 500,
+        "tables": 20,
+        "workflow_nodes": 30
+      },
+      "permissions": [
+        "application.create",
+        "table.read",
+        "workflow.manage",
+        "dashboard.manage"
+      ],
+      "current_object_ref": "app_synthetic"
+    }
+  },
+  "errorExample": {
+    "ok": false,
+    "request_id": "req_synthetic_error",
+    "contract_version": "1.0",
+    "error": {
+      "code": "AUTH_REQUIRED",
+      "message": "合成示例：请按错误码恢复，不绕过权限或盲目重试。",
+      "retryable": false,
+      "safe_next_action": "refresh_context"
+    }
+  },
+  "granularityReason": "原子上下文读取；服务端产生主体/空间，不让模型选择身份。",
+  "acceptance": "缺登录拒绝；切空间旧ref失效；能力按当前角色过滤。"
+}

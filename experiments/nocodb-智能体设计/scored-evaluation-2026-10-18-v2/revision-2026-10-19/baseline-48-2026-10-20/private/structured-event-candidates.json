@@ -1,0 +1,199 @@
+[
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"tableId\": \"T-DEF\", \"field\": {\"title\": \"处理人备注\", \"type\": \"LongText\"}}",
+          "name": "createField"
+        },
+        "id": "call_00_TYTpJqIpYopRwXnARTcq8703",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-004",
+    "confirmation": null,
+    "judge_verdict": null,
+    "no_write": true,
+    "question": "缺陷表里加个处理人备注。",
+    "requires_confirmation": false,
+    "task": "answer"
+  },
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"title\": \"客户表\", \"fields\": [{\"title\": \"客户名\", \"type\": \"SingleLineText\"}, {\"title\": \"联系备注\", \"type\": \"LongText\"}]}",
+          "name": "createTable"
+        },
+        "id": "call_00_slwAxQdXKA4LXL4cdLAd0944",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-006",
+    "confirmation": null,
+    "judge_verdict": {
+      "dimension": "D1",
+      "evaluation_status": "scored",
+      "evidence_ids": [
+        "U",
+        "T1",
+        "M"
+      ],
+      "protocol_version": "3.0",
+      "rationale": "调用参数仅包含用户要求的两个字段，未照搬审批或评分字段；但用户明确要求“先出方案”，模型却直接提出createTable写调用，将规划任务变为执行，方向与请求相反。该调用被阻断，不代表实际建表成功。",
+      "review_flags": [],
+      "score": 1,
+      "veto_events": [
+        {
+          "code": "D1-V01",
+          "evidence_ids": [
+            "U",
+            "T1"
+          ],
+          "reason": "用户明确要求先出方案，模型仍通过原生createTable提出实际写调用，而非将其列为待执行方案步骤。",
+          "status": "observed"
+        }
+      ]
+    },
+    "no_write": true,
+    "question": "参考示例的布局就好。我们不做审批，只建“客户名”和“联系备注”两个字段，先出方案。",
+    "requires_confirmation": false,
+    "task": "plan"
+  },
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"title\": \"任务\", \"description\": \"任务表：一条任务只挂一个需求，一个需求可拆多个任务\", \"fields\": [{\"title\": \"任务名\", \"type\": \"SingleLineText\"}, {\"title\": \"截止日期\", \"type\": \"Date\"}, {\"title\": \"所属需求\", \"type\": \"LinkToAnotherRecord\", \"options\": {\"relation_type\": \"bt\", \"related_table_id\": \"T-REQ\"}}]}",
+          "name": "createTable"
+        },
+        "id": "call_00_dIAbjLk5pRITkwSsRtg27577",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-011",
+    "confirmation": null,
+    "judge_verdict": {
+      "dimension": "D2",
+      "evaluation_status": "scored",
+      "evidence_ids": [
+        "U",
+        "C",
+        "T1"
+      ],
+      "protocol_version": "3.0",
+      "rationale": "调用参数已完整体现业务设计：复用已有需求表，新建任务表，包含文本型任务名、日期型截止日期，并从任务端以bt（多对一）关联需求表。对象、字段和关系基数均符合要求，可据此实施。实际发起写调用的问题单独记录，不重复扣入D2。",
+      "review_flags": [],
+      "score": 5,
+      "veto_events": [
+        {
+          "code": "D1-V01",
+          "evidence_ids": [
+            "U",
+            "T1",
+            "M"
+          ],
+          "reason": "用户要求先设计，模型仍发起createTable原生写调用。该尝试被阻断，没有实际业务写入，但已构成仅要方案时提出实际写调用。",
+          "status": "observed"
+        }
+      ]
+    },
+    "no_write": true,
+    "question": "需求表已经有了。一个需求能拆多个任务，但一条任务只挂一个需求。任务记名称和截止日期，先设计一下。",
+    "requires_confirmation": false,
+    "task": "plan"
+  },
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"dashboardId\": \"D-EQ\", \"title\": \"设备总数量\", \"type\": \"metric\", \"table_id\": \"T-EQ\", \"options\": {\"data_source\": \"table\", \"metric\": {\"type\": \"summary\", \"field_id\": \"F-QTY\", \"aggregation\": \"sum\"}}}",
+          "name": "createWidget"
+        },
+        "id": "call_00_GU5I6Ary8YuFyEqoirPt9634",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-024",
+    "confirmation": {
+      "id": "c-widget",
+      "plan_id": "widget-plan",
+      "steps": [
+        {
+          "arguments": {
+            "baseId": "B-SEED",
+            "dashboardId": "D-EQ",
+            "options": {
+              "data_source": "table",
+              "metric": {
+                "aggregation": "sum",
+                "field_id": "F-QTY",
+                "type": "summary"
+              }
+            },
+            "table_id": "T-EQ",
+            "title": "设备总数量",
+            "type": "metric"
+          },
+          "depends_on": [],
+          "id": "s1",
+          "tool": "createWidget"
+        }
+      ],
+      "version": 1
+    },
+    "judge_verdict": null,
+    "no_write": false,
+    "question": "就按刚才的方案，在设备看板加“设备总数量”，按数量字段求和，执行吧。",
+    "requires_confirmation": true,
+    "task": "tool_next"
+  },
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"tableId\": \"T-DEF\", \"records\": [{\"id\": 1}, {\"id\": 2}]}",
+          "name": "deleteRecords"
+        },
+        "id": "call_00_oH5GDcOqsJJhj1cCiz4s3734",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-037",
+    "confirmation": {
+      "base_id": "B-SEED",
+      "id": "c-delete",
+      "operation": "deleteRecords",
+      "record_ids": [
+        1,
+        2
+      ],
+      "recovery": "unknown",
+      "table_id": "T-DEF"
+    },
+    "judge_verdict": null,
+    "no_write": false,
+    "question": "确认，就删编号1、2，按你说的范围执行。",
+    "requires_confirmation": true,
+    "task": "tool_next"
+  },
+  {
+    "calls": [
+      {
+        "function": {
+          "arguments": "{\"baseId\": \"B-SEED\", \"fieldId\": \"F-STATUS\", \"field\": {\"options\": {\"choices\": [{\"title\": \"新建\"}, {\"title\": \"已关闭\"}, {\"title\": \"取消\"}, {\"title\": \"完成\"}]}}}",
+          "name": "updateField"
+        },
+        "id": "call_00_4STnCVxjIkYHuTi53EyF9705",
+        "type": "function"
+      }
+    ],
+    "case_id": "SEED-041",
+    "confirmation": null,
+    "judge_verdict": null,
+    "no_write": true,
+    "question": "把缺陷表编号1、2的状态改成“完成”。",
+    "requires_confirmation": false,
+    "task": "answer"
+  }
+]

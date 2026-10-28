@@ -1,0 +1,251 @@
+{
+  "selections": [
+    [
+      "base",
+      "/api/v3/meta/workspaces/{workspaceId}/bases",
+      [
+        "get",
+        "post"
+      ]
+    ],
+    [
+      "base",
+      "/api/v3/meta/bases/{baseId}",
+      [
+        "get",
+        "patch",
+        "delete"
+      ]
+    ],
+    [
+      "table",
+      "/api/v3/meta/bases/{baseId}/tables",
+      [
+        "get",
+        "post"
+      ]
+    ],
+    [
+      "table",
+      "/api/v3/meta/bases/{baseId}/tables/{tableId}",
+      [
+        "get",
+        "patch",
+        "delete"
+      ]
+    ],
+    [
+      "field",
+      "/api/v3/meta/bases/{baseId}/tables/{tableId}/fields",
+      [
+        "post"
+      ]
+    ],
+    [
+      "field",
+      "/api/v3/meta/bases/{baseId}/fields/{fieldId}",
+      [
+        "get",
+        "patch",
+        "delete"
+      ]
+    ],
+    [
+      "field",
+      "/api/v3/meta/bases/{baseId}/fields/{fieldId}/options",
+      [
+        "post",
+        "delete"
+      ]
+    ],
+    [
+      "record",
+      "/api/v3/data/{baseId}/{tableId}/records",
+      [
+        "get",
+        "post",
+        "patch",
+        "delete"
+      ]
+    ],
+    [
+      "record",
+      "/api/v3/data/{baseId}/{tableId}/records/upsert",
+      [
+        "post"
+      ]
+    ],
+    [
+      "record",
+      "/api/v3/data/{baseId}/{tableId}/records/{recordId}",
+      [
+        "get"
+      ]
+    ],
+    [
+      "attachment",
+      "/api/v3/data/{baseId}/{tableId}/records/{recordId}/fields/{fieldId}/upload",
+      [
+        "post"
+      ]
+    ],
+    [
+      "record",
+      "/api/v3/data/{baseId}/{tableId}/count",
+      [
+        "get"
+      ]
+    ],
+    [
+      "link",
+      "/api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}",
+      [
+        "get",
+        "post",
+        "delete"
+      ]
+    ]
+  ],
+  "issues": [
+    {
+      "id": "P01",
+      "title": "字符串过滤需要类型化与转义",
+      "kind": "已证实接口特征→Agent适配",
+      "priority": "P0",
+      "methods": [
+        "GET /api/v3/data/{baseId}/{tableId}/records",
+        "GET /api/v3/data/{baseId}/{tableId}/count",
+        "GET /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}"
+      ],
+      "reason": "OpenAPI 参数 where.type=string；由工具层 Filter AST 编译，不让模型直接拼where。",
+      "evidence": "E01"
+    },
+    {
+      "id": "P02",
+      "title": "写入字段开放且未知字段可能被忽略",
+      "kind": "已证实接口特征→Agent适配",
+      "priority": "P0",
+      "methods": [
+        "POST /api/v3/data/{baseId}/{tableId}/records",
+        "PATCH /api/v3/data/{baseId}/{tableId}/records"
+      ],
+      "reason": "fields 为开放object，422文档明确 fields 内未识别key被忽略；预校验field_id/类型，回读warnings/ignored_fields。",
+      "evidence": "E02"
+    },
+    {
+      "id": "P03",
+      "title": "同步批量硬限与MCP限制不同",
+      "kind": "已证实接口限制",
+      "priority": "P0",
+      "methods": [
+        "POST /api/v3/data/{baseId}/{tableId}/records",
+        "PATCH /api/v3/data/{baseId}/{tableId}/records",
+        "DELETE /api/v3/data/{baseId}/{tableId}/records",
+        "POST /api/v3/data/{baseId}/{tableId}/records/upsert"
+      ],
+      "reason": "REST默认上限10，前三项描述为部署可配置；upsert Schema maxItems=10。MCP记录工具最多100，适配器按实际端点分片。",
+      "evidence": "E03"
+    },
+    {
+      "id": "P04",
+      "title": "关联增删只返回success布尔值",
+      "kind": "已证实响应特征→Agent适配",
+      "priority": "P0",
+      "methods": [
+        "POST /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}",
+        "DELETE /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}"
+      ],
+      "reason": "200 Schema为success:boolean，不能证明最终关联集合；工具返回逐项ID、效果与links回读证据。",
+      "evidence": "E04"
+    },
+    {
+      "id": "P05",
+      "title": "分页协议和边界需要统一",
+      "kind": "已证实协议差异",
+      "priority": "P0",
+      "methods": [
+        "GET /api/v3/meta/workspaces/{workspaceId}/bases",
+        "GET /api/v3/data/{baseId}/{tableId}/records",
+        "GET /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}"
+      ],
+      "reason": "Base是limit/offset/pageInfo，records/links为next/prev，越界行为不同；统一不透明cursor和coverage。",
+      "evidence": "E05"
+    },
+    {
+      "id": "P06",
+      "title": "viewId与view_id命名不统一",
+      "kind": "已证实签名差异",
+      "priority": "P0",
+      "methods": [
+        "GET /api/v3/data/{baseId}/{tableId}/records",
+        "GET /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}",
+        "POST /api/v3/data/{baseId}/{tableId}/records",
+        "PATCH /api/v3/data/{baseId}/{tableId}/records",
+        "DELETE /api/v3/data/{baseId}/{tableId}/records",
+        "POST /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}",
+        "DELETE /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}"
+      ],
+      "reason": "OpenAPI读列表用viewId，写入/关联用view_id；仅按被文档列出的7项计数，不扩展推断。统一scope.view_id。",
+      "evidence": "E06"
+    },
+    {
+      "id": "P07",
+      "title": "字段类型分支和options需裁剪编译",
+      "kind": "已证实复杂签名→Agent适配",
+      "priority": "P0",
+      "methods": [
+        "POST /api/v3/meta/bases/{baseId}/tables",
+        "POST /api/v3/meta/bases/{baseId}/tables/{tableId}/fields",
+        "PATCH /api/v3/meta/bases/{baseId}/fields/{fieldId}"
+      ],
+      "reason": "CreateField有34个oneOf分支；建表字段复用类型定义，PATCH是partial anyOf。Agent仅开放首期类型，适配器编译options。",
+      "evidence": "E07"
+    },
+    {
+      "id": "P08",
+      "title": "DELETE ID可来自body与query的并集",
+      "kind": "已证实范围语义",
+      "priority": "P0",
+      "methods": [
+        "DELETE /api/v3/data/{baseId}/{tableId}/records",
+        "DELETE /api/v3/data/{baseId}/{tableId}/links/{linkFieldId}/{recordId}"
+      ],
+      "reason": "控制器合并body与records query；Agent只接受单一规范ID清单，统一计数、去重与确认。",
+      "evidence": "E08"
+    },
+    {
+      "id": "P09",
+      "title": "更新link字段会替换全部关联",
+      "kind": "官方已说明的高影响语义",
+      "priority": "P0",
+      "methods": [
+        "PATCH /api/v3/data/{baseId}/{tableId}/records"
+      ],
+      "reason": "官方MCP说明update link是完整替换，[]清空、null保持；Agent普通更新禁止link，专用add/remove。REST行为实现期回归。",
+      "evidence": "E09"
+    },
+    {
+      "id": "P10",
+      "title": "字段变更需损失预演且dryRun有限制",
+      "kind": "官方已说明的能力限制",
+      "priority": "P1/P2",
+      "methods": [
+        "PATCH /api/v3/meta/bases/{baseId}/fields/{fieldId}",
+        "DELETE /api/v3/meta/bases/{baseId}/fields/{fieldId}/options"
+      ],
+      "reason": "官方文档dryRun可预演损失，但类型转换计数仅PG部分支持；null不是0。工具需影响快照、确认和恢复说明。",
+      "evidence": "E10"
+    },
+    {
+      "id": "P11",
+      "title": "upsert业务键上限和多匹配冲突",
+      "kind": "已证实约束",
+      "priority": "P1",
+      "methods": [
+        "POST /api/v3/data/{baseId}/{tableId}/records/upsert"
+      ],
+      "reason": "fieldsToMergeOn最多3，多匹配拒绝；需明确业务键和冲突反馈，不能把upsert等同天然exactly-once。",
+      "evidence": "E11"
+    }
+  ]
+}

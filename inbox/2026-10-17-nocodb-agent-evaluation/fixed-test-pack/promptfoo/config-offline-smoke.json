@@ -1,0 +1,29 @@
+{
+  "description": "NocoDB固定mock评测；离线smoke只验证链路",
+  "prompts": [
+    "{{case_id}}"
+  ],
+  "providers": [
+    {
+      "id": "file://provider.py",
+      "label": "离线链路自检",
+      "config": {
+        "mode": "offline_smoke"
+      }
+    }
+  ],
+  "tests": "file://tests-smoke.json",
+  "defaultTest": {
+    "assert": [
+      {
+        "type": "python",
+        "value": "file://assertions.py"
+      }
+    ]
+  },
+  "evaluateOptions": {
+    "maxConcurrency": 1,
+    "showProgressBar": true,
+    "cache": false
+  }
+}

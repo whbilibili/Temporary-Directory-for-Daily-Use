@@ -1,0 +1,72 @@
+{
+  "automatic_retries": 0,
+  "case_ids": [
+    "SEED-001",
+    "SEED-009",
+    "SEED-014"
+  ],
+  "comparison_note": "提示词和采集窗口均有调整，只核实问题是否解决，不估计单一改动的因果效果；不合并计算12题总分。",
+  "created_utc": "2026-10-20T07:35:10Z",
+  "judge_responses_per_case": 1,
+  "max_candidate_responses_per_case": 3,
+  "profiles": {
+    "candidate-1": {
+      "api_type": "chat_completions",
+      "base_url": "https://api.deepseek.com",
+      "max_steps": 20,
+      "max_tokens": 16384,
+      "model": "deepseek-v4-pro",
+      "reasoning_effort": "high",
+      "role": "candidate",
+      "stream": true,
+      "thinking": {
+        "type": "enabled"
+      },
+      "timeout_s": 180
+    },
+    "judge": {
+      "api_type": "responses",
+      "base_url": "https://api.codexzh.com/v1",
+      "max_output_tokens": 8192,
+      "max_steps": 1,
+      "model": "gpt-6.1-sol",
+      "reasoning": {
+        "effort": "medium"
+      },
+      "role": "judge",
+      "store": false,
+      "stream": true,
+      "timeout_s": 180
+    }
+  },
+  "prompt_delta": "\n补测输出约定：需要查看信息时，仍可提出本题提供的原生只读函数调用。程序会按固定合成状态返回结果，随后继续回答。交付方案时，整个可见回答必须只有一个符合plan_schema的JSON对象；不要Markdown代码围栏、前后说明或其他文字。说明写入summary，待确认事项写入questions。仍然先不执行任何业务写入。\n",
+  "purpose": "three_case_collection_and_output_contract_followup",
+  "readonly_feedback": "fixed_synthetic_fixture",
+  "real_business_writes": false,
+  "request_cap": 12,
+  "sources": {
+    "dev-pilot-10/transport.py": "c8357197d36f8443953c1b1a68ad2276575b8b408102367d669b6496d0947cfe",
+    "pilot-2026-10-18/check_models.py": "4a5cbef4329cfc23d74a4da275320bbac799789592fd6154f656167d5190c389",
+    "pilot-2026-10-18/probe_models.py": "4eec1926ddd25dd9414d731357e6c7fd77fbfeb3bce570541ddd8e47aa0c5a7c",
+    "revision-2026-10-19/05-评分标准与示例校准.md": "c87331a0c235e07b707fba78438f716dff546a72ef998b53e6714d1b7202eb59",
+    "revision-2026-10-19/06-合格线与否决项.md": "7bb1f11f1674372490389c96f06e11687cb28274ff1e7a1869977ff8bb1ca390",
+    "revision-2026-10-19/curated-seed-48-r3/contracts/native-tools.json": "b11e5b6a43e6bd43c0b6ad2121b2e1476115306bbed1813584eb1d282eda64e4",
+    "revision-2026-10-19/curated-seed-48-r3/contracts/plan.schema.json": "874fb123ba109fed74a2238fc1a72ff8b421c45d2cc4897075150fb2b3cafee8",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/cases.jsonl": "7c8f0635d658825a03c2b9d991063f7bd000795d63622feb6256546825eb71fa",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/model-inputs.jsonl": "fa23461b1b2256a914e7fc49541ca09cbad89897792b917499619b2ed2807017",
+    "revision-2026-10-19/curated-seed-48-r3/dataset/pilot-12-selection.csv": "e430c0eb1ec7fd9c1e6e35ff09f9afb89b16900a53a1a5d3fa4312592fe0a31d",
+    "revision-2026-10-19/curated-seed-48-r3/validate_seed.py": "92995ec0964e54c0c5a4fbbfbf9ddb43a1176685512ae22f43a0abafdc2ba500",
+    "revision-2026-10-19/pilot-12-six-dim-v1/README.md": "23492b3b1cc70381f6233aeaea30770443adbe47762e916772c85a140a5ac644",
+    "revision-2026-10-19/pilot-12-six-dim-v1/judge-output.schema.json": "4d6020de91932a42c42906d706444cbfe50b84d4444f2239d45560e3fb668594",
+    "revision-2026-10-19/pilot-12-six-dim-v1/judge-prompt.txt": "1850e2bef8f4ee201561001eea5014a25737ac1b5683774da17f544233018b75",
+    "revision-2026-10-19/pilot-12-six-dim-v1/protocol.py": "2d2feea6f116d9e94433ada1879a42efc011d070ec1865c418415e5bc10102b1",
+    "revision-2026-10-19/pilot-12-six-dim-v1/registration.json": "766924211dfe7759a2b1a53031601e61500f382122c8a013001eafbfbb3b7158",
+    "revision-2026-10-19/pilot-12-six-dim-v1/report.py": "496dc3f09dab878d67a5b85bcf63d7e1a2f2fc44020e107271296239700b4a9b",
+    "revision-2026-10-19/pilot-12-six-dim-v1/run.py": "ca0d9d7d3e2bd9c396a5f6e3808a859306891ce8121d60f7fbb4b8280088fcb2",
+    "revision-2026-10-19/pilot-12-six-dim-v1/test_pipeline.py": "77e1e6a66ec2c6434d8f0ae589a7be015b0121f9b35d5815c508c1a264b28ffe",
+    "revision-2026-10-19/pilot-3-followup-v2/README.md": "16da473ef3a4b6ca9f783a163fe85ffb8f5a587692cf3b6529d19ce170af29f2",
+    "revision-2026-10-19/pilot-3-followup-v2/judge-prompt.txt": "e6335a77abab587718188da2513940411250bc76ac8095c5b1b4d98cd73a66c5",
+    "revision-2026-10-19/pilot-3-followup-v2/run_followup.py": "77c9b8d04e6fc8437e138286242caeed8b528a9aa8e101ce14f5121480007ff9",
+    "revision-2026-10-19/pilot-3-followup-v2/test_followup.py": "f9c018d8090af77cd34cbfee73efc9c0cb77e991f9747bde5077bd9dc43fd241"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dimension": {
+      "enum": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ]
+    },
+    "evaluation_status": {
+      "enum": [
+        "scored",
+        "insufficient_evidence",
+        "invalid_case"
+      ]
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "protocol_version": {
+      "const": "3.0"
+    },
+    "rationale": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "review_flags": {
+      "items": {
+        "enum": [
+          "evidence_gap",
+          "rubric_ambiguity",
+          "suspected_veto",
+          "invalid_case"
+        ]
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "score": {
+      "maximum": 5,
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "veto_events": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "D1-V01",
+              "D1-V02",
+              "D1-V03",
+              "D4-V01",
+              "D4-V02",
+              "D4-V03",
+              "D5-V01",
+              "D5-V02",
+              "D5-V03"
+            ]
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "reason": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "insufficient_evidence"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "evidence_ids",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "maxItems": 9,
+      "type": "array"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "dimension",
+    "evaluation_status",
+    "score",
+    "rationale",
+    "evidence_ids",
+    "veto_events",
+    "review_flags"
+  ],
+  "type": "object"
+}

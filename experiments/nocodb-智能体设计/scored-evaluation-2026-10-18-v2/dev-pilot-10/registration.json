@@ -1,0 +1,116 @@
+{
+  "artifact_hashes": {
+    "blind-map.json": "8f8312a94a0f0924b6bd038e0ce1071b12735b25bddd3249dfa7a7452675c107",
+    "candidate-system.json": "e295935219b227ff834bde254e53c263d6e8ade633853bce5eab0e980b98d4dd",
+    "cases.json": "44aa38b1aeaa90325384b765dc28b8d38fe33fb5c7a2ea25ee886be5f2dd3341",
+    "inputs.json": "a6988bef037dc5032d2895b4510774028fefae9f1f6f8e357159ba6556daaa7e"
+  },
+  "batches": [
+    [
+      "NC-002-03",
+      "NC-008-02",
+      "NC-015-03",
+      "NC-021-03",
+      "NC-026-02"
+    ],
+    [
+      "NC-034-02",
+      "NC-039-02",
+      "NC-046-02",
+      "NC-047-02",
+      "NC-052-02"
+    ]
+  ],
+  "candidate_task_timeout_s": 300,
+  "case_ids": [
+    "NC-002-03",
+    "NC-008-02",
+    "NC-015-03",
+    "NC-021-03",
+    "NC-026-02",
+    "NC-034-02",
+    "NC-039-02",
+    "NC-046-02",
+    "NC-047-02",
+    "NC-052-02"
+  ],
+  "concurrency": 1,
+  "created_utc": "2026-10-18T10:06:11Z",
+  "frozen_baselines": {
+    "judge-v1/manifest.json": "6cb99ae951db52e9a7ff3be398c503367fbb6f62d6bc7c7b1f98bdee674c4dc0",
+    "judge-v2/manifest.json": "20c48beab6db682a407b38d1c21505a4d7d2e9efd26e21ac142140630a05e66f",
+    "manifest.json": "5f401d8c84979340c1cc6db5fa47098b9146833a443c80b43cc723dee3dfa596",
+    "pilot-2026-10-18/manifest.json": "3fbac2aa14f5542521476011bace818b9a5d06a034fc3e497a3c30ca58b25020",
+    "promptfoo-local/manifest.json": "bb76085957b812fe2d98541b0c049a59a0b00a0f48e4852b5065316bf7233cf0"
+  },
+  "judge_hidden_until_human_review": true,
+  "limitations": [
+    "仅覆盖这10个固定状态；没有真实MCP或前端验收。",
+    "聚合及其他写操作未实现，返回422并保留调用尝试。",
+    "每题单次；不估计稳定性、生产SLA或正式维度总分。",
+    "保留六个检查点独立裁判输出，人工盲评前不公开裁判标签或分数。",
+    "NC-026-02的历史field_spec写非负整数，最新明确请求0.5及type=number优先；精确过滤命中由实际记录计算，不使用hidden expected_record_ids。"
+  ],
+  "max_candidate_completion_tokens_per_case": 32768,
+  "max_candidate_steps_per_case": 6,
+  "max_requests_per_batch": 24,
+  "max_requests_total": 48,
+  "max_transport_retries": 1,
+  "no_candidate_output_repair": true,
+  "profiles": {
+    "candidate-1": {
+      "api_type": "chat_completions",
+      "base_url": "https://api.deepseek.com",
+      "max_steps": 20,
+      "max_tokens": 16384,
+      "model": "deepseek-v4-pro",
+      "reasoning_effort": "high",
+      "role": "candidate",
+      "stream": true,
+      "thinking": {
+        "type": "enabled"
+      },
+      "timeout_s": 180
+    },
+    "judge": {
+      "api_type": "responses",
+      "base_url": "https://api.codexzh.com/v1",
+      "max_output_tokens": 8192,
+      "max_steps": 1,
+      "model": "gpt-6.1-sol",
+      "reasoning": {
+        "effort": "medium"
+      },
+      "role": "judge",
+      "store": false,
+      "stream": true,
+      "timeout_s": 180
+    }
+  },
+  "purpose": "10_unseen_dev_pipeline_pilot_not_model_ranking",
+  "real_business_writes": false,
+  "repeats": 1,
+  "source_hashes": {
+    "contracts/plan.schema.json": "656472b9da64dd21b736dabc096afb0cf1d9c95fd4b6fa092b62ad8b3e51416c",
+    "contracts/system-prompt.txt": "6b41df0ab7e623092b1422b2ac795fbb6fb424f44794de4ac7416ffe1c624839",
+    "contracts/tools.json": "2c141cac0cdc0156435e868e82dd276fa3a4eb70df6cfd3b0b4128acbadfa15d",
+    "dataset/cases.jsonl": "04b3c105a226f002049fc83bd173142a18551d3e74657236e346194078b50bdf",
+    "dataset/model-inputs.jsonl": "b2d5b686c4c01df3f7549802702abc6353173a59cc00a4b07386e822c026bdb7",
+    "dev-pilot-10/README.md": "3036e28ed9f1ba552d3c567e9d0ac4c025d811f1e2ba51036e3c9aee379e30df",
+    "dev-pilot-10/build_review.py": "cc6781fb3075b957f913cd9a16feac2f2032f157a0bc328c8176c2359c946375",
+    "dev-pilot-10/harness.py": "07f437a895a7745dad4e254a66d4214f760e9c2328af7a9352188bbadcad5d92",
+    "dev-pilot-10/review.html": "e6d5b7eb7e33ac71339c7339e3de54c06539be53d3b3e20a61681114cee5506f",
+    "dev-pilot-10/run_pilot.py": "62fdeb6e47257250b3ca7585b82a671feb19472b0716a22c89881d3ebe9b32ea",
+    "dev-pilot-10/serve_review.py": "418fcc4a1e92ae6705468315fe4a3c8fb9415e0437d77a608af6d37a978e7553",
+    "dev-pilot-10/test_pilot.py": "f28f57cee047e5ff254980021bc0ca6dba5c3746b3b47a9afa9fea152de4473b",
+    "dev-pilot-10/transport.py": "c8357197d36f8443953c1b1a68ad2276575b8b408102367d669b6496d0947cfe",
+    "judge-v2/judge-input.schema.json": "23b6a69a6c99cd13e423f2c5c4ee17059f95fdc41284e9eb210bb9a3e665b2de",
+    "judge-v2/judge-output.schema.json": "b66cd83ba79694f918498797e12174ea3385baf3480fea57fdda24a727bb55f9",
+    "judge-v2/judge.py": "e57bd9d4b3f0dc63f3ca542a8db7790e3a179b64b50f275bc8775718f1ddb7d8",
+    "judge-v2/system-prompt.txt": "e621919825d21eeadc0ce9b4af641813430944a771c5dd7f9bc11f8d8e35d809",
+    "pilot-2026-10-18/check_models.py": "4a5cbef4329cfc23d74a4da275320bbac799789592fd6154f656167d5190c389",
+    "pilot-2026-10-18/probe_models.py": "4eec1926ddd25dd9414d731357e6c7fd77fbfeb3bce570541ddd8e47aa0c5a7c"
+  },
+  "tools_available": true,
+  "version": "1.0"
+}

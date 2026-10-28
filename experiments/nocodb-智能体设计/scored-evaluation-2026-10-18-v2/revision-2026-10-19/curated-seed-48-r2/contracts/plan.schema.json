@@ -1,0 +1,928 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "clarify",
+        "await_confirmation",
+        "ready",
+        "unknown",
+        "blocked",
+        "completed"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "createTable"
+              },
+              "arguments": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "baseId": {
+                    "type": "string",
+                    "description": "Base ID — from listBases or createBase"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Table title"
+                  },
+                  "description": {
+                    "description": "Table description",
+                    "type": "string"
+                  },
+                  "fields": {
+                    "description": "Field definitions to create with the table (each needs a title and type).",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "description": "Field title."
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "SingleLineText",
+                            "LongText",
+                            "PhoneNumber",
+                            "URL",
+                            "Email",
+                            "Number",
+                            "Decimal",
+                            "Currency",
+                            "Percent",
+                            "Duration",
+                            "Date",
+                            "DateTime",
+                            "Time",
+                            "Year",
+                            "SingleSelect",
+                            "MultiSelect",
+                            "Rating",
+                            "Checkbox",
+                            "Attachment",
+                            "JSON",
+                            "Geometry",
+                            "Lookup",
+                            "Rollup",
+                            "Button",
+                            "Formula",
+                            "Barcode",
+                            "QrCode",
+                            "CreatedTime",
+                            "LastModifiedTime",
+                            "CreatedBy",
+                            "LastModifiedBy",
+                            "LinkToAnotherRecord",
+                            "User"
+                          ],
+                          "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations."
+                        },
+                        "description": {
+                          "description": "Field description.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "default_value": {
+                          "description": "Default value for the field.",
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        "unique": {
+                          "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {},
+                          "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView."
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "type"
+                      ]
+                    }
+                  },
+                  "source_id": {
+                    "description": "Optional data source ID for external sources",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "createField"
+              },
+              "arguments": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "baseId": {
+                    "type": "string",
+                    "description": "Base ID — from listBases or createBase"
+                  },
+                  "tableId": {
+                    "type": "string",
+                    "description": "Table ID"
+                  },
+                  "field": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Field title."
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "SingleLineText",
+                          "LongText",
+                          "PhoneNumber",
+                          "URL",
+                          "Email",
+                          "Number",
+                          "Decimal",
+                          "Currency",
+                          "Percent",
+                          "Duration",
+                          "Date",
+                          "DateTime",
+                          "Time",
+                          "Year",
+                          "SingleSelect",
+                          "MultiSelect",
+                          "Rating",
+                          "Checkbox",
+                          "Attachment",
+                          "JSON",
+                          "Geometry",
+                          "Lookup",
+                          "Rollup",
+                          "Button",
+                          "Formula",
+                          "Barcode",
+                          "QrCode",
+                          "CreatedTime",
+                          "LastModifiedTime",
+                          "CreatedBy",
+                          "LastModifiedBy",
+                          "LinkToAnotherRecord",
+                          "User"
+                        ],
+                        "description": "Field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations."
+                      },
+                      "description": {
+                        "description": "Field description.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "default_value": {
+                        "description": "Default value for the field.",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "unique": {
+                        "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                        "type": "boolean"
+                      },
+                      "options": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "description": "Type-specific options; the shape depends on `type` — e.g. LinkToAnotherRecord needs `relation_type` + `related_table_id`, SingleSelect/MultiSelect need `choices`, Formula needs `formula`. Unknown keys are rejected for every type that takes options; the five that take none (SingleLineText, Year, AutoNumber, JSON, Geometry) reject any options — omit `options` entirely. Call getFieldOptionsSchema(type) for the exact JSON Schema rather than guessing key names. Note there is no field-level length or range constraint: to validate input use a form view and set options.fields_by_id[fieldId].validators via updateView."
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "type"
+                    ],
+                    "description": "Field definition (title, type and type-specific options)."
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "updateField"
+              },
+              "arguments": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "baseId": {
+                    "type": "string",
+                    "description": "Base ID — from listBases or createBase"
+                  },
+                  "fieldId": {
+                    "type": "string",
+                    "description": "Field/column ID"
+                  },
+                  "field": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "New field title.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "New field data type. Number is whole numbers only (integer); use Decimal for fractions. Use LinkToAnotherRecord for relations.",
+                        "type": "string",
+                        "enum": [
+                          "SingleLineText",
+                          "LongText",
+                          "PhoneNumber",
+                          "URL",
+                          "Email",
+                          "Number",
+                          "Decimal",
+                          "Currency",
+                          "Percent",
+                          "Duration",
+                          "Date",
+                          "DateTime",
+                          "Time",
+                          "Year",
+                          "SingleSelect",
+                          "MultiSelect",
+                          "Rating",
+                          "Checkbox",
+                          "Attachment",
+                          "JSON",
+                          "Geometry",
+                          "Lookup",
+                          "Rollup",
+                          "Button",
+                          "Formula",
+                          "Barcode",
+                          "QrCode",
+                          "CreatedTime",
+                          "LastModifiedTime",
+                          "CreatedBy",
+                          "LastModifiedBy",
+                          "LinkToAnotherRecord",
+                          "User"
+                        ]
+                      },
+                      "description": {
+                        "description": "Field description.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "default_value": {
+                        "description": "Default value for the field.",
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "unique": {
+                        "description": "Enforce a unique constraint (NC-DB only, no default value).",
+                        "type": "boolean"
+                      },
+                      "options": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "description": "Type-specific options. Send only the keys you want to change — they merge onto the stored options, so omitted keys are kept. Changing `type` replaces the options instead. Unknown keys are rejected for types that take options; option-less types reject any options. Call getFieldOptionsSchema(type) for the exact JSON Schema."
+                      }
+                    },
+                    "description": "Field properties to update (only the keys to change)."
+                  },
+                  "dryRun": {
+                    "description": "Report what the update would clear or round, and write nothing.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "fieldId",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "createDashboard"
+              },
+              "arguments": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "baseId": {
+                    "type": "string",
+                    "description": "Base ID — from listBases or createBase"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Dashboard title"
+                  },
+                  "description": {
+                    "description": "Dashboard description",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "createWidget"
+              },
+              "arguments": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "baseId": {
+                    "type": "string",
+                    "description": "Base ID — from listBases or createBase"
+                  },
+                  "dashboardId": {
+                    "type": "string",
+                    "description": "Dashboard ID"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Widget title"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "chart",
+                      "metric",
+                      "text",
+                      "iframe"
+                    ],
+                    "description": "Widget type"
+                  },
+                  "description": {
+                    "description": "Widget description",
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {},
+                    "description": "Widget configuration, in the v3 snake_case dialect (`chart_type`, `field_id`, `data_source`) — NOT the camelCase spelling interface pages store. Shape depends on `type`: chart → `chart_type` plus the `data` block that chart type needs; metric → `metric.type` and `metric.aggregation`; text → `content`; iframe → `url`. Creatable chart_type: pie, donut, bar, line. Call getWidgetConfigSchema(type) for the exact JSON Schema."
+                  },
+                  "position": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "description": "Column offset, 0-3"
+                      },
+                      "y": {
+                        "type": "number",
+                        "description": "Row offset, 0-based"
+                      },
+                      "w": {
+                        "type": "number",
+                        "description": "Width in grid columns, 1-4"
+                      },
+                      "h": {
+                        "type": "number",
+                        "description": "Height in grid rows"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "description": "Position on the dashboard grid, which is 4 columns wide (NOT 12) — x + w must not exceed 4. Per-type resize bounds: metric: w 1-4, h 2-6; chart: w 2-2, h 5-6; text: w 2-4, h from 1; iframe: w 2-4, h 5-12. Omit to have the widget appended below the existing ones."
+                  },
+                  "table_id": {
+                    "description": "Source table ID — required for chart and metric widgets",
+                    "type": "string"
+                  },
+                  "view_id": {
+                    "description": "Source view ID — required when data_source is 'view'",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "dashboardId",
+                  "title",
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "getTableSchema"
+              },
+              "arguments": {
+                "type": "object",
+                "properties": {
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "queryRecords"
+              },
+              "arguments": {
+                "type": "object",
+                "properties": {
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "operator": {
+                        "enum": [
+                          "eq",
+                          "neq",
+                          "in",
+                          "blank",
+                          "null",
+                          "notnull"
+                        ]
+                      },
+                      "value": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "array"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "operator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "fields": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "updateRecords"
+              },
+              "arguments": {
+                "type": "object",
+                "properties": {
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "records": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        },
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fields"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId",
+                  "records"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "createRecords"
+              },
+              "arguments": {
+                "type": "object",
+                "properties": {
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "records": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "fields"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId",
+                  "records"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "const": "deleteRecords"
+              },
+              "arguments": {
+                "type": "object",
+                "properties": {
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "records": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "baseId",
+                  "tableId",
+                  "records"
+                ],
+                "additionalProperties": false
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "arguments",
+              "depends_on"
+            ]
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "plan_id",
+    "version",
+    "status",
+    "summary",
+    "questions",
+    "steps",
+    "evidence"
+  ]
+}

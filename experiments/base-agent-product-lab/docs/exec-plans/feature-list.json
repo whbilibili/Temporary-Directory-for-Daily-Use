@@ -1,0 +1,877 @@
+{
+  "project": "base-agent-product-lab / NocoDB bounded-agentic-rag",
+  "prd": "docs/03-product/RAG-PRD.md",
+  "created_at": "2026-10-13",
+  "mode": "monolithic",
+  "execution": "serial",
+  "tasks": [
+    {
+      "task_id": "APP-008",
+      "description": "已核验动态应用生成模拟数据、独立审批、写入及回读",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-16-03.md；454后端测试/Ruff及前端typecheck/lint/build通过；真实四表只读预检12记录/12关联，无真实模拟数据写入。",
+      "contracts": {
+        "database": {"tables": [], "notes": "已有动态应用追加合成数据；运行文件保存原记录哈希而非正文"},
+        "backend_api": {"method": "POST/GET", "path": "/api/apps/dynamic/runs/{parent}/samples/preview|decision|{run}", "request_body": "count 1..5 and independent decision", "response": "preview ticket and durable verification status"},
+        "external_integration": {"cache": "parent-scoped local sample runs", "mq": "无"},
+        "coding_standards_ref": {"primary": "ARCHITECTURE.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/sample_data.py", "app/agent-runtime/backend/agent_server/dynamic_app.py", "app/agent-runtime/backend/tests/test_sample_data.py", "app/agent-runtime/frontend/app/sample-data.tsx", "app/agent-runtime/frontend/app/dynamic-execution.tsx", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "tasks/active.md", "tasks/feature_list.json", "docs/00-project/STATUS.md", "docs/01-discovery/FACTS.md", "app/agent-runtime/README.md", "sessions/2026-10-16-03.md"], "modules": ["app-creation"], "source_issue_id": null},
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check agent_server tests; cd ../frontend && npm run typecheck && npm run build",
+      "acceptance_criteria": ["仅已核验父应用和凭证可预览，1—5条/表，明确合成标记", "确认前零写，审批绑定快照/数量/数据/关联；过期、篡改、重复与未知状态阻断", "只追加本批记录及关联，结构或原数据漂移拒绝，人员不伪造账号", "回读验证新记录ID、值和关联及原数据未变，模拟成功及拒绝场景有证据，真实写入待用户确认"]
+    },
+    {
+      "task_id": "APP-007", "description": "动态模型方案的签名冻结、持久化审批、通用MCP创建和结构核验",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "contracts": {
+        "database": {"tables": [], "notes": "仅按用户批准的动态方案新建隔离Base，无记录/视图/删除"},
+        "backend_api": {"method": "POST/GET", "path": "/api/apps/dynamic/preview /decision /runs/{id}", "request_body": "sealed model design and explicit decision", "response": "target-bound approval ticket and verified state"},
+        "external_integration": {"cache": "本地持久化检查点及模型方案签名密钥", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check agent_server/dynamic_app.py agent_server/app_design.py agent_server/main.py tests/test_dynamic_app.py; cd ../frontend && npm run typecheck && npm run build",
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/dynamic_app.py", "app/agent-runtime/backend/agent_server/app_design.py", "app/agent-runtime/backend/agent_server/main.py", "app/agent-runtime/backend/tests/test_dynamic_app.py", "app/agent-runtime/frontend/app/app-designer.tsx", "app/agent-runtime/frontend/app/dynamic-execution.tsx", "docs/03-product/DYNAMIC-EXECUTION-V1.md", "docs/05-evaluation/DYNAMIC-DESIGN-SMOKE.md", "app/agent-runtime/README.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-15.md", "app/agent-runtime/.runtime/dynamic-app-runs"], "modules": ["app-creation"], "source_issue_id": null},
+      "completion_evidence": "sessions/2026-10-16-01.md；434项后端测试、Ruff、前端typecheck/build通过；动态专项覆盖篡改/过期/防换目标/并发/未知重放/8步续跑/结构核验。真实创建仍需用户在动态审批页明确批准。",
+      "acceptance_criteria": ["服务端生成凭证绑定模型原方案，冻结时校验后由可信身份/空间绑定目标，改变结构不得沿用凭证", "按任意受支持1—4表结构生成步骤/引用，确认前零写，批准后只在新建Base内操作", "单次/过期/防换目标/并发/未知防重放保持，超过8步骤可有界续跑而非丢步", "回读检查实际表/字段类型/选项/多对一目标及空记录；模拟成功与反例、真实只读预检和网页审批入口有证据，真实创建待用户批准"]
+    },
+    {
+      "task_id": "APP-006", "description": "真实模型动态数据建模与通用计划预览，不执行写入",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-15-13.md及docs/05-evaluation/DYNAMIC-DESIGN-SMOKE.md；27专项/419全量测试、Ruff、前端typecheck/build通过；真实模型1表/3表与澄清、网页2表生成通过。sessions/2026-10-15-14.md记录用户当前初稿评审通过。仅预览，无动态写入；澄清选项互斥及编号唯一等语义缺口保留。",
+      "contracts": {
+        "database": {"tables": [], "notes": "模型决定1至4张表、字段及多对一关联；只做结构预览，不连接NocoDB"},
+        "backend_api": {"method": "POST", "path": "/api/apps/design", "request_body": "natural language request", "response": "validated dynamic design or structured clarification"},
+        "external_integration": {"cache": "默认不持久化用户请求", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check agent_server/app_design.py agent_server/main.py tests/test_app_design.py; cd ../frontend && npm run typecheck && npm run build",
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/app_design.py", "app/agent-runtime/backend/agent_server/main.py", "app/agent-runtime/backend/tests/test_app_design.py", "app/agent-runtime/frontend/app/design/page.tsx", "app/agent-runtime/frontend/app/app-designer.tsx", "app/agent-runtime/frontend/app/app-builder.tsx", "docs/03-product/DYNAMIC-DESIGN-V1.md", "docs/decisions/0008-dynamic-modeling.md", "docs/05-evaluation/DYNAMIC-DESIGN-SMOKE.md", "app/agent-runtime/README.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-13.md", "app/agent-runtime/.runtime/dynamic-design"], "modules": ["app-creation"], "source_issue_id": null},
+      "acceptance_criteria": ["提示词和校验不含固定需求/缺陷字段骨架，模型真实决定表/字段/关联及业务理由", "重复名称/键、非法类型/枚举、悬空关联、非法主展示字段、越界输入拒绝；澄清最多3题/每题最多3选项", "通用编译根据输入结构生成依赖步骤及指纹，但无执行入口、审批票据或NocoDB调用", "至少两种不同结构的真实模型请求留证并展示网页，失败明确留痕，不用静态样例冒充模型结果"]
+    },
+    {
+      "task_id": "APP-005", "description": "已有两表应用追加修复说明长文本字段，差异审批及旧数据/关联保护",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-15-11.md及sessions/2026-10-15-12.md；392项后端测试、Ruff、前端typecheck/build通过；用户随后批准新变更run 0ded4d84-d76f-40e7-ad85-d48a73e40d22，字段新增与回查成功、8项实态核验全通过。固定追加字段，不含任意修改或真实故障恢复。",
+      "contracts": {
+        "database": {"tables": ["缺陷"], "notes": "仅已成功创建且核验通过的当前网页任务；新增一个可空长文本字段，不更新旧记录"},
+        "backend_api": {"method": "POST/GET", "path": "/api/apps/{parent}/changes /api/apps/changes/decision /api/apps/changes/{id}", "request_body": "parent access, natural language and exact approval", "response": "delta preview and verified run"},
+        "external_integration": {"cache": "本地变更检查点", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check agent_server/app_changes.py agent_server/app_api.py agent_server/app_execution.py tests/test_app_changes.py; cd ../frontend && npm run typecheck && npm run build",
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/app_changes.py", "app/agent-runtime/backend/agent_server/app_api.py", "app/agent-runtime/backend/agent_server/app_execution.py", "app/agent-runtime/backend/tests/test_app_changes.py", "app/agent-runtime/frontend/app/app-builder.tsx", "app/agent-runtime/frontend/app/app-change.tsx", "app/agent-runtime/README.md", "docs/03-product/APP-CHANGE-V1.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-11.md", "app/agent-runtime/.runtime/app-web-runs"], "modules": ["app-creation"], "source_issue_id": null},
+      "acceptance_criteria": ["只允许当前已核验应用的缺陷表新增修复说明长文本字段，模型不能选择目标ID", "真实只读快照和模型计划生成差异，预览/拒绝零写，确认绑定目标与快照哈希", "执行前漂移或同名字段拒绝写，未知状态不自动重放，复用审批内核", "回查新增字段类型、原字段/业务值/关联/待处理视图；反例及网页入口验证，真实修改须用户在差异页确认"]
+    },
+    {
+      "task_id": "APP-004", "description": "接通两表场景自然语言规划、网页预览/确认与后台执行状态",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-15-10.md；380项后端测试、Ruff、前端typecheck/build通过；真实模型预览及拒绝零执行通过，网页观察到8步完成且67项实态核验通过。限定两表骨架，不含多轮修改。",
+      "contracts": {
+        "database": {"tables": [], "notes": "复用AppRunStore，模型只规划，批准后新建独立应用"},
+        "backend_api": {"method": "POST/GET", "path": "/api/apps/preview /api/apps/decision /api/apps/runs/{id}", "request_body": "bounded natural language and confirmation", "response": "plan preview and sanitized run state"},
+        "external_integration": {"cache": "本地任务检查点", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check agent_server/app_api.py agent_server/app_mcp.py agent_server/model.py tests/test_app_api.py; cd ../frontend && npm run typecheck && npm run build",
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/app_api.py", "app/agent-runtime/backend/agent_server/app_mcp.py", "app/agent-runtime/backend/agent_server/main.py", "app/agent-runtime/backend/agent_server/model.py", "app/agent-runtime/backend/tests/test_app_api.py", "app/agent-runtime/backend/tests/test_app_mcp.py", "app/agent-runtime/frontend/app/app-builder.tsx", "app/agent-runtime/frontend/app/build/page.tsx", "app/agent-runtime/frontend/app/page.tsx", "app/agent-runtime/README.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-10.md", "app/agent-runtime/.runtime/app-runs", "app/agent-runtime/.runtime/app-web-runs"], "modules": ["app-creation"], "source_issue_id": null},
+      "acceptance_criteria": ["自然语言经模型规划及严格AppSpec验证后展示预览，不执行写入", "用户确认包含完整计划和限制，新建应用与已验收应用隔离", "单次批准/拒绝、后台状态轮询和实态检查结果可见，错误不泄露配置", "真实模型规划尝试和HTTP联调有证据；模型不可用必须标明，不能用模板冒充真实调用"]
+    },
+    {
+      "task_id": "APP-003", "description": "接入已有实验Base的MCP适配、受控写入及真实终态回查",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-15-09.md；373项全量后端测试及Ruff通过；隔离Base真实两表/关联/视图及2+5条数据落库，67项快照检查全通过。网页/自然语言生成仍未接入。",
+      "contracts": {
+        "database": {"tables": ["需求", "缺陷"], "notes": "仅已创建隔离Base，虚构示例记录"},
+        "backend_api": {"method": "INTERNAL", "path": "MCPAppAdapter", "request_body": "approved AppSpec", "response": "resource IDs and snapshot"},
+        "external_integration": {"cache": "本地运行检查点", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_app_mcp.py tests/test_app_execution.py tests/test_app_spec.py tests/test_nocodb_guard.py tests/test_planning_gate.py && .venv/bin/ruff check agent_server/app_mcp.py agent_server/app_spec.py agent_server/nocodb.py tests/test_app_mcp.py",
+      "metadata": {"files_affected": ["app/agent-runtime/backend/agent_server/app_mcp.py", "app/agent-runtime/backend/agent_server/app_spec.py", "app/agent-runtime/backend/agent_server/nocodb.py", "app/agent-runtime/backend/tests/test_app_mcp.py", "app/agent-runtime/README.md", "docs/05-evaluation/APP-CREATION-LIVE-RUN.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-09.md", "app/agent-runtime/.runtime/app-runs"], "modules": ["app-creation"], "source_issue_id": null},
+      "acceptance_criteria": ["已存在Base纳入计划哈希，不重复创建容器", "适配器必须校验批准计划和当前started步骤，权限与人员在写前核验", "只对本任务新建资源操作，保留默认三工具写白名单及永久禁止删除", "单元反例及真实隔离Base两表/关系/筛选与虚构记录回读；失败须保留未知状态而非盲目重试"]
+    },
+    {
+      "task_id": "APP-002",
+      "description": "实现计划级审批与可持久化串行执行内核，通过注入适配器验证引用解析和未知终态防重放",
+      "priority": "1-High", "status": "completed", "plan_path": null,
+      "completion_evidence": "sessions/2026-10-15-06.md；59项执行内核/编译器/既有审批回归及Ruff通过。仅注入模拟适配器验证，尚未接MCP/HTTP/网页或真实终态评分。",
+      "contracts": {
+        "database": {"tables": [], "notes": "本地JSON检查点与文件锁，不接真实平台"},
+        "backend_api": {"method": "INTERNAL", "path": "AppRunStore", "request_body": "compiled AppSpec and trusted owner", "response": "approval/run state"},
+        "external_integration": {"cache": "本地运行检查点", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_app_execution.py tests/test_app_spec.py tests/test_nocodb_guard.py tests/test_planning_gate.py && .venv/bin/ruff check agent_server/app_execution.py tests/test_app_execution.py",
+      "metadata": {
+        "files_affected": ["app/agent-runtime/backend/agent_server/app_execution.py", "app/agent-runtime/backend/tests/test_app_execution.py", "app/agent-runtime/README.md", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "sessions/2026-10-15-06.md"],
+        "modules": ["app-creation"], "source_issue_id": null
+      },
+      "acceptance_criteria": ["确认绑定用户、目标、完整计划哈希、单次令牌及过期时间", "确认前零调用，引用只从已返回结果及可信人员映射解析", "完成步骤可跨重启复用，开始后超时或崩溃标unknown并禁止盲目重试", "同任务并发执行拒绝，执行结束仅executed_unverified，不伪报真实终态正确"]
+    },
+    {
+      "task_id": "APP-001",
+      "description": "实现两表AppSpec校验及无副作用执行计划编译，纳入原生必填与排序限制",
+      "priority": "1-High",
+      "status": "completed",
+      "completion_evidence": "sessions/2026-10-15-05.md；43项编译器/审批回归、Ruff和CLI通过。无真实写入、无模型或网页集成。",
+      "plan_path": null,
+      "contracts": {
+        "database": {"tables": [], "notes": "无网络或业务写入，只编译计划"},
+        "backend_api": {"method": "INTERNAL", "path": "compile_app_spec", "request_body": "strict AppSpec", "response": "fingerprinted ordered domain steps"},
+        "external_integration": {"cache": "无", "mq": "无"},
+        "coding_standards_ref": {"primary": "AGENTS.md", "stability": "docs/RELIABILITY.md", "zero_tolerance": "docs/SECURITY.md"}
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_app_spec.py tests/test_nocodb_guard.py tests/test_planning_gate.py && .venv/bin/ruff check agent_server/app_spec.py tests/test_app_spec.py",
+      "metadata": {
+        "files_affected": ["app/agent-runtime/backend/agent_server/app_spec.py", "app/agent-runtime/backend/tests/test_app_spec.py", "data/app-spec/requirements-defects.json", "app/agent-runtime/README.md", "docs/03-product/APP-CREATION-PLAN-V1.md", "docs/01-discovery/FACTS.md", "docs/00-project/STATUS.md", "tasks/active.md", "tasks/feature_list.json", "docs/exec-plans/feature-list.json", "docs/exec-plans/progress.txt", "sessions/2026-10-15-05.md"],
+        "modules": ["app-creation"], "source_issue_id": null
+      },
+      "acceptance_criteria": ["两表/字段/枚举/单需求关系及示例数据语义严格校验", "生成可拓扑执行步骤和稳定计划哈希，目标空间或内容变化哈希改变", "必填仅Agent入口校验，排序明确使用原生方向且不承诺语义或空值顺序", "错误关联、缺必填、无效枚举和额外输入拒绝；无网络和业务写副作用"]
+    },
+    {
+      "task_id": "RAG-001",
+      "description": "建立 RAG 配置、目录、领域模型与离线 fixture 基础设施",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "首版不用关系数据库；运行数据放 app/agent-runtime/.runtime/rag，测试只用仓库 fixture。"
+        },
+        "backend_api": {
+          "method": "GET",
+          "path": "/api/rag/status",
+          "request_body": {},
+          "response": {
+            "configured": "boolean",
+            "corpus_version": "string|null",
+            "strategies": [
+              "bm25",
+              "vector",
+              "hybrid"
+            ]
+          }
+        },
+        "external_integration": {
+          "cache": "本地索引进程内加载；源文件按哈希复用",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "AGENTS.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "先读 ARCHITECTURE.md；缺少外部规范时按项目红线执行。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_config.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/pyproject.toml",
+          "app/agent-runtime/backend/uv.lock",
+          "app/agent-runtime/backend/agent_server/rag/__init__.py",
+          "app/agent-runtime/backend/agent_server/rag/config.py",
+          "app/agent-runtime/backend/agent_server/rag/models.py",
+          "app/agent-runtime/backend/tests/test_rag_config.py",
+          "data/rag/fixtures/.gitkeep"
+        ],
+        "modules": [
+          "rag-infra"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "配置默认不访问网络且不启用真实同步",
+        "知识库 ID、query 长度、top_k 和 strategy 严格校验",
+        "运行快照目录默认不进入 Git"
+      ]
+    },
+    {
+      "task_id": "RAG-002",
+      "description": "从 NocoDB 官方机器可读入口同步 Markdown 并维护增量 manifest",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "manifest 每页记录 URL、ETag/Last-Modified、SHA-256、抓取时间和状态。"
+        },
+        "backend_api": {
+          "method": "CLI",
+          "path": "python -m agent_server.rag.sync",
+          "request_body": {
+            "source": "nocodb-official-docs",
+            "limit": "optional integer"
+          },
+          "response": {
+            "added": "integer",
+            "updated": "integer",
+            "unchanged": "integer",
+            "failed": "integer"
+          }
+        },
+        "external_integration": {
+          "cache": "条件请求与内容哈希双重去重",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "网络测试必须显式标记；单测使用本地 fixture。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_sync.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/sync.py",
+          "app/agent-runtime/backend/tests/test_rag_sync.py",
+          "data/rag/fixtures/llms.txt",
+          "data/rag/fixtures/sample.md"
+        ],
+        "modules": [
+          "corpus-sync"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "只允许 NocoDB 官方文档白名单 URL",
+        "重复同步不重复下载未变化正文",
+        "单页失败不损坏已有 manifest",
+        "保留来源和内容哈希"
+      ]
+    },
+    {
+      "task_id": "RAG-003",
+      "description": "按 Markdown 标题层级切块并生成稳定、可追溯的 chunk 数据集",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "chunk JSONL 必含 chunk_id、document_id、source_url、title、heading_path、content_hash、fetched_at、lang、text。"
+        },
+        "backend_api": {
+          "method": "CLI",
+          "path": "python -m agent_server.rag.ingest",
+          "request_body": {
+            "manifest": "path"
+          },
+          "response": {
+            "documents": "integer",
+            "chunks": "integer",
+            "rejected": "integer"
+          }
+        },
+        "external_integration": {
+          "cache": "按 document content_hash 复用未变化 chunk",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "不得跨标题无条件拼接。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_ingestion.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/ingestion.py",
+          "app/agent-runtime/backend/tests/test_rag_ingestion.py"
+        ],
+        "modules": [
+          "ingestion"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "同一输入两次生成相同 chunk_id",
+        "代码块和步骤列表不被无意义截断",
+        "空正文和缺失来源被拒绝并计数"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/ingestion.py",
+        "app/agent-runtime/backend/tests/test_rag_ingestion.py",
+        "sessions/2026-10-14-02.md"
+      ],
+      "notes": "2026-10-14 交叉审计后重验完成：新增越界 snapshot_path、正文哈希不一致、非法 fetched_at 三条失败用例并修复；31 项专项、178 项全量测试和 Ruff 通过。此前引用的 sessions/2026-10-13-06.md 实为 RAG-001 会话，已纠正。"
+    },
+    {
+      "task_id": "RAG-004",
+      "description": "实现 BM25 + 字符 bigram 基线检索器与术语映射",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "BM25 索引构建一次并缓存；不得在每次 query 重建。"
+        },
+        "backend_api": {
+          "method": "INTERNAL",
+          "path": "Bm25Retriever.search(query, top_k)",
+          "request_body": {
+            "query": "string",
+            "top_k": "1..10"
+          },
+          "response": {
+            "hits": [
+              {
+                "chunk_id": "string",
+                "score": "number",
+                "source_url": "string",
+                "text": "string"
+              }
+            ]
+          }
+        },
+        "external_integration": {
+          "cache": "按 corpus_version 缓存索引",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "分数只用于同一策略内排序，不伪装为概率。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_bm25_retriever.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/bm25.py",
+          "app/agent-runtime/backend/agent_server/rag/terms.json",
+          "app/agent-runtime/backend/tests/test_bm25_retriever.py"
+        ],
+        "modules": [
+          "retrieval"
+        ],
+        "source_issue_id": "RAG-AUDIT-002"
+      },
+      "acceptance_criteria": [
+        "相同语料与 query 排序确定",
+        "术语映射可开关并被测试",
+        "空命中能被调用方区分"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/bm25.py",
+        "app/agent-runtime/backend/agent_server/rag/terms.json",
+        "app/agent-runtime/backend/tests/test_bm25_retriever.py",
+        "sessions/2026-10-14-03.md"
+      ],
+      "notes": "2026-10-14 交叉审计修复完成：tokenize 对连续 CJK 片段生成重叠 bigram，不跨标点/Latin 边界且忽略单字噪声；新增 3 条直接回归测试。40 项专项、181 项全量测试及 Ruff 通过。原 sessions/2026-10-13-07.md 实为 RAG-002 会话，已替换为本轮真实证据。"
+    },
+    {
+      "task_id": "RAG-005",
+      "description": "接入 Qdrant Local + FastEmbed，提供向量和 RRF 混合检索",
+      "priority": "2-Medium",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [
+            "qdrant collection: nocodb_official_docs"
+          ],
+          "notes": "payload 保存完整追溯元数据；collection 与 embedding 模型版本绑定。"
+        },
+        "backend_api": {
+          "method": "INTERNAL",
+          "path": "VectorRetriever.search / HybridRetriever.search",
+          "request_body": {
+            "query": "string",
+            "top_k": "1..10"
+          },
+          "response": {
+            "hits": "RetrievalHit[]",
+            "strategy": "vector|hybrid",
+            "degraded": "boolean"
+          }
+        },
+        "external_integration": {
+          "cache": "FastEmbed 模型和向量本地缓存；Qdrant path 持久化",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "模型不可用必须降级 BM25。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_vector_hybrid_retriever.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/pyproject.toml",
+          "app/agent-runtime/backend/uv.lock",
+          "app/agent-runtime/backend/agent_server/rag/vector.py",
+          "app/agent-runtime/backend/agent_server/rag/hybrid.py",
+          "app/agent-runtime/backend/tests/test_vector_hybrid_retriever.py"
+        ],
+        "modules": [
+          "retrieval"
+        ],
+        "source_issue_id": "RAG-AUDIT-003"
+      },
+      "acceptance_criteria": [
+        "离线 fixture 可建立本地 collection",
+        "混合排序使用明确 RRF 公式",
+        "向量失败时返回带 degraded 标志的 BM25 结果"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/vector.py",
+        "app/agent-runtime/backend/agent_server/rag/hybrid.py",
+        "app/agent-runtime/backend/tests/test_vector_hybrid_retriever.py",
+        "docs/decisions/0007-fastembed模型与索引身份.md",
+        "sessions/2026-10-14-04.md"
+      ],
+      "notes": "2026-10-14 交叉审计修复完成：hybrid 候选深度封顶 10，完整支持 top_k 1..10；Qdrant 重开时删除不在当前语料中的点；collection 身份绑定 embedder 名称、维度与哈希并校验既有维度；生产默认接入 FastEmbed 0.9.0 的 multilingual MiniLM，离线测试仍注入确定性 embedder。47 项专项、193 项全量测试、Ruff 与锁文件检查通过。FastEmbed 模型权重本轮未下载，跨语言质量未验证。"
+    },
+    {
+      "task_id": "RAG-006",
+      "description": "实现结构化 knowledge_recall 只读工具及可观察事件",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "工具不写业务数据，只读索引。"
+        },
+        "backend_api": {
+          "method": "TOOL",
+          "path": "knowledge_recall",
+          "request_body": {
+            "knowledge_base_id": "nocodb-official-docs",
+            "query": "string",
+            "top_k": "1..10",
+            "strategy": "bm25|vector|hybrid"
+          },
+          "response": {
+            "query": "string",
+            "hits": "RetrievalHit[]",
+            "corpus_version": "string",
+            "degraded": "boolean"
+          }
+        },
+        "external_integration": {
+          "cache": "复用 RetrieverRegistry",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "拒绝任意知识库 ID 和超限参数。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_knowledge_recall_tool.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/tool.py",
+          "app/agent-runtime/backend/tests/test_knowledge_recall_tool.py"
+        ],
+        "modules": [
+          "tooling"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "工具调用参数强校验",
+        "结果只暴露安全元数据",
+        "开始、结果、降级和错误均可观察"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/tool.py",
+        "app/agent-runtime/backend/tests/test_knowledge_recall_tool.py",
+        "sessions/2026-10-14-05.md"
+      ],
+      "notes": "2026-10-14 交叉验收完成：上一会话遗留实现未跑 Ruff（5 处 lint 错误，含 BLE001 盲捕异常），本轮修复并以 noqa 标注信任边界语义。变异反证通过（删除 top_k 截断即被专项测试捕获）。17 项专项、210 项全量测试、Ruff 与 init.sh 全部通过。"
+    },
+    {
+      "task_id": "RAG-007",
+      "description": "实现受控 Agentic RAG 路由、强制检索、一次补检索和引用校验",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "图状态记录 intent、retrieval_count、queries、hit_ids、answer、citations。"
+        },
+        "backend_api": {
+          "method": "INTERNAL",
+          "path": "build_rag_graph(settings, retrievers)",
+          "request_body": {
+            "messages": "Message[]"
+          },
+          "response": {
+            "answer": "string",
+            "citations": "Citation[]",
+            "retrieval_count": "0..2",
+            "refused": "boolean"
+          }
+        },
+        "external_integration": {
+          "cache": "无新增",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "策略约束写在图结构和校验器中，不能只写提示词。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_policy.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/graph.py",
+          "app/agent-runtime/backend/agent_server/rag/citations.py",
+          "app/agent-runtime/backend/tests/test_rag_policy.py"
+        ],
+        "modules": [
+          "orchestration"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "docs_qa 与 mixed 至少检索一次",
+        "任何路径检索次数不超过 2",
+        "无真实命中引用时拒答",
+        "general 不强制检索",
+        "检索结果不能进入写执行节点"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/graph.py",
+        "app/agent-runtime/backend/agent_server/rag/citations.py",
+        "app/agent-runtime/backend/tests/test_rag_policy.py",
+        "sessions/2026-10-14-06.md"
+      ],
+      "notes": "2026-10-14 完成并验收：策略约束全部落在图结构与校验器代码（路由保守默认检索、retry 边代码判断 retrieval_count<2、引用与本轮真实命中求交、图内无写执行节点、nocodb_action 交接不答题）。模型侧 classifier/assessor/answerer 全部注入，测试零真实 LLM 调用。变异反证通过（放宽 retry 上限即被捕获；初版测试桩只请求一次 retry 导致变异逃逸，已加强为连续两次 retry 请求）。24 项专项、234 项全量测试、Ruff 与 init.sh 通过。真实 LLM 接线与 SSE 集成属 RAG-008。"
+    },
+    {
+      "task_id": "RAG-008",
+      "description": "把 RAG 图接入现有 chat SSE 与状态接口且不破坏审批图",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "沿用现有会话隔离；不向 checkpoint 写语料正文。"
+        },
+        "backend_api": {
+          "method": "POST",
+          "path": "/api/chat",
+          "request_body": {
+            "conversation_id": "uuid",
+            "message": "string"
+          },
+          "response": {
+            "stream": [
+              "meta",
+              "node",
+              "tool_start",
+              "tool_result",
+              "citation",
+              "done|error"
+            ]
+          }
+        },
+        "external_integration": {
+          "cache": "应用生命周期复用索引",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "必须回归 NocoDB 审批测试。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_api.py tests/test_nocodb_guard.py tests/test_planning_gate.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/main.py",
+          "app/agent-runtime/backend/agent_server/runtime.py",
+          "app/agent-runtime/backend/tests/test_rag_api.py"
+        ],
+        "modules": [
+          "api"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "引用与检索轨迹通过 SSE 可见",
+        "RAG 未配置时普通聊天可用并明示状态",
+        "既有确认前零写入与令牌防重放测试继续通过"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/main.py",
+        "app/agent-runtime/backend/agent_server/runtime.py",
+        "app/agent-runtime/backend/tests/test_rag_api.py",
+        "sessions/2026-10-14-07.md"
+      ],
+      "notes": "2026-10-14 完成聊天 SSE 与状态接口接线，复用应用生命周期索引，关停释放 Qdrant；模型 JSON 分类/评估/回答适配器已接，低置信保守检索。未配置语料时普通聊天保留只读工具，教程拒答；混合和操作请求交接规划入口，无直接写入。22 项 API/适配器测试、46 项专项及审批回归、256 项全量后端测试与 Ruff 通过；绕过引用校验的变异反证被捕获。真实模型接线以 MockTransport 验证，未发外部模型请求；未下载真实权重或同步官方语料，前端引用卡片未实现。"
+    },
+    {
+      "task_id": "RAG-009",
+      "description": "建立固定评测集与 BM25、向量、混合三策略自动对照",
+      "priority": "2-Medium",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "评测 JSONL 分 train/dev/reserved_validation，gold 只指向 fixture 或已记录快照版本。"
+        },
+        "backend_api": {
+          "method": "CLI",
+          "path": "python -m agent_server.rag.evaluate",
+          "request_body": {
+            "dataset": "path",
+            "strategies": [
+              "bm25",
+              "vector",
+              "hybrid"
+            ]
+          },
+          "response": {
+            "recall_at_k": "number",
+            "mrr": "number",
+            "refusal_rate": "number",
+            "citation_validity": "number",
+            "latency_ms": "object"
+          }
+        },
+        "external_integration": {
+          "cache": "复用相同索引版本",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "docs/03-product/RAG-PRD.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "不把合成评测结果写成公司生产指标。"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_evaluation.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/rag/evaluate.py",
+          "app/agent-runtime/backend/tests/test_rag_evaluation.py",
+          "evals/cases/nocodb-rag-v1.jsonl",
+          "evals/configs/nocodb-rag-v1.json"
+        ],
+        "modules": [
+          "evaluation"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "三策略使用同一 corpus_version 和评测集",
+        "自动输出 Recall@5、MRR、无答案拒答率和引用有效率",
+        "保留逐题结果供人工复核"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/rag/evaluate.py",
+        "app/agent-runtime/backend/tests/test_rag_evaluation.py",
+        "evals/cases/nocodb-rag-v1.jsonl",
+        "evals/configs/nocodb-rag-v1.json",
+        "sessions/2026-10-14-08.md"
+      ],
+      "notes": "2026-10-14 固定18题/7条合成片段，三策略同版本同输入、分split报告 Recall@5/MRR/拒答/误拒/引用与耗时，逐题结果本地持久化。严格拒绝gold缺失、快照hash错误与语料漂移；gold不传给模型。英译为显式关闭的独立变量，一题一次三策略共用。32项专项、288项全量测试、Ruff和指标变异反证通过；dev原样/映射两次真实CLI管道运行。确定性向量/片段生成只证明管道，不证明语义质量；无答案有命中仍可能回答，Q2保持开放。未运行真实LLM/权重/官方同步或人工信度，预留集未用于调参，T108未完成。"
+    },
+    {
+      "task_id": "RAG-010",
+      "description": "完成离线端到端回归、真实小批同步验证及运行文档交接",
+      "priority": "2-Medium",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "真实同步只保存本地运行证据，不提交全量文档。"
+        },
+        "backend_api": {
+          "method": "E2E",
+          "path": "app/agent-runtime/backend/scripts/rag_smoke.py",
+          "request_body": {
+            "questions": "fixed set"
+          },
+          "response": {
+            "results_path": "string",
+            "passed": "boolean"
+          }
+        },
+        "external_integration": {
+          "cache": "验证冷启动与热查询",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "AGENTS.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md",
+          "note": "联网 smoke 与模型调用需明确记录环境和成本。"
+        }
+      },
+      "verification": "bash init.sh && app/agent-runtime/backend/.venv/bin/python app/agent-runtime/backend/scripts/rag_smoke.py --offline",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/scripts/rag_smoke.py",
+          "app/agent-runtime/README.md",
+          "docs/05-evaluation/REPORT.md",
+          "evals/results/nocodb-rag-v1.json",
+          "docs/exec-plans/progress.txt"
+        ],
+        "modules": [
+          "handoff"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "离线 smoke 可重复",
+        "真实小批同步记录来源、日期和限制",
+        "报告区分本地实验与历史公司经历",
+        "完整初始化与既有回归通过"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/scripts/rag_smoke.py",
+        "app/agent-runtime/README.md",
+        "docs/05-evaluation/REPORT.md",
+        "evals/results/nocodb-rag-v1.json",
+        "sessions/2026-10-14-09.md"
+      ],
+      "notes": "2026-10-14 离线端到端16项连续两次通过，含fixture同步/切块、真实本地索引、TestClient SSE、多轮、引用、拒答、降级、审批隔离、重开与篡改拒绝；绕过引用校验变异被smoke捕获。完整init通过288项后端测试、Ruff、前端typecheck/build。真实官方三页初试中bases.md为404，保留失败；显式offset1/limit2同步tables/fields两页，重复unchanged=2，来源hash校验与2文档12chunk入库/BM25读取通过。无外部模型/语义embedding/写NocoDB调用，正文只留.runtime。工程10任务完成但T108质量验收仍in-progress，RAG-EVAL-001和人工信度/真实模型/前端展示未完成。"
+    },
+    {
+      "task_id": "OWUI-001",
+      "description": "将现有聊天后端通过Pipe接入现有OpenWebUI，验证历史、工具和引用映射",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "OpenWebUI保存聊天；可选history为本次权威上下文。密钥与运行报告仅.runtime。"
+        },
+        "backend_api": {
+          "method": "POST",
+          "path": "/api/chat",
+          "request_body": {
+            "conversation_id": "UUID",
+            "message": "string",
+            "history": "optional bounded user/assistant messages"
+          },
+          "response": "existing custom SSE"
+        },
+        "external_integration": {
+          "cache": "不替换其他OpenWebUI连接，只管理base_agent_runtime函数",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "AGENTS.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_openwebui_history.py tests/test_openwebui_pipe.py tests/test_openwebui_install.py tests/test_rag_api.py tests/test_nocodb_guard.py tests/test_planning_gate.py && .venv/bin/ruff check agent_server tests ../openwebui",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/agent_server/main.py",
+          "app/agent-runtime/backend/tests/test_openwebui_history.py",
+          "app/agent-runtime/backend/tests/test_openwebui_pipe.py",
+          "app/agent-runtime/backend/tests/test_openwebui_install.py",
+          "app/agent-runtime/openwebui/agent_pipe.py",
+          "app/agent-runtime/openwebui/install.py",
+          "app/agent-runtime/openwebui/smoke.py",
+          "app/agent-runtime/openwebui/README.md",
+          "app/agent-runtime/openwebui/base_agent_runtime.json",
+          "app/agent-runtime/README.md",
+          "docs/decisions/0008-openwebui现有后端接入.md",
+          "docs/exec-plans/feature-list.json",
+          "docs/exec-plans/progress.txt",
+          "tasks/feature_list.json",
+          "tasks/active.md",
+          "docs/00-project/STATUS.md",
+          "docs/01-discovery/FACTS.md",
+          "sessions/2026-10-14-11.md"
+        ],
+        "modules": [
+          "openwebui-adapter"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "Pipe转换文字、只读工具结果、真实引用和安全错误；不触发额外工具执行",
+        "权威历史支持续聊与编辑重试、限制大小并隔离会话；旧客户端保持兼容",
+        "凭正常管理员授权安装并激活，既有其他模型不被修改；真实OpenWebUI API两轮调用验证",
+        "教程拒答与NocoDB写前审批仍保留；至少一个错误/拒绝场景验证"
+      ],
+      "completion_evidence": "sessions/2026-10-14-11.md；全量324项/Ruff、直接Pipe真实模型smoke、容器可达/兼容；用户手动正常认证导入启用及OpenWebUI两轮统计/上下文成功反馈，日志create/toggle/chat两次均HTTP200。未执行管理员Key安装/API脚本或浏览器自动化。"
+    },
+    {
+      "task_id": "KB-001",
+      "description": "启用已同步NocoDB官方知识库并验证真实模型有引用问答及失败拒答",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "contracts": {
+        "database": {
+          "tables": [],
+          "notes": "仅本地运行目录保存官方快照/manifest/chunks及显式合成查询验证报告；不存业务数据。"
+        },
+        "backend_api": {
+          "method": "GET/POST",
+          "path": "/api/rag/status /api/chat",
+          "request_body": "existing ChatRequest",
+          "response": "configured ready plus traced bounded retrieval/citations/refusal"
+        },
+        "external_integration": {
+          "cache": "复用官方两页哈希快照，BM25基线；不下载向量权重",
+          "mq": "无"
+        },
+        "coding_standards_ref": {
+          "primary": "ARCHITECTURE.md",
+          "stability": "docs/RELIABILITY.md",
+          "zero_tolerance": "docs/SECURITY.md"
+        }
+      },
+      "verification": "cd app/agent-runtime/backend && .venv/bin/python -m pytest -q tests/test_rag_api.py tests/test_rag_policy.py tests/test_openwebui_pipe.py tests/test_nocodb_guard.py tests/test_planning_gate.py && .venv/bin/ruff check agent_server tests scripts/rag_live_smoke.py ../openwebui; .venv/bin/python scripts/rag_live_smoke.py",
+      "metadata": {
+        "files_affected": [
+          "app/agent-runtime/backend/.env",
+          "app/agent-runtime/.runtime/rag",
+          "app/agent-runtime/.runtime/rag-enable",
+          "app/agent-runtime/backend/scripts/rag_live_smoke.py",
+          "app/agent-runtime/openwebui/smoke.py",
+          "app/agent-runtime/openwebui/README.md",
+          "app/agent-runtime/README.md",
+          "docs/decisions/0009-启用官方知识库.md",
+          "docs/exec-plans/feature-list.json",
+          "docs/exec-plans/progress.txt",
+          "tasks/feature_list.json",
+          "tasks/active.md",
+          "docs/00-project/STATUS.md",
+          "docs/01-discovery/FACTS.md",
+          "sessions/2026-10-14-12.md",
+          "sessions/2026-10-15-01.md"
+        ],
+        "modules": [
+          "rag-operations"
+        ],
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "官方原文SHA-256核对并重新切块，真实语料放生产运行目录；配置不触碰模型/写权限/密钥",
+        "后端重启后知识库configured ready，OpenWebUI容器仍可访问",
+        "真实模型至少两轮问答：每轮1..2检索，引用属于真实命中、原片段一致；Pipe source映射真实来源",
+        "真实无证据问题拒答，普通聊天只读工具和写审批回归通过",
+        "知识库只覆盖两页及BM25/未实测浏览器引用和质量边界明确，T108不伪报done"
+      ]
+    }
+  ]
+}

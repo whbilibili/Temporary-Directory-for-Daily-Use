@@ -1,0 +1,48 @@
+{
+  "notice": "独立隔离验收用例，不混入交付7条数据；不能直接插入真实应用",
+  "cases": [
+    {
+      "id": "null-status",
+      "mutation": {
+        "d_status": null
+      },
+      "expected": "required字段拒绝；若用户新计划允许空值，则待处理排除"
+    },
+    {
+      "id": "unknown-option",
+      "mutation": {
+        "d_status": "does-not-exist"
+      },
+      "expected": "INVALID_INPUT"
+    },
+    {
+      "id": "empty-project",
+      "mutation": {
+        "d_project": null
+      },
+      "expected": "必填关联拒绝"
+    },
+    {
+      "id": "same-severity",
+      "mutation": {
+        "d_severity": "sev_blocker",
+        "d_created": "2026-10-11T08:00:00+08:00"
+      },
+      "expected": "与D-001同级且更早，排序在D-001前"
+    },
+    {
+      "id": "midnight",
+      "mutation": {
+        "d_created": "2026-10-15T16:01:00Z"
+      },
+      "expected": "Asia/Shanghai为2026-10-16T00:01:00+08:00"
+    },
+    {
+      "id": "new-record",
+      "mutation": {
+        "d_status": "ds_new"
+      },
+      "expected": "新增合法完整记录进入待处理"
+    }
+  ]
+}

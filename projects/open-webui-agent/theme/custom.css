@@ -1,0 +1,469 @@
+/* ==========================================================================
+   Open WebUI 主题 — WorkBuddy 品牌风格（Design Token 驱动）
+   ===========================================================================
+   【本文件的核心思路】
+   前一版用 `!important` 逐元素覆盖，治标不治本 —— 组件一多就失控。
+   本版改为「令牌（Token）驱动」：只改底层变量，全站自动继承。
+
+   【关键技术发现 —— 这是能做成规范化的原因】
+   Open WebUI v0.11.4 前端是 SvelteKit + Tailwind CSS 4。
+   Tailwind 4 的原子类不写死值，而是引用可覆盖的主题变量：
+       .text-2xl { font-size: var(--text-2xl); }
+       .text-gray-500 { color: var(--color-gray-500); }
+   所以覆盖 :root 下的 --text-* / --color-gray-* 即可**全站生效**，
+   无需逐个元素写 !important。这是能做到「组件级规范化」的唯一途径。
+
+   【问题根因（实测诊断）】
+   1. 字号语义混乱：text-xs 被用了 399 次、text-sm 214 次，
+      而 text-lg~3xl 仅 15 处且语义各异（弹窗标题用了 24px 的 text-2xl，过大）。
+   2. 文字色不统一：源码里同时存在 text-gray-400/500/600/700/800 五种灰，
+      而非仅靠语义色，开发者随手取用导致层级混乱。
+   本版通过重定义这批变量，把「随意的取值」收敛为「受控的字阶」。
+
+   【重要：加载顺序与 @layer 策略（已实测验证）】
+   1) 实测 index.html 资源加载顺序：
+       /static/custom.css        ← 本文件（索引 ~1309）
+       .../_app/.../0.Cv8XdSHY.css ← 索引 ~8263 之后
+      即本文件在所有主 CSS **之前**加载，同等特异性下会被覆盖。
+   2) 关键：主 CSS 声明了 `@layer theme, properties, base, utilities`，
+      且其 :root 令牌定义位于 @layer theme **之内**（实测索引 2011）。
+      而本文件的 :root 未分层 —— 按 CSS Cascade Layers 规范，
+      **未分层样式的优先级高于任何 @layer 内的样式**。
+      因此本文件所有令牌覆盖均能稳定生效，无需 !important。
+      这也是能做到「令牌驱动规范化」而非「逐元素打补丁」的前提。
+
+   【WorkBuddy 品牌色来源】
+   提取自本机 app.asar.unpacked/renderer/assets 下的 CSS（143 个文件、2168 个色值）：
+       --wb-brand-primary-subtle = #00c29a（青绿，主色）
+       --wb-brand-primary-deep  = #087866
+       --wb-brand-bright        = #4ecba0
+       --wb-brand-icon-bg       = #0e2520（深墨绿）
+   注意 WorkBuddy 主色是**青绿**，非紫色系。
+   ========================================================================== */
+
+/* ==========================================================================
+   第一层：设计令牌（Design Tokens）
+   所有下游样式只引用这些变量，不出现字面值。
+   ========================================================================== */
+:root {
+  /* ---------- 品牌色 ---------- */
+  --wb-brand: #00c29a;
+  --wb-brand-deep: #087866;
+  --wb-brand-bright: #4ecba0;
+  --wb-brand-soft: #a8d9c5;
+  --wb-brand-tint: #e6f7f2;
+  --wb-brand-icon-bg: #0e2520;
+  --wb-brand-ring: rgb(0 194 154 / 0.16);
+
+  /* 主按钮文字色。
+     WorkBuddy 官方是「白字 + #00c29a」，实测仅 2.29:1，低于 WCAG AA 的 4.5:1。
+     此处保留品牌青做底，文字改用官方墨绿 #0e2520 → 实测 7.04:1 (AAA)。 */
+  --wb-on-brand: #0e2520;
+
+  /* ---------- 中性色（带青调，与品牌同族）---------- */
+  --wb-surface: #fbfcfc;
+  --wb-surface-raised: #ffffff;
+  --wb-border: #e3e8e7;
+  --wb-border-strong: #cbd4d2;
+
+  /* ---------- 文字色：三级层次，均已实测 ≥4.5:1 ---------- */
+  --wb-text-primary: #101614;
+  --wb-text-secondary: #4a5654;
+  --wb-text-tertiary: #64726f;
+
+  /* ---------- 字体族 ---------- */
+  --app-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+
+  /* ---------- 圆角 ----------
+     原 --radius-xl 为 14px，对「搜索框+图标」这类小元素偏大，
+     会让控件显得松垮臃肿。收紧为 12px，与 md(8px) 保持更协调的比例。 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* ---------- 全局字号缩放（官方钩子，17 处引用）---------- */
+  --app-text-scale: 0.9375;
+
+  /* ---------- 侧边栏宽度（官方钩子）---------- */
+  --sidebar-width: 260px;
+}
+
+/* ==========================================================================
+   第二层：字阶（Type Scale）
+   收敛 Tailwind 的 --text-* 变量。
+
+   设计原则（模块化字阶，接近 1.2~1.25 比率）：
+   - 取消 32px/30px 这类超大标题 —— UI 界面不需要，标题 18px 足够
+   - 弹窗标题从 24px 降到 17px，与页面标题同档，不再突兀
+   - 收窄 base~xs 的间距（14→12），密集界面更紧凑
+   这套值直接替换 Tailwind 默认（.75/.875/1/1.125/1.25/1.5/1.875rem）
+   ========================================================================== */
+:root {
+  --text-xs: 0.75rem;     /* 12px → 保持：时间戳、图标旁说明 */
+  --text-sm: 0.8125rem;   /* 14px → 13px：次要文字、菜单项，收紧 */
+  --text-base: 0.875rem;  /* 16px → 14px：正文基准 */
+  --text-lg: 1rem;        /* 18px → 16px：小节标题 */
+  --text-xl: 1.0625rem;   /* 20px → 17px：弹窗/面板标题（原 24px 过重）*/
+  --text-2xl: 1.25rem;    /* 24px → 20px：页面主标题（原 30px 过大）*/
+  --text-3xl: 1.5rem;     /* 30px → 24px：空状态插图区标题 */
+}
+
+/* ==========================================================================
+   第三层：颜色映射（Color Mapping）
+   把 Tailwind 的 gray 色阶重定向到品牌中性色。
+   这是解决「文字颜色不统一」的关键 —— 源码里随手写的
+   text-gray-400/500/600/700/800 全部收敛到受控的 4 档。
+   ========================================================================== */
+:root {
+  /* 浅色模式：越深= 越重要 */
+  --color-gray-300: #e3e8e7;  /* 分隔线、禁用态边框 */
+  --color-gray-400: #64726f;  /* 辅助说明（实测 4.89:1，AA）*/
+  --color-gray-500: #4a5654;  /* 次要文字（实测 7.43:1，AAA）*/
+  --color-gray-600: #33403d;  /* 强调文字 */
+  --color-gray-700: #101614;  /* 正文/标题（实测 17.8:1，AAA）*/
+  --color-gray-800: #0b100f;  /* 最强调 */
+  --color-gray-900: #000000;  /* 纯黑，正文最高对比 */
+}
+
+/* ==========================================================================
+   第四层：字重规范
+   层次靠字重 + 字号共同承担，而非只靠颜色。
+   Tailwind 默认 font-normal 是 400，语义标题都应≥500。
+   ========================================================================== */
+h1, h2, h3, h4,
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+.font-normal { font-weight: 400; }
+
+/* 标题的字距：中文大字号收紧字距更精致 */
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   第五层：基础排版
+   ========================================================================== */
+html,
+body,
+input,
+textarea,
+button,
+select {
+  font-family: var(--app-font-family);
+}
+
+body {
+  background-color: var(--wb-surface);
+  color: var(--wb-text-primary);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 消息正文：限制行长 + 放松行距（中文长段落可读性）*/
+.prose {
+  max-width: 46em;
+  line-height: 1.75;
+  color: var(--wb-text-primary);
+}
+
+.prose p { margin-bottom: 0.85em; }
+
+/* ==========================================================================
+   第六层：交互元素规范化
+   ========================================================================== */
+input[type="text"],
+input[type="search"],
+textarea,
+select {
+  border-radius: var(--radius-md) !important;
+  border-color: var(--wb-border) !important;
+  background-color: var(--wb-surface-raised) !important;
+  color: var(--wb-text-primary) !important;
+  font-size: var(--text-sm) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+textarea:focus {
+  border-color: var(--wb-brand) !important;
+  /* 聚焦光晕从 3px 收敛到 2px：3px 在浅色背景上形成明显色块，视觉过重。 */
+  box-shadow: 0 0 0 2px var(--wb-brand-ring) !important;
+  outline: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   侧边栏搜索框专项修正
+   --------------------------------------------------------------------------
+   真实源码（src/lib/components/layout/Sidebar/SearchInput.svelte）：
+     #search-container > #chat-search.rounded-xl
+       └ div.rounded-l-xl  （放大镜图标，bg-transparent）
+       └ input#search-input.rounded-r-xl（bg-transparent outline-hidden）
+   原生 input 本身无边框、无背景，那圈突兀的绿边来自两处：
+     ① 本文件的 input:focus 3px 光晕 —— 过重
+     ② [class*="rounded-xl"] 全局覆盖，把左右分片的圆角强行统一，
+        破坏了「左侧图标圆角 + 右侧输入圆角」的组合形状，
+        视觉上变成一个割裂的胶囊。
+   以下用组件级选择器做精准修正，不再依赖全局属性匹配。
+   -------------------------------------------------------------------------- */
+
+/* 搜索框容器：柔和的浅底 + 细边框，与下方结果列表的直角矩形风格协调 */
+#chat-search {
+  background-color: var(--wb-surface-raised) !important;
+  border: 1px solid var(--wb-border) !important;
+  border-radius: var(--radius-md) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 聚焦态：改为「边框加深」而非「外发光」，克制且清晰 */
+#chat-search:focus-within {
+  border-color: var(--wb-brand-soft) !important;
+  box-shadow: 0 0 0 2px var(--wb-brand-ring) !important;
+}
+
+/* 输入框本体：完全透明，不重复画边框（边框由容器承担） */
+#search-input {
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  box-shadow: none !important;
+  font-size: var(--text-sm) !important;
+  padding-left: 0.5rem !important;
+  color: var(--wb-text-primary) !important;
+}
+
+/* 输入框聚焦时不要再叠加自己的光晕，否则与容器 focus-within 双重发光 */
+#search-input:focus,
+#search-input:focus-visible {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* 放大镜图标：弱化为次要色，不与输入文字争夺注意力 */
+#chat-search svg {
+  color: var(--wb-text-tertiary) !important;
+}
+
+/* 下拉选项区：与输入框同一套圆角语言 */
+#search-container [id^="search-option-"],
+#search-container [id^="search-item-"] {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* 主按钮 */
+button.bg-black,
+button.bg-gray-900,
+button[class*="bg-primary"] {
+  background-color: var(--wb-brand) !important;
+  color: var(--wb-on-brand) !important;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button.bg-black:hover,
+button.bg-gray-900:hover,
+button[class*="bg-primary"]:hover {
+  background-color: var(--wb-brand-bright) !important;
+}
+
+button.bg-black:active,
+button.bg-gray-900:active {
+  background-color: var(--wb-brand-deep) !important;
+  transform: scale(0.98);
+}
+
+/* 链接 */
+a {
+  color: var(--wb-brand-deep);
+  text-decoration-color: var(--wb-brand-ring);
+}
+
+a:hover { color: var(--wb-brand); }
+
+/* 侧边栏：微染品牌色 + 分组标题小字化 */
+aside {
+  background-color: var(--wb-surface) !important;
+  border-right: 1px solid var(--wb-border);
+}
+
+aside h2, aside h3,
+aside .text-lg, aside .text-xl {
+  font-size: var(--text-xs) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--wb-text-tertiary) !important;
+}
+
+aside a:hover {
+  background-color: var(--wb-brand-tint) !important;
+  color: var(--wb-brand-deep) !important;
+}
+
+#sidebar-chat-item {
+  font-size: var(--text-sm) !important;
+  transition: background-color 0.12s ease;
+}
+
+/* ==========================================================================
+   第七层：代码块
+   ========================================================================== */
+code, pre, pre code {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+pre {
+  background-color: #f6f9f8 !important;
+  border: 1px solid var(--wb-border);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+code:not(pre code) {
+  background-color: var(--wb-brand-tint) !important;
+  color: var(--wb-brand-deep) !important;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+   第八层：边框与圆角统一
+   ========================================================================== */
+.border,
+[class*="border-gray"] {
+  border-color: var(--wb-border) !important;
+}
+
+[class*="rounded-lg"] { border-radius: var(--radius-lg) !important; }
+[class*="rounded-xl"] { border-radius: var(--radius-xl) !important; }
+[class*="rounded-2xl"] { border-radius: var(--radius-2xl) !important; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--wb-border-strong);
+  border-radius: 6px;
+  border: 2px solid var(--wb-surface);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--wb-brand-soft); }
+
+/* ==========================================================================
+   第九层：深色模式
+   同样采用「令牌覆盖」而非逐元素反相，保证暗色下层级依然清晰。
+   ========================================================================== */
+.dark body,
+.dark {
+  --wb-brand: #2fddb4;
+  --wb-brand-deep: #4ecba0;
+  --wb-brand-bright: #5de8c3;
+  --wb-brand-soft: #1f7f68;
+  --wb-brand-tint: #0f2b26;
+  --wb-brand-ring: rgb(47 221 180 / 0.2);
+  --wb-on-brand: #08201c;
+
+  --wb-surface: #0d1211;
+  --wb-surface-raised: #141a19;
+  --wb-border: #212b29;
+  --wb-border-strong: #33403d;
+
+  --wb-text-primary: #eef5f3;
+  --wb-text-secondary: #c2cfcd;
+  --wb-text-tertiary: #93a3a0;
+
+  /* 暗色下 gray 色阶需整体反转：越浅= 越重要 */
+  --color-gray-300: #212b29;
+  --color-gray-400: #93a3a0;
+  --color-gray-500: #c2cfcd;
+  --color-gray-600: #dde6e4;
+  --color-gray-700: #eef5f3;
+  --color-gray-800: #ffffff;
+  --color-gray-900: #ffffff;
+
+  background-color: var(--wb-surface);
+  color: var(--wb-text-primary);
+}
+
+.dark input[type="text"],
+.dark input[type="search"],
+.dark textarea {
+  background-color: var(--wb-surface-raised);
+  color: var(--wb-text-primary);
+  border-color: var(--wb-border);
+}
+
+.dark aside {
+  background-color: var(--wb-surface) !important;
+  border-right-color: var(--wb-border);
+}
+
+/* 深色模式下搜索框：边框要比浅色更收敛，否则深底上高对比描边同样刺眼 */
+.dark #chat-search {
+  background-color: var(--wb-surface-raised) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.dark #chat-search:focus-within {
+  border-color: var(--wb-brand-soft) !important;
+  box-shadow: 0 0 0 2px var(--wb-brand-ring) !important;
+}
+
+.dark #search-input {
+  background-color: transparent !important;
+  color: var(--wb-text-primary) !important;
+}
+
+.dark #chat-search svg {
+  color: var(--wb-text-tertiary) !important;
+}
+
+.dark pre {
+  background-color: #101614 !important;
+  border-color: var(--wb-border);
+}
+
+.dark code:not(pre code) {
+  background-color: var(--wb-brand-tint) !important;
+  color: var(--wb-brand-bright) !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--wb-border-strong);
+  border-color: var(--wb-surface);
+}
+
+/* ==========================================================================
+   第十层：无障碍与动效
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--wb-brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--wb-brand-ring);
+  color: var(--wb-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  aside, nav, button { display: none !important; }
+  body { background: #fff; color: #000; }
+}

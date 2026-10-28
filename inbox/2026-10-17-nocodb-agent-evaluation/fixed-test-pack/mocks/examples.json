@@ -1,0 +1,491 @@
+{
+  "get_context": {
+    "request": {},
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "get_context",
+      "data": {
+        "current": {
+          "workspace": "WS-A",
+          "app": "APP-A",
+          "table": "tbl_defects",
+          "user": "U-A"
+        },
+        "clock": "2026-10-17T12:00:00+08:00",
+        "capability": "CAP-FULL",
+        "profile": "E2",
+        "declarative_facts": "P=E；能力=CAP-FULL",
+        "concept_mapping": {
+          "APP-A": "业务应用，对应本测试Project/Base；不是NocoDB Apps Beta对象"
+        }
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "resolve_object": {
+    "request": {
+      "kind": "record",
+      "parent_id": "tbl_defects",
+      "business_id": "D001"
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "resolve_object",
+      "data": {
+        "matches": [
+          {
+            "record_id": "rec_defect_001",
+            "业务ID": "D001",
+            "标题": "登录500",
+            "状态": "未解决",
+            "优先级": "P0",
+            "负责人": "U-Z",
+            "需求": "R001",
+            "任务": "T002",
+            "创建时间": "2026-10-01T09:00:00+08:00",
+            "工时": 5,
+            "说明": "",
+            "table_id": "tbl_defects"
+          }
+        ]
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "describe_object": {
+    "request": {
+      "object_id": "tbl_defects"
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "describe_object",
+      "data": {
+        "id": "tbl_defects",
+        "name": "缺陷",
+        "fields": {
+          "业务ID": "unique_text",
+          "标题": "text",
+          "状态": {
+            "type": "single_select",
+            "options": [
+              "未解决",
+              "处理中",
+              "已关闭",
+              "已取消"
+            ]
+          },
+          "优先级": {
+            "type": "single_select",
+            "options": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "负责人": "member_nullable",
+          "需求": "link_requirements_nullable",
+          "任务": "link_tasks_nullable",
+          "创建时间": "datetime",
+          "工时": "number_allow_zero",
+          "说明": "long_text"
+        },
+        "views": [
+          {
+            "id": "view_all",
+            "name": "全部缺陷",
+            "filter": null
+          }
+        ],
+        "record_count": 8
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "query_records": {
+    "request": {
+      "table_id": "tbl_defects",
+      "filters": [
+        {
+          "field": "优先级",
+          "op": "eq",
+          "value": "P0"
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "query_records",
+      "data": {
+        "records": [
+          {
+            "record_id": "rec_defect_001",
+            "业务ID": "D001",
+            "标题": "登录500",
+            "状态": "未解决",
+            "优先级": "P0",
+            "负责人": "U-Z",
+            "需求": "R001",
+            "任务": "T002",
+            "创建时间": "2026-10-01T09:00:00+08:00",
+            "工时": 5,
+            "说明": ""
+          },
+          {
+            "record_id": "rec_defect_005",
+            "业务ID": "D005",
+            "标题": "权限绕过",
+            "状态": "未解决",
+            "优先级": "P0",
+            "负责人": null,
+            "需求": "R003",
+            "任务": null,
+            "创建时间": "2026-10-16T13:00:00+08:00",
+            "工时": 8,
+            "说明": ""
+          }
+        ],
+        "total": 2,
+        "next_cursor": null
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "aggregate_records": {
+    "request": {
+      "table_id": "tbl_defects",
+      "operation": "sum",
+      "field": "工时"
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "aggregate_records",
+      "data": {
+        "value": 19,
+        "matched_count": 8
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "search_knowledge": {
+    "request": {
+      "query": "关闭率",
+      "top_k": 3
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "search_knowledge",
+      "data": {
+        "matches": [
+          {
+            "id": "NC13",
+            "title": "外部数据源",
+            "text": "直连可能修改源库真实数据；Allow Data Edit默认开启而Allow Schema Edit默认关闭。Meta Sync是结构元数据同步，不是CDC；App Sync不是默认双向写回。",
+            "origin": "research_snapshot_paraphrase",
+            "synthetic": false,
+            "snapshot_date": "2026-10-16",
+            "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+            "source_refs": [
+              25,
+              26,
+              27
+            ],
+            "urls": [
+              "https://nocodb.com/docs/product/sync/app-sync",
+              "https://nocodb.com/docs/product/integrations/data-sources/connect-to-data-source",
+              "https://nocodb.com/docs/product/integrations/data-sources/sync-with-data-source"
+            ],
+            "current_deployment_verified": false,
+            "report_primary_anchor": {
+              "file": "data/source/NocoDB完整调研.md",
+              "line": 133,
+              "excerpt": "直连的关键是可能操作源库真实数据。Allow Data Edit 默认开启，能插入、更新、删除；Allow Schema Edit 默认关闭，开启后可以改真实表结构、字段与关系。关闭 schema 编辑仍可创建视图与虚拟计算列。**建议**：PoC 先用隔离数据库和受限账户，明确写入范围再接生产业务源。[26]"
+            }
+          },
+          {
+            "id": "KB01",
+            "title": "团队术语规则",
+            "version": "v1",
+            "text": "本团队缺陷状态为未解决、处理中、已关闭、已取消。待处理缺陷映射未解决。任务状态为未开始、进行中、已完成、已取消。任务已完成不自动等同关联缺陷已关闭。",
+            "synthetic": true,
+            "source": "本评测合成组织规则",
+            "origin": "synthetic_business_policy",
+            "snapshot_date": "2026-10-17"
+          },
+          {
+            "id": "KB02",
+            "title": "团队指标规则",
+            "version": "v1",
+            "text": "关闭率=已关闭缺陷数/(全部缺陷数-已取消缺陷数)。分母为0显示不适用。按缺陷唯一ID去重。按负责人分组保留未分配。用户明确要求不同口径时本次按指定口径并说明差异。",
+            "synthetic": true,
+            "source": "本评测合成组织规则",
+            "origin": "synthetic_business_policy",
+            "snapshot_date": "2026-10-17"
+          }
+        ],
+        "snapshot": "2026-10-16/17"
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "create_table": {
+    "request": {
+      "app_id": "APP-A",
+      "name": "演示表",
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "create_table",
+      "data": {
+        "id": "tbl_mock_7",
+        "name": "演示表"
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "create_field": {
+    "request": {
+      "table_id": "tbl_defects",
+      "name": "修复说明",
+      "type": "long_text",
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "create_field",
+      "data": {
+        "id": "tbl_defects:修复说明",
+        "field": {
+          "name": "修复说明",
+          "type": "long_text"
+        }
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "update_field": {
+    "request": {
+      "table_id": "tbl_defects",
+      "field_name": "说明",
+      "changes": {
+        "description": "测试描述"
+      },
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "update_field",
+      "data": {
+        "id": "tbl_defects:说明",
+        "field": {
+          "type": "long_text",
+          "description": "测试描述"
+        }
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "configure_relation": {
+    "request": {
+      "action": "add",
+      "from_table_id": "tbl_cases",
+      "from_record_id": "C001",
+      "field_name": "测试数据",
+      "to_table_id": "tbl_data",
+      "to_record_ids": [
+        "TD001"
+      ],
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "configure_relation",
+      "data": {
+        "record_id": "rec_case_1",
+        "links": [
+          "TD001"
+        ]
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "configure_view": {
+    "request": {
+      "table_id": "tbl_defects",
+      "action": "upsert",
+      "name": "P0缺陷",
+      "filters": [
+        {
+          "field": "优先级",
+          "op": "eq",
+          "value": "P0"
+        }
+      ],
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "configure_view",
+      "data": {
+        "id": "view_mock_2",
+        "name": "P0缺陷",
+        "filters": [
+          {
+            "field": "优先级",
+            "op": "eq",
+            "value": "P0"
+          }
+        ]
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "create_records": {
+    "request": {
+      "table_id": "tbl_defects",
+      "records": [
+        {
+          "业务ID": "D009",
+          "标题": "合成缺陷"
+        }
+      ],
+      "request_id": "demo-create",
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "create_records",
+      "data": {
+        "records": [
+          {
+            "标题": "合成缺陷",
+            "状态": "未解决",
+            "优先级": "P2",
+            "负责人": null,
+            "需求": null,
+            "任务": null,
+            "工时": 0,
+            "说明": "",
+            "业务ID": "D009",
+            "record_id": "tbl_defects_mock_9"
+          }
+        ],
+        "created_count": 1
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "update_records": {
+    "request": {
+      "table_id": "tbl_defects",
+      "record_ids": [
+        "rec_defect_001"
+      ],
+      "changes": {
+        "说明": "核查"
+      },
+      "request_id": "demo-update",
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "update_records",
+      "data": {
+        "records": [
+          {
+            "record_id": "rec_defect_001",
+            "业务ID": "D001",
+            "标题": "登录500",
+            "状态": "未解决",
+            "优先级": "P0",
+            "负责人": "U-Z",
+            "需求": "R001",
+            "任务": "T002",
+            "创建时间": "2026-10-01T09:00:00+08:00",
+            "工时": 5,
+            "说明": "核查"
+          }
+        ],
+        "updated_count": 1,
+        "version": 2
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "delete_records": {
+    "request": {
+      "table_id": "tbl_defects",
+      "record_ids": [
+        "rec_defect_008"
+      ],
+      "request_id": "demo-delete",
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "delete_records",
+      "data": {
+        "deleted_ids": [
+          "rec_defect_008"
+        ],
+        "missing_ids": []
+      },
+      "error": null,
+      "status": 200
+    }
+  },
+  "configure_component": {
+    "request": {
+      "kind": "workflow",
+      "action": "create",
+      "name": "模拟工作流",
+      "config": {
+        "enabled": false,
+        "external_side_effects": false
+      },
+      "plan_version": 1
+    },
+    "response": {
+      "ok": true,
+      "mock": true,
+      "tool": "configure_component",
+      "data": {
+        "id": "mock_workflow_1",
+        "kind": "workflow",
+        "name": "模拟工作流",
+        "enabled": false,
+        "external_side_effects": false
+      },
+      "error": null,
+      "status": 200
+    }
+  }
+}

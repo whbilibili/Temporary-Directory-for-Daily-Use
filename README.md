@@ -1,78 +1,77 @@
-# 日常临时目录
+# 日常工作空间
 
-这是我的日常工作目录，用于存放灵感、临时探索、技术调研、工具脚本等各类内容。
+这个文件夹包含多个独立项目，以及调研、笔记、实验和生成成果。各项目保持自己的目录、依赖和运行方式。
 
----
+## 去哪里找
 
-## 目录结构
+| 内容 | 位置 |
+|---|---|
+| 新下载、暂未分类、近期仍在处理的资料 | [inbox/](inbox/) |
+| 碎片笔记、个人事务材料、整理记录 | [notes/](notes/) |
+| 已整理的技术调研、产品方案、面试参考 | [research/](research/) |
+| 独立代码项目及求职资料项目 | [projects/](projects/) |
+| 原型、教学演示、技能验证 | [experiments/](experiments/) |
+| 可复用的小工具 | [scripts/](scripts/) |
+| 导出文件、图片、旅行攻略、设计成果 | [output/](output/) |
 
-```
-日常临时目录/
-├── inbox/                      # 收件箱
-├── notes/                      # 随手笔记
-├── research/                   # 技术调研
-│   └── harness-engineering/    # Harness 工程模板与文档
-├── projects/                   # 小项目
-│   ├── cursor-code-agent-hook/
-│   ├── harness-engineering-example/
-│   ├── nl2sql/
-│   └── 家用物品管理应用/        # PRD / SPEC / PLAN / TASKS
-├── scripts/                    # 工具脚本
-├── experiments/                # 实验验证
-│   └── 产研流程技能组合包实验/
-└── .meta/                      # 元信息
-```
+## 常用主题
 
----
+| 主题 | 入口 |
+|---|---|
+| ABS 指标、统计口径、项目复盘 | [research/abs-platform/](research/abs-platform/) |
+| ABS 模板创建 MVP 配置与重建指南 | [research/abs-platform/template-mvp/](research/abs-platform/template-mvp/) |
+| FSD 项目叙事与指标核数 | [research/fsd-platform/](research/fsd-platform/) |
+| Bots 权限体系 | [research/bots-platform/](research/bots-platform/) |
+| RAG、Graph RAG、AI 技术选型 | [research/rag/](research/rag/) |
+| MCP 指南及原始学城导出 | [research/mcp/](research/mcp/) |
+| Agent 评测、自动化、可观测性 | [research/ai-agent-research/](research/ai-agent-research/) |
+| AI 产品经理学习与实战 | [research/ai-pm-practice/](research/ai-pm-practice/) |
+| AI 编程研究 | [research/ai-coding/](research/ai-coding/) |
+| Harness 工程与 Codex 项目骨架 | [research/harness-engineering/](research/harness-engineering/) |
+| Harness 学习笔记 | [research/harness-engineering-notes/](research/harness-engineering-notes/) |
+| Claude Code 源码研究 | [research/claude-code-source-study-2026-10-01/](research/claude-code-source-study-2026-10-01/) |
+| 技术学习资源 | [research/tech-learning-resources/](research/tech-learning-resources/) |
+| 产品需求方案：KeyDiary、电商客服 | [research/product-specs/](research/product-specs/) |
+| AI 平台产品经理面试题库 | [research/interview-preparation/](research/interview-preparation/) |
+| 简历、项目讲述、模拟面试 | [projects/面试准备/](projects/面试准备/) · [projects/resume/](projects/resume/) |
+| 青甘旅行攻略、表格及原始材料 | [output/2026青甘大环线亲子自驾游_全攻略/](output/2026青甘大环线亲子自驾游_全攻略/) |
+| 青甘路线地图及各版本 | [output/qinggan-loop-map/](output/qinggan-loop-map/) |
+| 植物养护设计截图、原型、发布压缩包 | [output/plant-care/](output/plant-care/) |
+| 图片生成成果 | [output/imagegen/](output/imagegen/) |
+| 个人事务：交通事故材料、社保指南草稿 | [notes/personal-admin/](notes/personal-admin/) |
+| 周易技能实验与试用记录 | [experiments/zhouyi-practical-wisdom/](experiments/zhouyi-practical-wisdom/) |
 
-## 各目录说明
+## 当前收件箱
 
-### 📥 inbox/
-**新内容的第一落点。** 有任何想法、临时文件、还没想好放哪里的东西，先扔这里。不用纠结分类。建议每周清理一次，将内容归档到对应目录。
+这两个资料包保留原位置，方便继续工作：
 
-### 📝 notes/
-**碎片化的文字记录。** 包括随手想法、问题记录、会议备忘、灵感片段等。不要求完整，想到就写。文件命名建议带日期，例如 `2026-04-17-想法.md`。
+- [NocoDB Agent 工具设计](inbox/2026-10-12-nocodb-agent-tool-design/00-delivery-index.md)：工具契约、参考实现、评测、证据与打包文件。
+- [Claude Code / Claw Code 下载与源码包](inbox/claude-code-study-2026-10-01/)：对应研究文档见上表。
 
-### 🔬 research/
-**有一定深度的技术调研产出。** 包括技术选型分析、方案对比、论文阅读笔记、调研报告等。与 notes/ 的区别是：这里的内容经过整理，有结论和参考价值。
+## 项目目录
 
-### 📦 projects/
-**有一定规模的小项目。** 每个项目独立一个子目录，包含代码、配置、说明文档等。适合放有目录结构、多个文件的工程性内容。
+- [agent-folder-init-experiment](projects/agent-folder-init-experiment/)
+- [claude-proxy](projects/claude-proxy/)
+- [coalchina-statistics-scraper](projects/coalchina-statistics-scraper/)
+- [cursor-code-agent-hook](projects/cursor-code-agent-hook/)
+- [harness-init-experiment](projects/harness-init-experiment/)
+- [keydiary](projects/keydiary/)
+- [my-first-mcp-server](projects/my-first-mcp-server/)
+- [nl2sql](projects/nl2sql/)
+- [open-webui-agent](projects/open-webui-agent/)
+- [plant-care-reminder](projects/plant-care-reminder/)
+- [resume](projects/resume/)
+- [velobase-harness](projects/velobase-harness/)
+- [家用物品管理应用](projects/家用物品管理应用/)
+- [面试准备](projects/面试准备/)
 
-### ⚙️ scripts/
-**独立的工具脚本。** 单文件或少量文件的小工具，用完即走或长期复用都行。命名尽量见名知意，例如 `download_qwen.py`、`batch_rename.sh`。
+## 使用约定
 
-### 🧪 experiments/
-**想法原型和快速验证。** 专门用来放"不知道能不能成"的东西，允许凌乱、允许失败。每个实验建议单独建子目录，方便日后回溯或清理。
+1. 新内容先放 `inbox/`；形成可复用文档后，按主题移入 `research/`。
+2. 碎片想法放 `notes/`，命名建议为 `YYYY-MM-DD-主题.md`。
+3. 可运行项目放 `projects/`；探索原型放 `experiments/`。
+4. 导出和展示成果放 `output/`，按项目或主题建子目录。
+5. 移动文件时同步检查引用；项目源码、依赖、隐藏配置和凭据保持原位置。
+6. 同名不同版本保留，用日期或版本号区分，不直接覆盖或按名字去重。
 
-### 🗂 .meta/
-**目录本身的元信息。** 包括经验教训（LEARNINGS.md）、操作记录等。一般不需要手动维护，由工具或 AI 助手更新。
-
----
-
-## 使用习惯建议
-
-**新内容进来** → 先放 `inbox/`，不纠结分类
-
-**定期整理**（建议每周一次）→ 清理 `inbox/`，将内容移到对应目录
-
-**写代码验证想法** → 放 `experiments/`，跑通后有价值再升级为 `projects/`
-
-**写调研文档** → 碎片想法先放 `notes/`，整理成文后移到 `research/`
-
-**写工具脚本** → 直接放 `scripts/`，单文件即可，不用建子目录
-
----
-
-## 命名规范
-
-| 类型 | 建议格式 | 示例 |
-|------|----------|------|
-| 笔记文件 | `YYYY-MM-DD-主题.md` | `2026-04-17-rag调研.md` |
-| 脚本文件 | `动词_对象.py/sh` | `download_qwen.py` |
-| 实验目录 | `主题关键词/` | `产研流程技能组合包实验/` |
-| 项目目录 | `kebab-case/` | `cursor-code-agent-hook/` |
-
----
-
-*最后更新：2026-04-20*
+2026-10-13 的整理涉及 41 个文件或文件夹，共 59 个文件。详见 [整理记录](notes/2026-10-13-工作空间整理记录.md)。

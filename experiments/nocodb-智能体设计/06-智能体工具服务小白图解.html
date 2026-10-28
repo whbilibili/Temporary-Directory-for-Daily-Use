@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>智能体工具服务：小白图解</title>
+  <style>
+    :root {
+      --paper: #f3ead8;
+      --ink: #17211d;
+      --muted: #667069;
+      --line: #cbbda3;
+      --orange: #ee6b37;
+      --green: #285b4b;
+      --yellow: #f3c85b;
+      --blue: #2d5f80;
+      --red: #a84231;
+      --white: #fffaf0;
+      --shadow: 0 18px 50px rgba(31, 40, 34, .13);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 6%, rgba(238,107,55,.17), transparent 25rem),
+        radial-gradient(circle at 88% 28%, rgba(40,91,75,.12), transparent 32rem),
+        var(--paper);
+      font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+      line-height: 1.75;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+
+    button { font: inherit; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 80px; }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: 28px;
+      align-items: end;
+      padding: 46px 0 36px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 13px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    .eyebrow::before { content: ""; width: 38px; height: 3px; background: var(--orange); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(44px, 7vw, 92px); line-height: .98; letter-spacing: -.055em; margin: 18px 0 20px; }
+    h1 span { display: block; color: var(--orange); }
+    .lead { max-width: 760px; font-size: clamp(18px, 2.2vw, 25px); line-height: 1.55; margin: 0; }
+    .stamp {
+      transform: rotate(2deg);
+      border: 3px solid var(--green);
+      color: var(--green);
+      padding: 24px;
+      background: rgba(255,250,240,.55);
+      box-shadow: 8px 8px 0 rgba(40,91,75,.14);
+    }
+    .stamp strong { display: block; font-size: 28px; line-height: 1.2; margin-bottom: 10px; }
+    .stamp p { margin: 0; }
+
+    .section { padding: 66px 0 0; }
+    .section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
+    .section-head h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.08; margin: 0; }
+    .section-head p { max-width: 520px; margin: 0; color: var(--muted); }
+
+    .route-board {
+      position: relative;
+      overflow: hidden;
+      min-height: 500px;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      padding: 34px;
+      background: rgba(255,250,240,.72);
+      box-shadow: var(--shadow);
+    }
+
+    .routes {
+      display: grid;
+      grid-template-columns: 1fr 90px 1.2fr 90px 1fr;
+      gap: 10px;
+      align-items: center;
+      min-height: 290px;
+    }
+
+    .station, .endpoint {
+      position: relative;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 22px;
+      background: var(--white);
+      min-height: 214px;
+      z-index: 2;
+    }
+
+    .station.core { background: var(--green); color: var(--white); }
+    .station h3, .endpoint h3 { font-size: 25px; line-height: 1.2; margin-bottom: 12px; }
+    .station p, .endpoint p { margin-bottom: 0; }
+    .mini-list { margin: 16px 0 0; padding: 0; list-style: none; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 13px; }
+    .mini-list li { margin-top: 8px; padding-left: 18px; position: relative; }
+    .mini-list li::before { content: "→"; position: absolute; left: 0; color: var(--yellow); }
+
+    .arrow { height: 4px; background: var(--ink); position: relative; overflow: visible; }
+    .arrow::after { content: ""; position: absolute; right: -2px; top: -6px; border-left: 13px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+    .packet {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      top: -6px;
+      left: -4px;
+      border-radius: 4px;
+      background: var(--orange);
+      box-shadow: 0 0 0 4px rgba(238,107,55,.2);
+      animation: travel 2.6s infinite ease-in-out;
+    }
+    .arrow:nth-of-type(4) .packet { animation-delay: 1.3s; background: var(--yellow); }
+    @keyframes travel { 0% { transform: translateX(0) rotate(0); } 100% { transform: translateX(72px) rotate(180deg); } }
+
+    .legacy {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding-top: 25px;
+      border-top: 1px dashed var(--line);
+    }
+    .legacy-card { padding: 14px 18px; border-left: 5px solid var(--blue); background: rgba(45,95,128,.09); }
+    .legacy-card strong { display: block; }
+    .legacy .arrow { background: var(--blue); }
+    .legacy .arrow::after { border-left-color: var(--blue); }
+    .legacy-note { grid-column: 1 / -1; color: var(--blue); font-weight: 700; text-align: center; }
+
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .toggle {
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: transparent;
+      transition: .2s ease;
+    }
+    .toggle[aria-pressed="true"] { background: var(--ink); color: var(--white); transform: translateY(-2px); }
+
+    .scenario { display: none; animation: rise .45s ease both; }
+    .scenario.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    .callout {
+      margin-top: 24px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      background: rgba(243,200,91,.18);
+    }
+    .callout strong { color: var(--red); }
+
+    .layers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .layer {
+      position: relative;
+      border: 2px solid var(--ink);
+      padding: 28px;
+      background: var(--white);
+      box-shadow: 10px 10px 0 var(--line);
+    }
+    .layer::before {
+      content: attr(data-index);
+      position: absolute;
+      top: -18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--white);
+      background: var(--orange);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-weight: 800;
+    }
+    .layer h3 { font-size: 27px; margin-bottom: 8px; }
+    .layer code { color: var(--green); font-size: 13px; }
+
+    .coze-panel {
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 34px;
+      background: var(--ink);
+      color: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .coze-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0; }
+    .coze-step { border: 1px solid rgba(255,255,255,.28); padding: 18px; min-height: 150px; background: rgba(255,255,255,.06); }
+    .coze-step b { display: block; font-size: 14px; color: var(--yellow); font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; margin-bottom: 10px; }
+    .coze-step strong { font-size: 20px; display: block; line-height: 1.25; }
+    .yes { color: var(--yellow); font-size: clamp(28px, 4vw, 48px); line-height: 1.15; margin-bottom: 14px; }
+
+    .decision { width: 100%; border-collapse: collapse; background: rgba(255,250,240,.6); border: 2px solid var(--ink); }
+    .decision th, .decision td { padding: 15px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .decision th { background: var(--ink); color: var(--white); }
+    .decision tr:last-child td { border-bottom: 0; }
+    .tag { white-space: nowrap; display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 800; }
+    .tag.must { background: var(--orange); color: var(--white); }
+    .tag.config { background: var(--yellow); }
+    .tag.optional { background: var(--blue); color: var(--white); }
+
+    .bottom-line {
+      margin-top: 68px;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 30px 0;
+      font-size: clamp(25px, 4vw, 46px);
+      line-height: 1.3;
+      font-weight: 800;
+    }
+    .bottom-line em { color: var(--orange); font-style: normal; }
+    footer { padding-top: 24px; color: var(--muted); font-size: 13px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+
+    @media (max-width: 840px) {
+      .masthead, .layers { grid-template-columns: 1fr; }
+      .routes { grid-template-columns: 1fr; }
+      .arrow { width: 4px; height: 46px; margin: 0 auto; }
+      .arrow::after { right: -6px; top: auto; bottom: -3px; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 13px solid var(--ink); border-bottom: 0; }
+      .packet { left: -6px; top: -4px; }
+      @keyframes travel { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(34px) rotate(180deg); } }
+      .legacy { grid-template-columns: 1fr; }
+      .legacy .arrow { width: 4px; height: 35px; }
+      .legacy .arrow::after { border-left-color: transparent; border-top-color: var(--blue); }
+      .coze-flow { grid-template-columns: 1fr 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 12px; }
+    }
+
+    @media (max-width: 540px) {
+      .page { width: min(100% - 20px, 1180px); padding-top: 10px; }
+      .route-board, .coze-panel { padding: 20px; border-radius: 16px; }
+      .coze-flow { grid-template-columns: 1fr; }
+      .decision { font-size: 14px; }
+      .decision th:nth-child(2), .decision td:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">NocoDB Agent Architecture / 小白版</div>
+        <h1>不是重做 API<span>而是加一个“翻译总台”</span></h1>
+        <p class="lead">原生 API 继续服务所有老系统；新的工具服务只负责把它翻译成智能体易懂、可控、可追溯的业务动作。</p>
+      </div>
+      <aside class="stamp">
+        <strong>一次开发<br>多处接入</strong>
+        <p>Coze、自建 Agent、MCP 客户端共用同一套工具，不为每个智能体重写后端。</p>
+      </aside>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>一张图看懂整条路</h2>
+        <p>橙色方块代表一次工具调用。注意下方蓝色通道：旧系统仍然直接使用原生 API。</p>
+      </div>
+
+      <div class="toggle-row" role="group" aria-label="选择接入方式">
+        <button class="toggle" data-scenario="coze" aria-pressed="true">Coze 等低代码平台</button>
+        <button class="toggle" data-scenario="custom" aria-pressed="false">自建智能体</button>
+        <button class="toggle" data-scenario="mcp" aria-pressed="false">MCP 客户端</button>
+      </div>
+
+      <div class="route-board">
+        <div class="routes">
+          <article class="station scenario active" data-panel="coze">
+            <h3>Coze 工具配置</h3>
+            <p>导入工具服务的 OpenAPI，勾选需要的工具。</p>
+          </article>
+          <article class="station scenario" data-panel="custom">
+            <h3>自建 Agent</h3>
+            <p>用 Function Calling 调用同一套工具契约。</p>
+          </article>
+          <article class="station scenario" data-panel="mcp">
+            <h3>MCP 客户端</h3>
+            <p>通过 <code>tools/list</code> 发现工具，通过 <code>tools/call</code> 调用。</p>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><span class="packet"></span></div>
+
+          <article class="station core">
+            <h3>智能体工具服务</h3>
+            <p>这就是新部署的“翻译总台 + 安全门卫 + 执行记录员”。</p>
+            <ul class="mini-list">
+              <li>get_schema</li>
+              <li>create_field</li>
+              <li>validate_records</li>
+              <li>update_records</li>
+            </ul>
+          </article>
+
+          <div class="arrow" aria-hidden="true"><span class="packet"></span></div>
+
+          <article class="endpoint">
+            <h3>NocoDB 原生 API</h3>
+            <p>继续负责真正的数据、表格、字段、关系与平台权限。</p>
+          </article>
+        </div>
+
+        <div class="legacy">
+          <div class="legacy-card"><strong>现有外部系统</strong>ERP、脚本、第三方集成……</div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="legacy-card"><strong>NocoDB 原生 API</strong>原来怎么调，现在还怎么调。</div>
+          <div class="legacy-note">↑ 这条老通道不改，所以不影响原有功能和调用方。</div>
+        </div>
+
+        <div class="callout"><strong>关键理解：</strong>Coze 导入的不是 NocoDB 复杂的原生 API，而是工具服务提供的简单业务接口。因此仍然可以低代码、可视化接入。</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>统一处理层<br>还是每个函数定制？</h2>
+        <p>答案是“两者都有”，但分工非常清楚：公共企业逻辑只写一次；业务参数映射按工具编写。</p>
+      </div>
+      <div class="layers">
+        <article class="layer" data-index="A">
+          <h3>统一公共管线</h3>
+          <p>所有工具都经过同一套门禁：</p>
+          <p><code>用户身份 → 范围检查 → 确认 → 幂等 → 审计 → 回读验证</code></p>
+          <p>这部分不为每个函数重写，更不为每个智能体重写。</p>
+        </article>
+        <article class="layer" data-index="B">
+          <h3>每个工具的小映射</h3>
+          <p>每个业务动作只需定义：</p>
+          <p><code>工具名 + 参数 Schema + 原 API 映射 + 返回结果整理</code></p>
+          <p>例如 <code>create_field</code> 和 <code>update_records</code> 的参数转换不同，但它们共用 A 管线。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="coze-panel">
+        <div class="yes">Coze 还能不能直接可视化接入？<br><strong>能。</strong></div>
+        <p>前提是新的工具服务提供 OpenAPI/HTTP 接口；如果目标平台支持 MCP，也可以另外提供 MCP 入口。</p>
+        <div class="coze-flow">
+          <div class="coze-step"><b>STEP 01</b><strong>工具服务发布 OpenAPI</strong></div>
+          <div class="coze-step"><b>STEP 02</b><strong>Coze 导入接口</strong></div>
+          <div class="coze-step"><b>STEP 03</b><strong>可视化勾选工具</strong></div>
+          <div class="coze-step"><b>STEP 04</b><strong>用 Skill / Prompt 编排场景</strong></div>
+        </div>
+        <p>对一个新智能体，常规工作是“配置用哪些工具 + 配置业务流程”，不是修改工具服务代码。只有出现新的平台能力或新的风险规则时，才需要新增或修改工具。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>什么需要写代码？</h2>
+        <p>把“平台能力开发”和“新智能体配置”分开，就不会陷入每个 Agent 都改后端的困境。</p>
+      </div>
+      <table class="decision">
+        <thead><tr><th>变化</th><th>例子</th><th>处理方式</th></tr></thead>
+        <tbody>
+          <tr><td>新建一个智能体</td><td>测试数据助手、缺陷管理助手</td><td><span class="tag config">配置</span> 选工具、写 Skill、设计 UI</td></tr>
+          <tr><td>改业务流程</td><td>生成 20 条前先展示 3 条</td><td><span class="tag config">配置</span> 修改 Skill / 工作流</td></tr>
+          <tr><td>新增平台能力</td><td>原来无创建仪表盘工具</td><td><span class="tag must">开发</span> 新增一个语义化工具</td></tr>
+          <tr><td>原 API 升级</td><td>字段参数或返回结构变化</td><td><span class="tag must">开发</span> 只修改 NocoDB Adapter</td></tr>
+          <tr><td>新增接入协议</td><td>后续需要开放 MCP</td><td><span class="tag optional">可选开发</span> 加 MCP 入口，复用执行器</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="bottom-line">原生 API 是“厨房”，工具服务是“标准出餐口”，Coze 和各种 Agent 是“服务员”。<br><em>换服务员，不需要重建厨房或出餐口。</em></div>
+
+    <footer>该页面用于 NocoDB 自建智能体的架构沟通；动画支持“减少动态效果”系统设置。</footer>
+  </main>
+
+  <script>
+    const toggles = document.querySelectorAll('.toggle');
+    const panels = document.querySelectorAll('.scenario');
+
+    toggles.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.scenario;
+        toggles.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        panels.forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === target));
+      });
+    });
+  </script>
+</body>
+</html>

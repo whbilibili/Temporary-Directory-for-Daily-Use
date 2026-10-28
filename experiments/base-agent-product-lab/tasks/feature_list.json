@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "updated": "2026-10-15",
+  "tasks": [
+    {
+      "id": "T100",
+      "name": "交接与工作台",
+      "status": "done",
+      "dependencies": [],
+      "artifact": "README.md",
+      "acceptance": [
+        "交接来源归档",
+        "事实与情境边界清楚",
+        "入口及结构检查可运行"
+      ],
+      "evidence": [
+        "references/2026-10-12-ABS-AI-Agent-Handoff.md",
+        "docs/01-discovery/FACTS.md",
+        "sessions/2026-10-12-01.md"
+      ]
+    },
+    {
+      "id": "T101",
+      "name": "案例初稿与本人贡献核实",
+      "status": "in-progress",
+      "dependencies": [
+        "T100"
+      ],
+      "artifact": "docs/07-career/CASE-STUDY.md",
+      "acceptance": [
+        "职责有具体案例依据",
+        "历史与补做分开",
+        "能支撑三分钟讲述"
+      ],
+      "evidence": [
+        "docs/01-discovery/ARCHITECTURE-FACT-CARD.md",
+        "docs/01-discovery/APP-CREATION-SCENARIO-V0.1.md",
+        "docs/07-career/OWNERSHIP-SCOPE.md",
+        "sessions/2026-10-15-02.md"
+      ],
+      "notes": "2026-10-15已完成架构事实卡、应用创建场景v0.1和职责收敛v0.1；本人主责收敛为场景与人机协同、任务与工具治理。历史任务规格说明书已由用户澄清为可能误导，不再作为个人贡献；终态校验归属与停止后的资源处理明确记为未知。任务仍in-progress：真实实践证据和三分钟讲述尚未完成。"
+    },
+    {
+      "id": "T102",
+      "name": "具体场景与PRD可评审版",
+      "status": "in-progress",
+      "dependencies": [
+        "T100"
+      ],
+      "artifact": "docs/03-product/PRD.md",
+      "acceptance": [
+        "一个场景及手工基线",
+        "对象边界和异常验收明确",
+        "Q9/Q10有答案或显式排除"
+      ],
+      "evidence": [
+        "docs/01-discovery/APP-CREATION-SCENARIO-V0.1.md",
+        "docs/00-project/EXECUTION-CHECKLIST-V2.md",
+        "docs/02-initiation/APP-CREATION-PRACTICE-BRIEF.md",
+        "docs/05-evaluation/APP-CREATION-MANUAL-BASELINE.md",
+        "docs/03-product/APP-CREATION-PLAN-V1.md",
+        "docs/03-product/APP-CREATION-TOOLS-V1.md",
+        "docs/04-engineering/NOCODB-CAPABILITY-PROBE-2026-10-15.md",
+        "docs/04-engineering/research/hap-mcp-app-builder-architecture-review-2026-10-15.md"
+      ],
+      "notes": "2026-10-15主场景、范围和成功标准已形成；用户提交17分44秒手工基线及三张截图，可视评审完成。步骤为估算，元数据与完整约束未核验；下一步状态语义、关联基数及AppSpec，可评审PRD尚未完成。"
+    },
+    {
+      "id": "T103",
+      "name": "本地模型与工具闭环",
+      "status": "in-progress",
+      "dependencies": [
+        "T102"
+      ],
+      "artifact": "app/agent-runtime/README.md",
+      "acceptance": [
+        "真实模型生成表结构方案",
+        "确认前不向 NocoDB 发出任何写请求",
+        "批准后真实落库并可回查到表ID",
+        "相同请求不重复创建",
+        "不可逆工具永久禁用",
+        "写操作有审计记录",
+        "重启后挂起状态与确认令牌均可恢复",
+        "已消费的令牌在重启后不可重放"
+      ],
+      "evidence": [
+        "app/agent-runtime/backend/agent_server/nocodb.py",
+        "app/agent-runtime/backend/agent_server/planning.py",
+        "app/agent-runtime/backend/tests/test_nocodb_guard.py",
+        "app/agent-runtime/backend/tests/test_planning_gate.py",
+        "app/agent-runtime/backend/scripts/e2e_approval.py",
+        "docs/decisions/0004-langgraph-over-hermes.md",
+        "sessions/2026-10-13-03.md",
+        "app/agent-runtime/backend/scripts/restart_check.py",
+        "app/agent-runtime/backend/agent_server/app_spec.py",
+        "app/agent-runtime/backend/tests/test_app_spec.py",
+        "app/agent-runtime/backend/agent_server/app_execution.py",
+        "app/agent-runtime/backend/tests/test_app_execution.py",
+        "sessions/2026-10-15-06.md",
+        "sessions/2026-10-15-07.md",
+        "sessions/2026-10-15-08.md",
+        "sessions/2026-10-15-09.md",
+        "docs/05-evaluation/APP-CREATION-LIVE-RUN.md",
+        "sessions/2026-10-15-05.md"
+      ],
+      "notes": "APP-001至005固定闭环与APP-006动态预览证据保留；APP-007已接入动态审批/通用执行与结构核验。APP-008增加模拟数据独立预览/审批/追加及旧数据保护与回读核验，454后端测试及前端检查通过，真实四表只读预检通过。没有本轮真实模拟数据写入，需用户网页确认；通用多轮修改、真实未知终态恢复及完整评测仍未完成，T103保持in-progress。见sessions/2026-10-16-03.md。"
+    },
+    {
+      "id": "T104",
+      "name": "评测与失败迭代证据",
+      "status": "todo",
+      "dependencies": [
+        "T103"
+      ],
+      "artifact": "docs/05-evaluation/REPORT.md",
+      "acceptance": [
+        "基线与运行条件清楚",
+        "有失败案例",
+        "迭代前后可复现",
+        "与公司业绩分开"
+      ],
+      "evidence": []
+      ,
+      "notes": "主案例工具评测方案见docs/05-evaluation/RELATION-TOOL-EVAL-V1.md，八题及分层判据已准备，尚未运行，不标完成。当前由代码编排调用，模型自主工具选择A/B尚未实现或评测；RAG保留为主案例之后的次案例。"
+    },
+    {
+      "id": "T105",
+      "name": "回忆场景与评测数据准备",
+      "status": "done",
+      "dependencies": [
+        "T100"
+      ],
+      "artifact": "docs/05-evaluation/EVAL-PACK-V1.md",
+      "acceptance": [
+        "来源与事实边界标注",
+        "设计与运行两层用例具备输入与验收",
+        "数据结构检查通过、不虚构模型结果"
+      ],
+      "evidence": [
+        "docs/07-career/SCENARIO-RECONSTRUCTION.md",
+        "evals/configs/manifest.json",
+        "evals/cases/design-skill-v1.jsonl",
+        "evals/cases/runtime-v1.jsonl",
+        "sessions/2026-10-12-08.md"
+      ]
+    },
+    {
+      "id": "T106",
+      "name": "本地通用 Agent 基础运行时",
+      "status": "done",
+      "dependencies": [
+        "T100"
+      ],
+      "artifact": "app/agent-runtime/README.md",
+      "acceptance": [
+        "前后端真实本地启动",
+        "真实模型流式调用与只读工具循环",
+        "两个连续请求经网页代理验证",
+        "工具参数/会话隔离/有限循环检查",
+        "范围和未实现项明确"
+      ],
+      "evidence": [
+        "sessions/2026-10-13-01.md",
+        "evals/results/agent-runtime-smoke-2026-10-13.json",
+        "evals/results/agent-runtime-ui-2026-10-13.png"
+      ]
+    },
+    {
+      "id": "T107",
+      "name": "LangGraph主流前端六维选型研究",
+      "status": "done",
+      "dependencies": [
+        "T100"
+      ],
+      "artifact": "docs/04-engineering/research/langgraph-ui-2026-10-13/REPORT.md",
+      "acceptance": [
+        "至少5个严格开源候选并另列主流对照",
+        "六维细项覆盖、原生与适配/商业/未确认区分",
+        "官方来源、当前日期和许可核验",
+        "根据本地架构给有条件选型建议，不冒充兼容实测"
+      ],
+      "evidence": [
+        "docs/04-engineering/research/langgraph-ui-2026-10-13/comparison.json",
+        "docs/04-engineering/research/langgraph-ui-2026-10-13/sources.json",
+        "sessions/2026-10-13-02.md"
+      ]
+    },
+    {
+      "id": "T108",
+      "name": "RAG 教程问答与检索策略对照",
+      "status": "in-progress",
+      "dependencies": [
+        "T103"
+      ],
+      "artifact": "docs/03-product/RAG-PRD.md",
+      "acceptance": [
+        "语料索引建立且元数据完整",
+        "三套检索策略在同一评测集产出对照表",
+        "无答案问题拒答率达标",
+        "回答均附可溯源引用",
+        "口语化提问经术语映射后召回提升可量化",
+        "翻译语料偏差检出率有实测数据",
+        "矛盾场景可同时呈现多版本而不自动决断",
+        "单点依赖失效可降级且界面明示",
+        "人工判分含一致性检验结论"
+      ],
+      "evidence": [
+        "docs/03-product/RAG-PRD.md",
+        "docs/04-engineering/RAG-OSS-选型实测.md",
+        "sessions/2026-10-14-07.md",
+        "sessions/2026-10-14-08.md",
+        "sessions/2026-10-14-09.md",
+        "docs/05-evaluation/REPORT.md",
+        "evals/results/nocodb-rag-v1.json"
+      ],
+      "notes": "2026-10-14 RAG-001～010工程验收完成。离线smoke16项重复通过，完整init含288项后端/Ruff/前端typecheck/build通过；真实官方两页同步、hash、重复同步和2文档12chunk入库/BM25读取通过，bases.md 404失败保留。无真实模型/embedding质量或人工一致性结论，RAG-EVAL-001无答案充分性缺陷与网页引用展示仍未完成。T108保持in-progress，不将工程通过等同产品验收或历史公司业绩。"
+    },
+    {
+      "id": "T109",
+      "name": "Deep Agents 快速搭建与 OpenWebUI 接入调研",
+      "status": "done",
+      "dependencies": [
+        "T106",
+        "T107"
+      ],
+      "artifact": "docs/04-engineering/research/deepagents-2026-10-14/REPORT.md",
+      "acceptance": [
+        "以当前官方资料核实 SDK 能力、版本和模型条件",
+        "区分 Agent 运行时、聊天前端和业务约束，给出 OpenWebUI 接入路线",
+        "明确本地可复用能力、建议原型验收及未实测边界",
+        "来源可追溯且文档结构检查通过"
+      ],
+      "evidence": [
+        "docs/04-engineering/research/deepagents-2026-10-14/sources.json",
+        "sessions/2026-10-14-10.md"
+      ],
+      "notes": "13份官方资料与PyPI核验、来源hash/引用/工作台结构检查通过；仅调研。未安装/调用/接入/迁移，T108仍in-progress；建议Pipe复用当前服务，通用长任务另做Deep Agents PoC。"
+    },
+    {
+      "id": "T110",
+      "name": "现有后端接入OpenWebUI",
+      "status": "done",
+      "dependencies": [
+        "T106",
+        "T109"
+      ],
+      "artifact": "app/agent-runtime/openwebui/README.md",
+      "acceptance": [
+        "Pipe已安装激活且模型可见",
+        "真实OpenWebUI API两轮合成统计与上下文验证",
+        "工具/引用/错误适配离线检查与审批回归通过",
+        "未实测网页能力和RAG质量边界明确"
+      ],
+      "evidence": [
+        "sessions/2026-10-14-11.md",
+        "app/agent-runtime/openwebui/agent_pipe.py",
+        "app/agent-runtime/openwebui/base_agent_runtime.json"
+      ],
+      "notes": "2026-10-14用户在正常登录的OpenWebUI手动导入并启用，选择模型完成两轮56000→28000/数量3→1/OWUI-TEST上下文实测且明确回复均正确；容器访问日志create/toggle和两次chat/completions均HTTP200。专项82项、全量324项/Ruff、直接Pipe真实模型smoke、容器可达/编译通过。管理员Key未配置，未运行认证安装/API smoke脚本，未做浏览器自动化或真实RAG引用展示/质量验收；T108不改变。"
+    },
+    {
+      "id": "T111",
+      "name": "启用官方教程知识库",
+      "status": "in-progress",
+      "dependencies": [
+        "T110"
+      ],
+      "artifact": "app/agent-runtime/backend/scripts/rag_live_smoke.py",
+      "acceptance": [
+        "官方两页语料溯源与生产加载通过",
+        "真实模型多轮引用、拒答和Pipe引用映射通过",
+        "容器可达且写审批边界保留",
+        "覆盖与检索质量限制明确"
+      ],
+      "evidence": []
+    }
+  ]
+}

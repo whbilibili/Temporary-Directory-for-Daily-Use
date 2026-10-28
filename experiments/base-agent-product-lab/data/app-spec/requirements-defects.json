@@ -1,0 +1,42 @@
+{
+  "spec_version": "1.1",
+  "target_space_id": "example-space-not-a-real-id",
+  "app_name": "需求与缺陷管理-Agent对照",
+  "tables": [
+    {
+      "key": "requirements", "name": "需求",
+      "fields": [
+        {"key": "name", "name": "需求名称", "type": "text", "required": true},
+        {"key": "code", "name": "需求编号", "type": "text", "required": true},
+        {"key": "owner", "name": "需求负责人", "type": "user", "required": true},
+        {"key": "status", "name": "需求状态", "type": "single_select", "required": true, "options": ["规划中", "进行中", "已完成"]},
+        {"key": "start_date", "name": "开始日期", "type": "date"},
+        {"key": "due_date", "name": "计划完成日期", "type": "date"}
+      ],
+      "records": [
+        {"key": "req-001", "values": {"name": "演示需求甲", "code": "DEMO-001", "owner": {"user_ref": "demo_owner"}, "status": "进行中"}},
+        {"key": "req-002", "values": {"name": "演示需求乙", "code": "DEMO-002", "owner": {"user_ref": "demo_owner"}, "status": "规划中"}}
+      ]
+    },
+    {
+      "key": "defects", "name": "缺陷",
+      "fields": [
+        {"key": "title", "name": "缺陷标题", "type": "text", "required": true},
+        {"key": "requirement", "name": "所属需求", "type": "relation", "target": "requirements", "max_targets": 1, "required": true},
+        {"key": "severity", "name": "严重程度", "type": "single_select", "required": true, "options": ["阻断", "高", "中", "低"]},
+        {"key": "status", "name": "缺陷状态", "type": "single_select", "required": true, "options": ["新建", "处理中", "已修复", "已关闭"]},
+        {"key": "owner", "name": "负责人", "type": "user"},
+        {"key": "found_date", "name": "发现日期", "type": "date", "required": true},
+        {"key": "due_date", "name": "期望修复日期", "type": "date"},
+        {"key": "description", "name": "问题描述", "type": "long_text"}
+      ],
+      "records": [
+        {"key": "bug-001", "values": {"title": "演示缺陷甲", "requirement": {"record_ref": "req-001"}, "severity": "阻断", "status": "新建", "found_date": "2026-10-15"}},
+        {"key": "bug-002", "values": {"title": "演示缺陷乙", "requirement": {"record_ref": "req-001"}, "severity": "低", "status": "处理中", "found_date": "2026-10-15", "due_date": "2026-10-20"}},
+        {"key": "bug-003", "values": {"title": "演示缺陷丙", "requirement": {"record_ref": "req-001"}, "severity": "高", "status": "已修复", "found_date": "2026-10-15"}},
+        {"key": "bug-004", "values": {"title": "演示缺陷丁", "requirement": {"record_ref": "req-002"}, "severity": "中", "status": "已关闭", "found_date": "2026-10-15"}},
+        {"key": "bug-005", "values": {"title": "演示缺陷戊", "requirement": {"record_ref": "req-002"}, "severity": "高", "status": "已修复", "found_date": "2026-10-15"}}
+      ]
+    }
+  ]
+}

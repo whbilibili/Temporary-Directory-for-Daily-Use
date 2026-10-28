@@ -1,0 +1,1162 @@
+{
+  "observed_on": "2026-10-19",
+  "source": "当前连接的 NocoDB MCP：ALL_TOOLS 直接列出的名称与 listTools(category) 返回的契约摘录",
+  "scope": "10个与用例相关的分类；非平台全量工具。只做工具发现，未执行写入，未核验指定空间的权限、套餐及参数实际可用性。",
+  "directly_exposed": [
+    "aggregate",
+    "buildInterfacePageConfigFromView",
+    "callTool",
+    "countRecords",
+    "createRecords",
+    "deleteRecords",
+    "exportCsv",
+    "generateSkillGuide",
+    "getBase",
+    "getBaseInfo",
+    "getBaseSchema",
+    "getDashboard",
+    "getDashboardData",
+    "getDocument",
+    "getExecution",
+    "getField",
+    "getFieldOptionsSchema",
+    "getFormFieldConditions",
+    "getHook",
+    "getInterface",
+    "getInterfaceAuthoringInstructions",
+    "getInterfacePage",
+    "getInterfacePageConfigSchema",
+    "getInterfacePageMeta",
+    "getInterfaceWidgetData",
+    "getJobStatus",
+    "getRecord",
+    "getRlsPolicy",
+    "getRowColoring",
+    "getScript",
+    "getScriptAuthoringInstructions",
+    "getTableSchema",
+    "getTablesList",
+    "getView",
+    "getWidget",
+    "getWidgetConfigSchema",
+    "getWidgetData",
+    "getWorkflow",
+    "getWorkflowAuthoringInstructions",
+    "groupByRecords",
+    "linkRecords",
+    "listAutomationFolders",
+    "listBaseMembers",
+    "listBases",
+    "listComments",
+    "listDashboards",
+    "listDocuments",
+    "listExecutions",
+    "listFields",
+    "listFilters",
+    "listFolders",
+    "listHooks",
+    "listInterfacePages",
+    "listInterfaces",
+    "listLinkedRecords",
+    "listPermissions",
+    "listRlsPolicies",
+    "listScripts",
+    "listSharedViews",
+    "listSorts",
+    "listTools",
+    "listViewFolders",
+    "listViews",
+    "listWidgets",
+    "listWorkflowNodeTypes",
+    "listWorkflows",
+    "listWorkspaces",
+    "queryRecords",
+    "readAttachment",
+    "submitFeedback",
+    "unlinkRecords",
+    "updateRecords",
+    "whoami"
+  ],
+  "discovered_categories": [
+    {
+      "category": "tables",
+      "tools": [
+        {
+          "name": "createTable",
+          "description": "Create a new table in a base",
+          "required": [
+            "baseId",
+            "title"
+          ],
+          "argument_names": [
+            "baseId",
+            "title",
+            "description",
+            "fields",
+            "source_id"
+          ],
+          "annotations": {
+            "title": "Create Table",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateTable",
+          "description": "Update an existing table",
+          "required": [
+            "baseId",
+            "tableId"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "title",
+            "description",
+            "display_field_id",
+            "meta"
+          ],
+          "annotations": {
+            "title": "Update Table",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteTable",
+          "description": "Delete a table from a base",
+          "required": [
+            "baseId",
+            "tableId"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId"
+          ],
+          "annotations": {
+            "title": "Delete Table",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "fields",
+      "tools": [
+        {
+          "name": "createField",
+          "description": "Add a new field (column) to a table",
+          "required": [
+            "baseId",
+            "tableId",
+            "field"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "field"
+          ],
+          "annotations": {
+            "title": "Create Field",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateField",
+          "description": "Update an existing field (column). When a conversion or a removed choice clears cell values, the response reports cleared_rows, cleared_by_choice and conversion counts. Pass dryRun: true first on a type change or a choice rewrite to see, without writing anything, how many values would be cleared (cleared_rows) or rounded/truncated (rounded_rows), with sample record ids; for a link → SingleLineText conversion it also lists the text written, the reverse link field that is deleted and the fields that break.",
+          "required": [
+            "baseId",
+            "fieldId",
+            "field"
+          ],
+          "argument_names": [
+            "baseId",
+            "fieldId",
+            "field",
+            "dryRun"
+          ],
+          "annotations": {
+            "title": "Update Field",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteField",
+          "description": "Delete a field (column) from a table. It goes to the trash with its cell values and can be restored with restoreFromTrash.",
+          "required": [
+            "baseId",
+            "fieldId"
+          ],
+          "argument_names": [
+            "baseId",
+            "fieldId"
+          ],
+          "annotations": {
+            "title": "Delete Field",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "addFieldOptions",
+          "description": "Add select options (choices) to a single/multi select field",
+          "required": [
+            "baseId",
+            "fieldId",
+            "choices"
+          ],
+          "argument_names": [
+            "baseId",
+            "fieldId",
+            "choices"
+          ],
+          "annotations": {
+            "title": "Add Field Options",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "removeFieldOptions",
+          "description": "Remove select options (choices) from a single/multi select field. Pass dryRun: true to see how many cell values the removal would clear (cleared_rows, cleared_by_choice, sample record ids) without removing anything.",
+          "required": [
+            "baseId",
+            "fieldId",
+            "choices"
+          ],
+          "argument_names": [
+            "baseId",
+            "fieldId",
+            "choices",
+            "dryRun"
+          ],
+          "annotations": {
+            "title": "Remove Field Options",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "setDisplayField",
+          "description": "Make a field the table's display value — the one shown when the row is referenced from a link, a picker or an expanded record. Every table has exactly one, so this moves it rather than adding one. Only text, number, date/time, duration, autonumber and formula fields can take it — not LongText, selects, links or attachments.",
+          "required": [
+            "baseId",
+            "fieldId"
+          ],
+          "argument_names": [
+            "baseId",
+            "fieldId"
+          ],
+          "annotations": {
+            "title": "Set Display Field",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "links",
+      "tools": [
+        {
+          "name": "getAppUrl",
+          "description": "Where a resource lives in the NocoDB web app — the link to hand a person. Returns `url`, or `url_path` alone when the server does not know its public origin; an interface also gets the builder as `edit_url`. Pass `kind` plus the ids it needs: table (tableId), view (tableId, viewId), workflow (workflowId), interface (interfaceId, optional pageId), dashboard (dashboardId), script (scriptId), document (documentId).",
+          "required": [
+            "baseId",
+            "kind"
+          ],
+          "argument_names": [
+            "baseId",
+            "kind",
+            "tableId",
+            "viewId",
+            "workflowId",
+            "interfaceId",
+            "pageId",
+            "dashboardId",
+            "scriptId",
+            "documentId"
+          ],
+          "annotations": {
+            "title": "Get App URL",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "dashboards",
+      "tools": [
+        {
+          "name": "createDashboard",
+          "description": "Create a new dashboard in a base",
+          "required": [
+            "baseId",
+            "title"
+          ],
+          "argument_names": [
+            "baseId",
+            "title",
+            "description"
+          ],
+          "annotations": {
+            "title": "Create Dashboard",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateDashboard",
+          "description": "Update an existing dashboard",
+          "required": [
+            "baseId",
+            "dashboardId"
+          ],
+          "argument_names": [
+            "baseId",
+            "dashboardId",
+            "title",
+            "description",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "id",
+            "base_id",
+            "workspace_id",
+            "widgets"
+          ],
+          "annotations": {
+            "title": "Update Dashboard",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteDashboard",
+          "description": "Delete a dashboard",
+          "required": [
+            "baseId",
+            "dashboardId"
+          ],
+          "argument_names": [
+            "baseId",
+            "dashboardId"
+          ],
+          "annotations": {
+            "title": "Delete Dashboard",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "createWidget",
+          "description": "Create a new widget on a dashboard. `options` must match `type` and is refused if the widget could only render nothing — a chart with no data block, a summary metric with no field, an iframe with no url, a field_id the table does not have, an aggregation the column cannot take. Read getWidgetConfigSchema(type) first rather than guessing; chart_type is limited to pie/donut/bar/line here. A chart or metric also needs table_id.",
+          "required": [
+            "baseId",
+            "dashboardId",
+            "title",
+            "type"
+          ],
+          "argument_names": [
+            "baseId",
+            "dashboardId",
+            "title",
+            "type",
+            "description",
+            "options",
+            "position",
+            "table_id",
+            "view_id"
+          ],
+          "annotations": {
+            "title": "Create Widget",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateWidget",
+          "description": "Update an existing widget. `options` REPLACES the whole config — getWidget first, mutate what it returns, then send it back. It is validated against the widget's stored `type` on the same terms as createWidget, so an update that would leave the widget rendering nothing is refused. Leave `options` out to keep the stored config as it is: a widget the UI authored in a shape this API cannot create (a scatter/treemap chart, a `count_unique` metric) can still be retitled, repositioned or repointed at another table that way. `type` itself cannot be changed.",
+          "required": [
+            "baseId",
+            "widgetId"
+          ],
+          "argument_names": [
+            "baseId",
+            "widgetId",
+            "title",
+            "description",
+            "options",
+            "position",
+            "order",
+            "table_id",
+            "view_id",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "error",
+            "problems",
+            "id",
+            "dashboard_id",
+            "type"
+          ],
+          "annotations": {
+            "title": "Update Widget",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteWidget",
+          "description": "Delete a widget from a dashboard",
+          "required": [
+            "baseId",
+            "widgetId"
+          ],
+          "argument_names": [
+            "baseId",
+            "widgetId"
+          ],
+          "annotations": {
+            "title": "Delete Widget",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "workflows",
+      "tools": [
+        {
+          "name": "createWorkflow",
+          "description": "Create an automation. Only the draft is writable. Testing one node is exposed (the `validate` flag, and validateWorkflowNode), and publishWorkflow puts the tested draft live. Enabling and run_as are deliberately not exposed — a human sets those in the UI. Call getWorkflowAuthoringInstructions first if you are writing a draft.",
+          "required": [
+            "baseId",
+            "title"
+          ],
+          "argument_names": [
+            "baseId",
+            "title",
+            "description",
+            "draft"
+          ],
+          "annotations": {
+            "title": "Create Automation",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateWorkflow",
+          "description": "Update an automation's title, description or draft graph. Writes replace the whole draft graph, so always getWorkflow first, mutate the graph it returns, then send it back — and note it is last-write-wins against anyone editing the same automation in the UI. Publishing clears `draft`, so read `draft` when it is set and fall back to `nodes`/`edges` otherwise. `data.testResult` is ignored on write; results are carried forward for every node you leave untouched. To edit one node instead of the whole graph, use addWorkflowNode / updateWorkflowNode / deleteWorkflowNode and connectWorkflowNodes / disconnectWorkflowNodes. Only the draft is writable. Testing one node is exposed (the `validate` flag, and validateWorkflowNode), and publishWorkflow puts the tested draft live. Enabling and run_as are deliberately not exposed — a human sets those in the UI.",
+          "required": [
+            "baseId",
+            "workflowId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "title",
+            "description",
+            "draft",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "draft_reminder_sent_at",
+            "deleted",
+            "id",
+            "fk_workspace_id",
+            "base_id",
+            "type",
+            "order",
+            "meta",
+            "enabled",
+            "config",
+            "script",
+            "nodes",
+            "edges",
+            "fk_automation_section_id"
+          ],
+          "annotations": {
+            "title": "Update Automation",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "duplicateWorkflow",
+          "description": "Duplicate an automation into the same base",
+          "required": [
+            "baseId",
+            "workflowId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId"
+          ],
+          "annotations": {
+            "title": "Duplicate Automation",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteWorkflow",
+          "description": "Delete an automation",
+          "required": [
+            "baseId",
+            "workflowId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId"
+          ],
+          "annotations": {
+            "title": "Delete Automation",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "publishWorkflow",
+          "description": "Publish an automation: the tested draft becomes the live version and starts running for real on its trigger. Every node must already be tested (validateWorkflowNode) — publishing is refused otherwise and the refusal names the nodes. Node config is validated again at publish, so a test that passed before its table was deleted still blocks it. A node whose test came back with `needsRun: true` blocks publishing until a human runs that step in the editor. Enabling and run_as stay in the UI. Only publish when the user asked for it; say what will go live first.",
+          "required": [
+            "baseId",
+            "workflowId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "cancelPendingExecutions"
+          ],
+          "annotations": {
+            "title": "Publish Automation",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "workflow-nodes",
+      "tools": [
+        {
+          "name": "addWorkflowNode",
+          "description": "Add one node to an automation's draft. Edits one node of the draft in place, so you do not have to send the whole graph. The read-mutate-write is done server-side, which keeps the last-write-wins window against a human editing in the UI down to this one request. Use updateWorkflow instead for bulk authoring or fan-out/merge topologies. The node lands unconnected — wire it with connectWorkflowNodes. `validate` is only usable on a trigger here, because an unconnected node has nothing feeding it; test every other node from connectWorkflowNodes or validateWorkflowNode once it is wired.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "node"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "node",
+            "validate"
+          ],
+          "annotations": {
+            "title": "Add Automation Node",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "updateWorkflowNode",
+          "description": "Update one node of an automation's draft. Edits one node of the draft in place, so you do not have to send the whole graph. The read-mutate-write is done server-side, which keeps the last-write-wins window against a human editing in the UI down to this one request. Use updateWorkflow instead for bulk authoring or fan-out/merge topologies. Changing `type` or `config` clears that node's test result and every result downstream of it, exactly as editing in the UI does.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "nodeId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "nodeId",
+            "type",
+            "title",
+            "description",
+            "config",
+            "validate"
+          ],
+          "annotations": {
+            "title": "Update Automation Node",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "deleteWorkflowNode",
+          "description": "Delete one node from an automation's draft. Edits one node of the draft in place, so you do not have to send the whole graph. The read-mutate-write is done server-side, which keeps the last-write-wins window against a human editing in the UI down to this one request. Use updateWorkflow instead for bulk authoring or fan-out/merge topologies. Every edge into or out of the node goes with it — an edge pointing at a missing node is rejected — so the chain is left open and you re-wire it with connectWorkflowNodes. Test results downstream of the deleted node are cleared, since their input is gone.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "nodeId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "nodeId"
+          ],
+          "annotations": {
+            "title": "Delete Automation Node",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "connectWorkflowNodes",
+          "description": "Add one edge to an automation's draft. Edits one node of the draft in place, so you do not have to send the whole graph. The read-mutate-write is done server-side, which keeps the last-write-wins window against a human editing in the UI down to this one request. Use updateWorkflow instead for bulk authoring or fan-out/merge topologies. A node with a single output port takes exactly one outgoing edge; a branching node (more than one output port, e.g. core.flow.if) needs sourcePortId on every outgoing edge. Wiring a node changes what feeds it, so its test result and everything downstream is cleared.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "source",
+            "target"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "source",
+            "target",
+            "sourcePortId",
+            "targetPortId",
+            "label",
+            "validate"
+          ],
+          "annotations": {
+            "title": "Connect Automation Nodes",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "disconnectWorkflowNodes",
+          "description": "Remove the edge between two nodes of an automation's draft. Edits one node of the draft in place, so you do not have to send the whole graph. The read-mutate-write is done server-side, which keeps the last-write-wins window against a human editing in the UI down to this one request. Use updateWorkflow instead for bulk authoring or fan-out/merge topologies. The nodes stay; only the edge goes. Test results for the target and everything below it are cleared.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "source",
+            "target"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "source",
+            "target",
+            "sourcePortId"
+          ],
+          "annotations": {
+            "title": "Disconnect Automation Nodes",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "validateWorkflowNode",
+          "description": "Test one node of an automation and store the result, which is what the `validate` flag on the node-editing tools does, and what publish requires of every node. The test is a check, not a run: the node does not perform its action — a create-record node writes no row, a messaging node posts nothing. It resolves the node's config against the upstream results and checks it with read-only calls (does the table have every field set, does a GET endpoint answer), and the result is marked `simulated: true`. A missing expression path is not caught — it resolves to empty, so read `input` in the result. A node that can only be checked by running it (a script, a node that declares no outputs) comes back failed with `needsRun: true` and a `nextStep`; it cannot be run over MCP. Every node upstream must already have been tested, so work in order from the trigger. Triggers that wait on a real event (webhooks, external services) can only be tested in the UI. A fresh result marks every result downstream of this node stale.",
+          "required": [
+            "baseId",
+            "workflowId",
+            "nodeId"
+          ],
+          "argument_names": [
+            "baseId",
+            "workflowId",
+            "nodeId",
+            "testTriggerData"
+          ],
+          "annotations": {
+            "title": "Test Automation Node",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ]
+    },
+    {
+      "category": "interfaces",
+      "tools": [
+        {
+          "name": "createInterface",
+          "description": "Create a new interface in the current base. Writes only touch the draft; publishInterface makes it live. Unpublishing and sharing a page publicly are deliberately not exposed — a human does those in the UI.",
+          "required": [
+            "baseId",
+            "title"
+          ],
+          "argument_names": [
+            "baseId",
+            "title",
+            "description",
+            "hidden",
+            "meta"
+          ],
+          "annotations": {
+            "title": "Create Interface",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateInterface",
+          "description": "Update an interface title, description or visibility",
+          "required": [
+            "baseId",
+            "interfaceId"
+          ],
+          "argument_names": [
+            "baseId",
+            "interfaceId",
+            "title",
+            "description",
+            "hidden",
+            "meta",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "first_published_at",
+            "last_published_at",
+            "deleted",
+            "id",
+            "fk_workspace_id",
+            "base_id",
+            "order",
+            "owned_by"
+          ],
+          "annotations": {
+            "title": "Update Interface",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "duplicateInterface",
+          "description": "Duplicate an interface with all of its pages (draft state)",
+          "required": [
+            "baseId",
+            "interfaceId"
+          ],
+          "argument_names": [
+            "baseId",
+            "interfaceId"
+          ],
+          "annotations": {
+            "title": "Duplicate Interface",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteInterface",
+          "description": "Delete an interface",
+          "required": [
+            "baseId",
+            "interfaceId"
+          ],
+          "argument_names": [
+            "baseId",
+            "interfaceId"
+          ],
+          "annotations": {
+            "title": "Delete Interface",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "publishInterface",
+          "description": "Publish an interface: every draft page is snapshotted live for its end users. Pages marked keep-as-draft are skipped. Unpublishing and public share-to-web stay in the UI, so this is one-way here — only publish when the user asked for it.",
+          "required": [
+            "baseId",
+            "interfaceId"
+          ],
+          "argument_names": [
+            "baseId",
+            "interfaceId"
+          ],
+          "annotations": {
+            "title": "Publish Interface",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "createInterfacePage",
+          "description": "Create a new page on an interface. Call getInterfaceAuthoringInstructions first if you are authoring a config. Writes only touch the draft; publishInterface makes it live. Unpublishing and sharing a page publicly are deliberately not exposed — a human does those in the UI. A page carries `password_protected` (boolean), not `password`.",
+          "required": [
+            "baseId",
+            "fk_interface_id",
+            "title",
+            "layout"
+          ],
+          "argument_names": [
+            "baseId",
+            "fk_interface_id",
+            "title",
+            "layout",
+            "fk_model_id",
+            "config",
+            "show_in_nav",
+            "visual_variant",
+            "meta"
+          ],
+          "annotations": {
+            "title": "Create Interface Page",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateInterfacePage",
+          "description": "Update an interface page. A `config` REPLACES the whole draft config — getInterfacePage first, mutate what it returns, then send it back. Writes only touch the draft; publishInterface makes it live. Unpublishing and sharing a page publicly are deliberately not exposed — a human does those in the UI. A page carries `password_protected` (boolean), not `password`.",
+          "required": [
+            "baseId",
+            "pageId"
+          ],
+          "argument_names": [
+            "baseId",
+            "pageId",
+            "title",
+            "fk_model_id",
+            "config",
+            "show_in_nav",
+            "visual_variant",
+            "keep_as_draft",
+            "meta",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "draft_modified_at",
+            "published_at",
+            "error",
+            "uuid",
+            "deleted",
+            "id",
+            "fk_workspace_id",
+            "base_id",
+            "fk_interface_id",
+            "layout",
+            "order",
+            "is_published",
+            "published_config",
+            "password_protected"
+          ],
+          "annotations": {
+            "title": "Update Interface Page",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "duplicateInterfacePage",
+          "description": "Duplicate a page within its interface (draft state)",
+          "required": [
+            "baseId",
+            "pageId"
+          ],
+          "argument_names": [
+            "baseId",
+            "pageId"
+          ],
+          "annotations": {
+            "title": "Duplicate Interface Page",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "clearInterfacePageDraft",
+          "description": "Revert a page's draft config to its last published state. Works only on pages a human has already published in the UI. Returns the reverted page. A page carries `password_protected` (boolean), not `password`.",
+          "required": [
+            "baseId",
+            "pageId"
+          ],
+          "argument_names": [
+            "baseId",
+            "pageId"
+          ],
+          "annotations": {
+            "title": "Clear Interface Page Draft",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteInterfacePage",
+          "description": "Delete a page from an interface (an interface must keep at least one page)",
+          "required": [
+            "baseId",
+            "pageId"
+          ],
+          "argument_names": [
+            "baseId",
+            "pageId"
+          ],
+          "annotations": {
+            "title": "Delete Interface Page",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "views",
+      "tools": [
+        {
+          "name": "createView",
+          "description": "Create a new view on a table. A gallery/kanban view answers with `options.cover_field_id`, the key these tools accept back.",
+          "required": [
+            "baseId",
+            "tableId",
+            "title",
+            "type"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "title",
+            "type",
+            "lock_type",
+            "options",
+            "fields"
+          ],
+          "annotations": {
+            "title": "Create View",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateView",
+          "description": "Update an existing view. A gallery/kanban view answers with `options.cover_field_id`, the key these tools accept back.",
+          "required": [
+            "baseId",
+            "viewId"
+          ],
+          "argument_names": [
+            "baseId",
+            "viewId",
+            "title",
+            "lock_type",
+            "options",
+            "fields",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "owned_by",
+            "locked_by_user_id",
+            "locked_view_description",
+            "id",
+            "table_id",
+            "type",
+            "description",
+            "filters",
+            "sorts",
+            "row_coloring"
+          ],
+          "annotations": {
+            "title": "Update View",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "deleteView",
+          "description": "Delete a view from a table. The first collaborative view is the table's default, and the next one takes its place. The last collaborative grid view cannot be deleted.",
+          "required": [
+            "baseId",
+            "viewId"
+          ],
+          "argument_names": [
+            "baseId",
+            "viewId"
+          ],
+          "annotations": {
+            "title": "Delete View",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "records",
+      "tools": [
+        {
+          "name": "linkRecordsByDisplayValue",
+          "description": "Link records by what they are called rather than by id: pass the display values (titles) of the records on the linked table. Adds to the existing links, exactly like linkRecords — use updateRecords to replace a whole set, unlinkRecords to remove. Matching is exact, so a title that matches no record comes back under `unmatched` instead of being dropped. A title several records share is refused: that entry links nothing and returns the candidate ids under `ambiguous`, to retry with linkRecords.",
+          "required": [
+            "baseId",
+            "tableId",
+            "fieldId",
+            "records"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "fieldId",
+            "records"
+          ],
+          "annotations": {
+            "title": "Link Records By Display Value",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "upsertRecords",
+          "description": "Insert records, updating the ones that already exist instead of duplicating them — matched on the fields named in fieldsToMergeOn rather than on record id, so an agent holding an external key does not have to query first. Each returned record carries `status: inserted | updated`. Up to 100 records and 3 merge fields per call; merge fields cannot be computed, link or attachment fields, and the record `fields` must not name a primary key. A link field in `fields` replaces the matched record's whole link set, as updateRecords does, so pass the complete list, or `[]` to clear it. Bare link values are matched as display values (titles), unlike createRecords / updateRecords, which read them as primary keys; pass `{ id }` to link by primary key. To add links without restating the set, use linkRecords.",
+          "required": [
+            "baseId",
+            "tableId",
+            "fieldsToMergeOn",
+            "records"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "fieldsToMergeOn",
+            "records"
+          ],
+          "annotations": {
+            "title": "Upsert Records",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "updateRecordsByCondition",
+          "description": "Set the same field values on every record matching a condition — \"set Status to Archived where Closed is before 2024\". One call instead of paging ids into updateRecords, and not capped at 100 records. The condition is required: there is no form of this tool that updates every record, and `fields` cannot set a primary key. It answers with a count and nothing else, so run queryRecords or aggregate with the same condition first when you need to know what it will touch.",
+          "required": [
+            "baseId",
+            "tableId",
+            "fields"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "fields",
+            "filter",
+            "where"
+          ],
+          "annotations": {
+            "title": "Update Records By Condition",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    {
+      "category": "data-io",
+      "tools": [
+        {
+          "name": "exportExcel",
+          "description": "Export a table or view as an .xlsx workbook and return a download link. The file is written to storage and the link is signed for 3 hours — the bytes are not returned, so this is for handing a spreadsheet to a person, not for reading the data. Use `exportCsv` to read rows, or `queryRecords` to work with them. Capped at `maxRows`, like exportCsv; `truncated` says whether the view held more. For a full export, use a filtered view or the UI.",
+          "required": [
+            "baseId"
+          ],
+          "argument_names": [
+            "baseId",
+            "tableId",
+            "viewId",
+            "maxRows",
+            "filenameTimeZone"
+          ],
+          "annotations": {
+            "title": "Export Excel",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "importCsv",
+          "description": "Load CSV text into the base — either as a new table, or as rows appended to an existing one. Runs to completion and reports the rows actually written. Values are coerced to the destination field type on append, so importing into a table you created with the right field types is preferred. An append that would create more than 5000 links (one per value in a Links field cell) is refused before any row is written — split such a CSV into smaller imports up front.",
+          "required": [
+            "baseId",
+            "csv"
+          ],
+          "argument_names": [
+            "baseId",
+            "csv",
+            "tableId",
+            "tableName",
+            "firstRowAsHeaders"
+          ],
+          "annotations": {
+            "title": "Import CSV",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "MCP 会延迟暴露分类写工具，初始列表没有某工具不代表不支持。",
+    "createField/createTable 的 Number 为整数，Decimal 为小数；抽象 number 类型需要明确映射，不能直接当原生契约。",
+    "真实 MCP 的 createDashboard/createWidget 与抽象 apply_change/create_dashboard 并非同一接口；测试程序需实现适配。",
+    "本快照是工具发现证据，不是已执行通过的能力白名单。"
+  ]
+}

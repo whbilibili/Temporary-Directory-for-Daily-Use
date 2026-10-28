@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABS 2025H2 核心指标核验报表</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      --paper: #f2eee3;
+      --paper-deep: #e7e0d1;
+      --surface: #fffdf7;
+      --surface-soft: #f8f5ec;
+      --ink: #17332d;
+      --ink-soft: #47645c;
+      --line: #c8d0c4;
+      --line-strong: #92a297;
+      --moss: #2f6655;
+      --moss-bright: #4d8b73;
+      --sage: #dce7da;
+      --amber: #bd722b;
+      --amber-soft: #f4dfc5;
+      --red: #a94b3e;
+      --red-soft: #f1d8d3;
+      --blue: #376779;
+      --blue-soft: #d9e7eb;
+      --shadow-sm: 0 6px 18px rgba(23, 51, 45, .08);
+      --shadow-md: 0 16px 44px rgba(23, 51, 45, .13);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --sidebar: 236px;
+      --content: 1180px;
+      --display: "Iowan Old Style", "STSong", "Songti SC", serif;
+      --body: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", "Roboto Mono", "Menlo", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #10211d;
+      --paper-deep: #172c27;
+      --surface: #18312a;
+      --surface-soft: #203a33;
+      --ink: #eff7ee;
+      --ink-soft: #b5c9c0;
+      --line: #3e5c52;
+      --line-strong: #648277;
+      --moss: #8bc2a8;
+      --moss-bright: #a8d7c0;
+      --sage: #29483e;
+      --amber: #e8ad68;
+      --amber-soft: #4b3825;
+      --red: #ef9a8d;
+      --red-soft: #4a302d;
+      --blue: #90c3d4;
+      --blue-soft: #29434d;
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, .18);
+      --shadow-md: 0 16px 44px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(77, 139, 115, .10), transparent 28rem),
+        linear-gradient(135deg, rgba(255,255,255,.16) 25%, transparent 25%) 0 0 / 18px 18px,
+        var(--paper);
+      font: 15px/1.65 var(--body);
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button, a, summary { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+    .scroll-progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      z-index: 100;
+      width: 100%;
+      height: 4px;
+      transform-origin: left;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--moss), var(--amber));
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: var(--space-5) var(--space-4);
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(14px);
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-5);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: var(--surface);
+      background: var(--ink);
+      font: 700 13px/1 var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .brand strong { display: block; letter-spacing: .04em; }
+    .brand small { color: var(--ink-soft); }
+    .nav { display: grid; gap: var(--space-1); margin: var(--space-5) 0; }
+    .nav a {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-soft);
+      font-size: 13px;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .nav a:hover, .nav a.active { color: var(--ink); background: var(--sage); transform: translateX(3px); }
+
+    .sidebar-note {
+      padding: var(--space-3);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    main { min-width: 0; padding: 0 var(--space-6) var(--space-7); }
+    .content { max-width: var(--content); margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: var(--space-5) 0 var(--space-6);
+      padding: clamp(28px, 5vw, 64px);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: var(--ink);
+      color: #f7f4e9;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      right: -110px;
+      top: -160px;
+      border: 44px solid rgba(255,255,255,.06);
+      border-radius: 50%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px;
+      color: #d9e7df;
+      font: 650 12px/1.2 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: var(--space-4) 0 var(--space-3);
+      font: 700 clamp(34px, 5vw, 66px)/1.08 var(--display);
+      letter-spacing: -.035em;
+    }
+
+    .hero p { position: relative; z-index: 1; max-width: 760px; margin: 0; color: #cbdad3; }
+    .hero-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .btn.primary { border-color: var(--amber); background: var(--amber); color: #26180a; font-weight: 700; }
+    .btn.ghost { color: #f7f4e9; border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4);
+      border-left: 4px solid var(--amber);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      background: var(--amber-soft);
+      color: var(--ink);
+    }
+    .callout-icon { font-size: 20px; }
+    .callout strong { display: block; margin-bottom: 2px; }
+    .callout p { margin: 0; color: var(--ink-soft); }
+
+    section { scroll-margin-top: var(--space-5); margin-bottom: var(--space-7); }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--line);
+    }
+    .section-kicker { color: var(--moss); font: 700 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .section-head h2 { margin: var(--space-1) 0 0; font: 700 clamp(25px, 3vw, 36px)/1.2 var(--display); }
+    .section-head p { max-width: 540px; margin: 0; color: var(--ink-soft); font-size: 13px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+    .step, .card, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .step { padding: var(--space-5); transition: transform .2s ease, box-shadow .2s ease; }
+    .step:hover, .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .step-no { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--surface); background: var(--moss); font: 700 12px/1 var(--mono); }
+    .step h3 { margin: var(--space-3) 0 var(--space-2); font-size: 17px; }
+    .step p { margin: 0; color: var(--ink-soft); font-size: 13px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font: 650 11px/1.35 var(--mono); }
+    .chip.ref { color: var(--blue); background: var(--blue-soft); }
+    .chip.real { color: var(--moss); background: var(--sage); }
+    .chip.warn { color: var(--amber); background: var(--amber-soft); }
+    .chip.grade { color: var(--ink-soft); background: var(--paper-deep); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+    .card { position: relative; padding: var(--space-4); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+    .card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--moss); }
+    .card-label { min-height: 42px; color: var(--ink-soft); font-size: 13px; }
+    .reference { margin: var(--space-2) 0 var(--space-3); }
+    .reference strong { font: 700 30px/1 var(--mono); letter-spacing: -.05em; }
+    .reference small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 11px; }
+    .actual-field { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-soft); }
+    .actual-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: 700 18px/1.2 var(--mono); }
+    .unit { color: var(--ink-soft); font: 600 11px/1 var(--mono); white-space: nowrap; }
+    .status { min-height: 18px; margin-top: var(--space-2); color: var(--ink-soft); font-size: 11px; }
+    .status.ok { color: var(--moss-bright); }
+    .status.check { color: var(--amber); }
+    .status.alert { color: var(--red); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th, td { padding: 12px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; z-index: 2; color: var(--surface); background: var(--ink); font-size: 12px; letter-spacing: .02em; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: color-mix(in srgb, var(--sage) 38%, transparent); }
+    .month { font: 700 12px/1.4 var(--mono); white-space: nowrap; }
+    .cell-ref { color: var(--blue); font: 650 11px/1.3 var(--mono); white-space: nowrap; }
+    .cell-input { width: 90px; margin-top: 6px; padding: 6px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface-soft); font: 650 12px/1.2 var(--mono); }
+    .cell-input.small { width: 64px; }
+    .cell-input.wide { width: 126px; }
+    .table-note { margin: var(--space-3) 0 0; color: var(--ink-soft); font-size: 12px; }
+
+    .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: var(--space-4); }
+    .panel { padding: var(--space-5); }
+    .panel h3 { margin: 0 0 var(--space-3); font-size: 18px; }
+    .panel p { color: var(--ink-soft); }
+
+    .case-grid { display: grid; grid-template-columns: 1.5fr repeat(3, .72fr) 1fr; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--line); }
+    .case-grid > * { min-width: 0; padding: 9px; background: var(--surface); }
+    .case-grid .case-head { color: var(--surface); background: var(--ink); font-size: 11px; font-weight: 700; }
+    .case-grid input { width: 100%; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); background: transparent; }
+    .calc-output { font: 700 12px/1.5 var(--mono); color: var(--moss); }
+    .case-total-field { max-width: 320px; margin-bottom: var(--space-4); }
+
+    .reliability-list { display: grid; gap: var(--space-3); }
+    .reliability-row { display: grid; grid-template-columns: 1.1fr .75fr .75fr; gap: var(--space-2); align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+    .reliability-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .reliability-row strong { font-size: 13px; }
+    .reliability-row small { display: block; color: var(--ink-soft); }
+
+    .metric-register { min-width: 1080px; }
+    .metric-register input, .metric-register select, .metric-register textarea {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      background: var(--surface-soft);
+      font-size: 12px;
+    }
+    .metric-register textarea { min-height: 56px; resize: vertical; }
+    .formula { color: var(--ink-soft); font: 11px/1.55 var(--mono); }
+
+    details { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+    details + details { margin-top: var(--space-2); }
+    summary { cursor: pointer; padding: var(--space-3) var(--space-4); font-weight: 700; }
+    details[open] summary { border-bottom: 1px solid var(--line); background: var(--sage); }
+    .details-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding: var(--space-4); }
+    .details-body h4 { margin: 0 0 4px; color: var(--moss); font-size: 12px; }
+    .details-body p { margin: 0; color: var(--ink-soft); font-size: 12px; }
+
+    .copy-block { position: relative; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .copy-block + .copy-block { margin-top: var(--space-3); }
+    .copy-block label { display: block; margin-bottom: var(--space-2); color: var(--moss); font-weight: 700; }
+    .copy-block textarea { width: 100%; min-height: 96px; padding: var(--space-3); border: 0; border-radius: var(--radius-sm); color: var(--ink); background: var(--surface-soft); resize: vertical; }
+    .copy-block .btn { margin-top: var(--space-2); }
+
+    .memory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+    .memory-card { position: relative; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .memory-card::before { content: attr(data-no); position: absolute; right: var(--space-4); top: var(--space-3); color: var(--paper-deep); font: 800 40px/1 var(--mono); }
+    .memory-card h3 { position: relative; margin: 0 0 var(--space-2); font-size: 16px; }
+    .memory-card p { position: relative; margin: 0; color: var(--ink-soft); }
+    .memory-card .answer { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--ink); }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+    .check-item { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+    .check-item input { width: 18px; height: 18px; accent-color: var(--moss); }
+    .check-item strong { display: block; font-size: 13px; }
+    .check-item small { color: var(--ink-soft); }
+
+    .footer { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) 0; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 12px; }
+    .saved-toast { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 90; padding: 10px 14px; border-radius: var(--radius-sm); color: #fff; background: var(--ink); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .saved-toast.show { opacity: 1; transform: translateY(0); }
+    .reveal { opacity: 1; transform: none; }
+    .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .45s ease, transform .45s ease; }
+    .js .reveal.visible { opacity: 1; transform: none; }
+    body.hide-reference .cell-ref, body.hide-reference .reference, body.hide-reference .chip.ref, body.hide-reference [data-reference-only] { display: none !important; }
+
+    @media (max-width: 1050px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { position: relative; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav { display: flex; overflow-x: auto; padding-bottom: var(--space-2); }
+      .nav a { white-space: nowrap; }
+      .sidebar-note { display: none; }
+      main { padding: 0 var(--space-4) var(--space-6); }
+      .hero { margin-top: var(--space-4); padding: var(--space-5); }
+      .steps, .memory-grid, .checklist { grid-template-columns: 1fr; }
+      .details-body { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .case-grid { grid-template-columns: 1.4fr repeat(3, .8fr) 1fr; overflow-x: auto; }
+      .case-grid > * { min-width: 110px; }
+      .case-grid > :nth-child(5n+1) { min-width: 170px; }
+    }
+    @media (max-width: 430px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 35px; }
+      .hero-actions .btn { width: 100%; }
+      .reliability-row { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff; color: #111; font-size: 10px; }
+      .sidebar, .hero-actions, .scroll-progress, .saved-toast, .no-print { display: none !important; }
+      .shell { display: block; }
+      main { padding: 0; }
+      .hero { margin: 0 0 10mm; padding: 10mm; color: #fff; background: #17332d !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      section { break-inside: avoid; margin-bottom: 8mm; }
+      .card, .panel, .step, .table-wrap, details, .memory-card { box-shadow: none; break-inside: avoid; }
+      th { position: static; color: #fff; background: #17332d !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .reveal { opacity: 1; transform: none; }
+      input, select, textarea { border: 0 !important; background: transparent !important; }
+      details:not([open]) > *:not(summary) { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ABS</div>
+          <div><strong>指标核验台</strong><small>2025 H2 · v1.1</small></div>
+      </div>
+      <nav class="nav" aria-label="页面目录">
+        <a href="#guide">01 使用说明</a>
+        <a href="#overview">02 结论总览</a>
+        <a href="#monthly">03 月度明细</a>
+        <a href="#value">04 业务价值</a>
+        <a href="#register">05 证据登记</a>
+        <a href="#definitions">06 指标口径</a>
+        <a href="#resume">07 简历文案</a>
+        <a href="#interview">08 面试记忆</a>
+        <a href="#handoff">09 交付检查</a>
+      </nav>
+      <div class="sidebar-note">
+        蓝色“参考值”仅用于校验数量级；绿色输入框由同事填写真实统计。任何进入简历的数字，都必须有可追溯口径和证据。
+      </div>
+    </aside>
+
+    <main>
+      <div class="content">
+        <header class="hero reveal">
+          <span class="eyebrow">Colleague-ready · Interview-ready</span>
+          <h1>ABS 2025H2<br>四项核心指标核验报表</h1>
+          <p>面向同事的数据填报模板，也是简历数字与面试口径的唯一底稿。统计窗口统一为 2025-07-01 00:00:00 至 2026-01-01 00:00:00（北京时间）。</p>
+          <div class="hero-actions">
+            <button class="btn primary" type="button" id="printBtn">打印 / 导出 PDF</button>
+            <button class="btn ghost" type="button" id="exportBtn">导出填报 JSON</button>
+            <button class="btn ghost" type="button" id="toggleRefBtn">隐藏模拟参考</button>
+            <button class="btn ghost" type="button" id="themeBtn">切换深色</button>
+            <button class="btn ghost" type="button" id="resetBtn">清空真实值</button>
+          </div>
+        </header>
+
+        <div class="callout reveal" role="note">
+          <div class="callout-icon">⚠</div>
+          <div>
+            <strong>模拟参考不是历史事实，禁止直接写入简历。</strong>
+            <p>它只用于发现明显异常、辅助核对数量级。同事应在“真实核验值”中填写数据库或日志统计结果，并补全分子、分母、数据源和证据等级。</p>
+          </div>
+        </div>
+
+        <section id="guide" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">01 / Workflow</span><h2>同事只需要完成三件事</h2></div>
+            <p>页面会自动保存在当前浏览器。优先填原始分子/分母，再核对聚合结果，最后锁定可用于面试的数字。</p>
+          </div>
+          <div class="steps">
+            <article class="step"><span class="step-no">01</span><h3>拉取真实数据</h3><p>按月统计核心业务表、API/工作流/同步日志。仅交付汇总值，不导出姓名、账号、库名等敏感明细。</p></article>
+            <article class="step"><span class="step-no">02</span><h3>填写并解释差异</h3><p>真实值偏离参考区间并不代表错误；请在备注中说明口径、业务事件、日志缺失或 Bots 放量等原因。</p></article>
+            <article class="step"><span class="step-no">03</span><h3>留存可追溯证据</h3><p>每个简历数字至少绑定 SQL 文件、截图或看板链接之一，并标注统计日期与证据等级。</p></article>
+          </div>
+        </section>
+
+        <section id="overview" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">02 / Executive view</span><h2>结论总览</h2></div>
+            <p>卡片中的真实值可手填，也可从月表汇总。模拟参考基于20万次Beta-Binomial与LogNormal-Poisson先验预测，并施加Bots应用≤API应用≤MAEA约束；只用于复核。</p>
+          </div>
+          <div class="legend">
+            <span class="chip ref">模拟参考</span><span class="chip real">真实核验值</span><span class="chip warn">偏离时解释，不强行修正</span>
+            <button class="btn no-print" type="button" id="rollupBtn">从月表汇总</button>
+          </div>
+          <div class="kpi-grid">
+            <article class="card metric-card" data-low="1100" data-high="1300" data-rule="min">
+              <div class="card-label">期末累计注册用户</div><div class="reference"><strong>1,123</strong><small>参考：已知锚点 1,100+；上限受组织规模约束</small></div>
+              <label class="actual-field"><input inputmode="numeric" data-key="summary.registered" placeholder="待核验"><span class="unit">人</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="28" data-high="139">
+              <div class="card-label">月有效应用数 MAEA（中位数）</div><div class="reference"><strong>74.5</strong><small>常见核验带：28–139 个/月</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.maea" placeholder="待核验"><span class="unit">个/月</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="35.8" data-high="64.2">
+              <div class="card-label">新建应用 7 日激活率（加权）</div><div class="reference"><strong>48.1%</strong><small>常见核验带：35.8%–64.2%</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.activation" placeholder="待核验"><span class="unit">%</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="50.4" data-high="76.4">
+              <div class="card-label">新建有效应用 M1 留存率（成熟队列加权）</div><div class="reference"><strong>68.3%</strong><small>常见核验带：50.4%–76.4%</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.m1" placeholder="待核验"><span class="unit">%</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="6" data-high="10">
+              <div class="card-label">月活跃生产数据库实例（中位数）</div><div class="reference"><strong>9 / 10</strong><small>常见核验带：6–10 个；接入总量已知为 10</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.active_db" placeholder="待核验"><span class="unit">个</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="10" data-high="61">
+              <div class="card-label">月活跃 API 应用数（辅助校验）</div><div class="reference"><strong>29</strong><small>常见核验带：10–61 个/月</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.api_apps" placeholder="待核验"><span class="unit">个/月</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="8" data-high="64">
+              <div class="card-label">月活跃 ABS 关联 Bots 工作流数（中位数）</div><div class="reference"><strong>34</strong><small>常见核验带：8–64 个/月</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.bots" placeholder="待核验"><span class="unit">个/月</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="6" data-high="40">
+              <div class="card-label">月被 Bots 有效调用的 ABS 应用数（中位数）</div><div class="reference"><strong>22</strong><small>常见核验带：6–40 个/月</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.bots_apps" placeholder="待核验"><span class="unit">个/月</span></label><div class="status">等待真实值</div>
+            </article>
+            <article class="card metric-card" data-low="18.5" data-high="83.8">
+              <div class="card-label">H2 经核验节省研发人力</div><div class="reference"><strong>39.8</strong><small>常见核验带：18.5–83.8 PD；必须有案例证据</small></div>
+              <label class="actual-field"><input inputmode="decimal" data-key="summary.saved_pd" placeholder="待核验"><span class="unit">PD</span></label><div class="status">等待真实值</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="monthly" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">03 / Monthly detail</span><h2>月度明细填报</h2></div>
+            <p>蓝字为模拟参考，输入框填真实值。率类指标必须填分子和分母，不能只填百分比。</p>
+          </div>
+          <h3>采用与留存</h3>
+          <div class="table-wrap">
+            <table aria-label="采用与留存月度表">
+              <thead><tr><th>月份</th><th>累计注册用户</th><th>当月新建应用</th><th>7日激活<br>分子 / 分母</th><th>MAEA</th><th>M1 留存<br>分子 / 分母</th><th>备注 / 业务事件</th></tr></thead>
+              <tbody id="adoptionRows"></tbody>
+            </table>
+          </div>
+          <p class="table-note">口径提醒：2025年12月新建应用的 M1 观察窗未成熟时应标记“待观察”，不得按 0 计入。</p>
+
+          <h3 style="margin-top:24px">集成与价值</h3>
+          <div class="table-wrap">
+            <table aria-label="集成与价值月度表">
+              <thead><tr><th>月份</th><th>活跃生产库</th><th>活跃 API 应用</th><th>Bots有效调用ABS应用</th><th>活跃ABS关联Bots工作流</th><th>自助交付案例</th><th>节省 PD</th></tr></thead>
+              <tbody id="integrationRows"></tbody>
+            </table>
+          </div>
+          <p class="table-note">现有资源日志不足以可靠拆分人工型、机器型和混合型应用，因此只保留可由Bots运行日志直接证明的调用应用与工作流指标。</p>
+        </section>
+
+        <section id="value" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">04 / Business value</span><h2>业务价值与稳定性</h2></div>
+            <p>价值指标采用可审计案例法：先选 3–5 个可回溯案例，再汇总节省工时；不要对全部使用场景做无证据外推。</p>
+          </div>
+          <div class="split">
+            <div class="panel">
+              <h3>代表性自助交付案例</h3>
+              <p>模拟总量参考：H2 约 12 个案例、节省约 39.8 PD。下面只登记最能经受追问的样本。</p>
+              <label class="actual-field case-total-field"><span class="unit">H2 真实案例总数</span><input inputmode="numeric" data-key="summary.case_count" placeholder="待核验"><span class="unit">个</span></label>
+              <div class="case-grid" id="caseGrid">
+                <div class="case-head">案例 / 需求</div><div class="case-head">传统方案 PD</div><div class="case-head">ABS 投入 PD</div><div class="case-head">节省 PD</div><div class="case-head">证据 / 备注</div>
+              </div>
+              <div class="legend"><span class="chip real">已登记节省：<b id="caseSavedTotal">0</b> PD</span><span class="chip grade">案例数：<b id="caseCount">0</b></span></div>
+            </div>
+            <div class="panel">
+              <h3>核心链路稳定性</h3>
+              <p>率 = 成功事件数 ÷ 可归责有效请求数。重试必须按业务事件去重，测试流量和探活流量排除。</p>
+              <div class="reliability-list">
+                <div class="reliability-row"><div><strong>API 成功率</strong><small>参考中心 99.0%</small></div><input class="cell-input" data-key="reliability.api_success" placeholder="真实 %"><input class="cell-input wide" data-key="reliability.api_fraction" placeholder="成功/有效请求"></div>
+                <div class="reliability-row"><div><strong>WebHook 成功率</strong><small>参考中心 97.5%</small></div><input class="cell-input" data-key="reliability.webhook_success" placeholder="真实 %"><input class="cell-input wide" data-key="reliability.webhook_fraction" placeholder="成功/有效事件"></div>
+                <div class="reliability-row"><div><strong>工作流成功率</strong><small>参考中心 96.5%</small></div><input class="cell-input" data-key="reliability.workflow_success" placeholder="真实 %"><input class="cell-input wide" data-key="reliability.workflow_fraction" placeholder="成功/有效运行"></div>
+                <div class="reliability-row"><div><strong>数据库同步成功率</strong><small>参考中心 98.0%</small></div><input class="cell-input" data-key="reliability.db_success" placeholder="真实 %"><input class="cell-input wide" data-key="reliability.db_fraction" placeholder="成功/有效任务"></div>
+                <div class="reliability-row"><div><strong>P1 / P2 事故数</strong><small>注明内部事故等级口径</small></div><input class="cell-input" data-key="reliability.p1p2" placeholder="次数"><input class="cell-input wide" data-key="reliability.incident_note" placeholder="复盘或工单链接"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="register" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">05 / Evidence register</span><h2>终版指标证据登记</h2></div>
+            <p>这是交付给简历撰写与面试准备的最终表。A/B 级数字可优先使用；C 级只作补充；S 为模拟值，禁止对外。</p>
+          </div>
+          <div class="table-wrap">
+            <table class="metric-register" aria-label="终版指标证据登记表">
+              <thead><tr><th>指标</th><th>计算口径</th><th>真实结果</th><th>分子 / 分母</th><th>数据来源</th><th>证据等级</th><th>统计日期</th><th>证据位置 / 异常说明</th></tr></thead>
+              <tbody id="registerRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="definitions" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">06 / Definitions</span><h2>指标口径速查</h2></div>
+            <p>本区只保留同事执行 SQL 所需信息。更完整的清洗与异常处理见配套《ABS面试向指标体系与SQL统计实施指南》。</p>
+          </div>
+          <details open>
+            <summary>MAEA：月有效应用数</summary>
+            <div class="details-body"><div><h4>定义与公式</h4><p>当月至少一次有效业务行为的去重生产应用数。MAEA = |资源强业务应用 ∪ 外部OpenAPI有效应用 ∪ Bots有效调用应用|，最终按 canonical_app_id 去重。</p></div><div><h4>来源与清洗</h4><p>应用/空间/资源主表 + 资源操作、外部OpenAPI、Bots工作流/智能体日志；排除测试、探活、弱配置、失败、空调用与重复重试。资源日志不能直接等同人工行为。</p></div></div>
+          </details>
+          <details>
+            <summary>7 日激活率：新应用是否快速产生价值</summary>
+            <div class="details-body"><div><h4>定义与公式</h4><p>创建后 7×24 小时内完成至少一次有效行为的新应用数 ÷ 同期具备完整观察窗的新建生产应用数。</p></div><div><h4>异常兜底</h4><p>周期末不足 7 天的应用进入未成熟队列；模板复制按新 app_id 计；批量脚本误建和秒删应用需排除。</p></div></div>
+          </details>
+          <details>
+            <summary>新建有效应用 M1 留存率：应用是否持续使用</summary>
+            <div class="details-body"><div><h4>定义与公式</h4><p>分母为本月新建且本月至少产生一次有效行为的去重应用；分子为同一批应用中次自然月再次产生有效行为的应用。</p></div><div><h4>异常兜底</h4><p>按成熟队列分子求和除以分母求和，不简单平均月度百分比；12月队列需2026年1月日志；迁移应用需统一ID。</p></div></div>
+          </details>
+          <details>
+            <summary>Bots关联指标：工作流与ABS应用覆盖</summary>
+            <div class="details-body"><div><h4>定义与公式</h4><p>工作流数按“成功生产运行且至少一次有效调用ABS”的 workflow_id 去重；应用数按被Bots工作流或智能体成功调用的 canonical_app_id 去重。</p></div><div><h4>异常兜底</h4><p>排除探活、调试、压测、空调用与失败重试；只有abs_app_id而无调用结果时只能称“触达”。必须满足 Bots调用应用 ≤ API应用 ≤ MAEA。</p></div></div>
+          </details>
+          <details>
+            <summary>节省研发 PD：可审计案例法</summary>
+            <div class="details-body"><div><h4>定义与公式</h4><p>单案例节省 PD = 经研发/需求负责人确认的传统方案估算 PD − ABS 实际研发投入 PD。H2 节省 PD = 可核验案例节省 PD 求和。</p></div><div><h4>异常兜底</h4><p>产品配置/SQL 取数工时不得冒充研发节省；传统方案基线需有历史需求或研发确认；负节省保留并解释，不能静默删除。</p></div></div>
+          </details>
+          <details>
+            <summary>数据边界与统一清洗</summary>
+            <div class="details-body"><div><h4>统一边界</h4><p>北京时间、半开区间 [2025-07-01, 2026-01-01)、生产环境、稳定版域名。用户按内部 uid 去重，组织人数为可服务上限而非活跃分母。</p></div><div><h4>数据质量</h4><p>旧新平台/域名统一映射；补偿任务和重试去重；删除与归档对象保留历史事实；缺失日志标记“不可观测”，不得补 0。</p></div></div>
+          </details>
+        </section>
+
+        <section id="resume" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">07 / Resume copy</span><h2>简历候选表述</h2></div>
+            <p>下列文本只读取“真实核验值”。缺失数字会保留［待核验］，不会自动采用模拟参考。</p>
+          </div>
+          <div class="copy-block"><label for="resumeScale">规模与采用</label><textarea id="resumeScale" readonly></textarea><button class="btn" type="button" data-copy="resumeScale">复制文案</button></div>
+          <div class="copy-block"><label for="resumeIntegration">平台与集成</label><textarea id="resumeIntegration" readonly></textarea><button class="btn" type="button" data-copy="resumeIntegration">复制文案</button></div>
+          <div class="copy-block"><label for="resumeValue">业务价值</label><textarea id="resumeValue" readonly></textarea><button class="btn" type="button" data-copy="resumeValue">复制文案</button></div>
+        </section>
+
+        <section id="interview" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">08 / Pressure interview</span><h2>面试记忆卡</h2></div>
+            <p>用“结论—口径—证据—边界”四步回答。先承认数据能说明什么，再主动说明不能说明什么。</p>
+          </div>
+          <div class="memory-grid">
+            <article class="memory-card" data-no="01"><h3>为什么选 2025 年下半年？</h3><p>考察数据可信度与时间窗口合理性。</p><div class="answer">2025 年下半年平台功能已相对稳定，Bots 作为上游开始规模化调用；同时我为职级晋升答辩做过一次完整复盘，因此该窗口的数据更完整、口径更稳定。</div></article>
+            <article class="memory-card" data-no="02"><h3>1100+ 注册能证明成功吗？</h3><p>考察是否混淆规模与价值。</p><div class="answer">不能单独证明。它说明在 1300+ 人的内部组织中获得较广覆盖；我会结合 MAEA <span data-token="maea">［待核验］</span>、M1 留存 <span data-token="m1">［待核验］</span>% 以及集成使用来判断持续价值。</div></article>
+            <article class="memory-card" data-no="03"><h3>为什么不用 DAU 做核心指标？</h3><p>考察平台业务模型理解。</p><div class="answer">ABS 同时服务页面操作、外部API、Bots工作流和智能体。登录DAU会低估服务型使用，因此采用应用级MAEA；现有资源日志不能准确区分人机渠道，所以不强行做人用、服务和混合应用分类。</div></article>
+            <article class="memory-card" data-no="04"><h3>MAEA 到底怎么算？</h3><p>考察口径是否可执行。</p><div class="answer">在生产环境按 app_id 去重；当月至少产生一次真实业务数据操作、有效 API 调用、成功工作流或数据库同步才算有效，排除测试、探活、失败与重复重试。</div></article>
+            <article class="memory-card" data-no="05"><h3>Bots 放量会不会把数据做高？</h3><p>考察异常识别与归因。</p><div class="answer">会放大请求次数，所以我不拿调用量代表采用规模，而是按对象去重：ABS关联Bots工作流中位数 <span data-token="bots">［待核验］</span>，被Bots有效调用应用中位数 <span data-token="bots_apps">［待核验］</span>。单一对象高频调用不会重复计数。</div></article>
+            <article class="memory-card" data-no="06"><h3>节省研发人力怎么证明？</h3><p>考察价值计算是否夸大。</p><div class="answer">只汇总有传统方案基线、实际投入和证据链接的案例。目前终版应回答：核验 <span data-token="case_count">［待核验］</span> 个代表性案例，累计节省 <span data-token="saved_pd">［待核验］</span> PD；不对全部场景做外推。</div></article>
+            <article class="memory-card" data-no="07"><h3>数字来自哪里，能复算吗？</h3><p>考察证据链。</p><div class="answer">规模与行为来自核心业务表，调用与稳定性来自 API、WebHook、工作流和数据库同步日志，节省工时来自需求与工时记录。所有简历数字均保留 SQL、统计日期和分子分母。</div></article>
+            <article class="memory-card" data-no="08"><h3>如果真实结果偏离参考怎么办？</h3><p>考察是否为结果倒推口径。</p><div class="answer">以真实数据为准，先检查时间窗、生产环境、去重、旧新平台映射和 Bots 空跑；仍偏离就解释业务原因，绝不为了“好看”调整口径或挑选月份。</div></article>
+          </div>
+        </section>
+
+        <section id="handoff" class="reveal">
+          <div class="section-head">
+            <div><span class="section-kicker">09 / Handoff</span><h2>交付前检查</h2></div>
+            <p>勾选状态也会保存在浏览器中。建议同事导出 JSON，并连同 SQL/截图统一回传。</p>
+          </div>
+          <div class="checklist">
+            <label class="check-item"><input type="checkbox" data-key="check.time"><span><strong>统计窗口一致</strong><small>北京时间、2025H2、半开区间。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.prod"><span><strong>仅生产数据</strong><small>测试、压测、探活和运维账号已排除。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.mapping"><span><strong>旧新平台已映射</strong><small>域名、租户、用户与应用 ID 去重无遗漏。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.fraction"><span><strong>率类含分子分母</strong><small>激活、留存、成功率可直接复算。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.source"><span><strong>每项标注数据源</strong><small>业务表、日志、工时记录或前端埋点。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.evidence"><span><strong>证据文件已留存</strong><small>SQL、截图、看板链接或评审记录。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.anomaly"><span><strong>异常已写明原因</strong><small>偏离参考不改数，只解释。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-key="check.privacy"><span><strong>已完成脱敏</strong><small>不包含员工、数据库与业务机密明细。</small></span></label>
+          </div>
+        </section>
+
+        <footer class="footer"><span>ABS 指标核验报表 · 供内部统计、简历校验与面试准备使用</span><span>最后编辑：<b id="lastEdited">尚未填写</b></span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="saved-toast" id="toast" role="status" aria-live="polite">已保存</div>
+
+  <script>
+    const STORAGE_KEY = 'abs-h2-metric-report-v2';
+    const MONTHS = [
+      {id:'2025-07', registered:1104, apps:17, act:'7 / 17', maea:67, m1:'4 / 7', db:9, api:23, botsApps:16, bots:24, cases:1, pd:2.0},
+      {id:'2025-08', registered:1109, apps:19, act:'9 / 19', maea:70, m1:'5 / 9', db:9, api:25, botsApps:18, bots:27, cases:4, pd:14.1},
+      {id:'2025-09', registered:1117, apps:17, act:'9 / 17', maea:74, m1:'7 / 9', db:7, api:28, botsApps:21, bots:32, cases:4, pd:13.4},
+      {id:'2025-10', registered:1120, apps:21, act:'11 / 21', maea:75, m1:'8 / 11', db:9, api:30, botsApps:23, bots:36, cases:1, pd:3.1},
+      {id:'2025-11', registered:1121, apps:13, act:'5 / 13', maea:76, m1:'4 / 5', db:9, api:32, botsApps:25, bots:40, cases:1, pd:3.2},
+      {id:'2025-12', registered:1123, apps:21, act:'11 / 21', maea:79, m1:'待观察', db:9, api:35, botsApps:28, bots:45, cases:1, pd:4.0}
+    ];
+
+    const REGISTER = [
+      ['期末累计注册用户','截至 2025-12-31 的去重内部 uid','summary.registered','—','核心用户/成员表'],
+      ['MAEA 中位数','6 个月月有效应用数的中位数','summary.maea','按月 app_id 去重','业务表 + 调用/运行日志'],
+      ['7 日激活率','成熟队列激活应用数 ÷ 新建生产应用数','summary.activation','激活应用 / 成熟新建应用','核心业务表 + 行为日志'],
+      ['新建有效应用M1留存率','次月再次有效的新建有效应用 ÷ 本月新建有效应用','summary.m1','留存应用 / 新建有效应用','应用表 + 统一有效事件层'],
+      ['活跃生产库中位数','6 个月活跃生产数据库实例中位数','summary.active_db','—','数据库同步/查询日志'],
+      ['活跃 API 应用中位数','6 个月有效外部OpenAPI app_id 中位数','summary.api_apps','—','外部OpenAPI日志'],
+      ['活跃ABS关联Bots工作流中位数','6个月成功运行且有效调用ABS的workflow_id中位数','summary.bots','—','Bots工作流运行及调用节点日志'],
+      ['被Bots有效调用ABS应用中位数','6个月被Bots工作流/智能体有效调用的canonical_app_id中位数','summary.bots_apps','—','Bots工作流/智能体运行日志 + ABS应用表'],
+      ['自助交付案例数','满足证据要求的案例去重数','summary.case_count','—','需求记录 + 案例清单'],
+      ['节省研发人力','核验案例传统 PD − ABS 实际研发 PD','summary.saved_pd','传统总 PD / ABS 总 PD','需求/工时/评审记录'],
+      ['工作流成功率','成功运行数 ÷ 可归责有效运行数','reliability.workflow_success','reliability.workflow_fraction','工作流运行日志']
+    ];
+
+    function field(key, cls='cell-input') {
+      return `<input class="${cls}" data-key="${key}" placeholder="真实值">`;
+    }
+
+    function renderTables() {
+      document.querySelector('#adoptionRows').innerHTML = MONTHS.map(m => `
+        <tr><td class="month">${m.id}</td>
+        <td><div class="cell-ref">参 ${m.registered}</div>${field(`month.${m.id}.registered`)}</td>
+        <td><div class="cell-ref">参 ${m.apps}</div>${field(`month.${m.id}.apps`)}</td>
+        <td><div class="cell-ref">参 ${m.act}</div><div>${field(`month.${m.id}.act_num`,'cell-input small')} / ${field(`month.${m.id}.act_den`,'cell-input small')}</div></td>
+        <td><div class="cell-ref">参 ${m.maea}</div>${field(`month.${m.id}.maea`)}</td>
+        <td><div class="cell-ref">参 ${m.m1}</div><div>${field(`month.${m.id}.m1_num`,'cell-input small')} / ${field(`month.${m.id}.m1_den`,'cell-input small')}</div></td>
+        <td>${field(`month.${m.id}.note`,'cell-input wide')}</td></tr>`).join('');
+
+      document.querySelector('#integrationRows').innerHTML = MONTHS.map(m => `
+        <tr><td class="month">${m.id}</td>
+        <td><div class="cell-ref">参 ${m.db}</div>${field(`month.${m.id}.db`)}</td>
+        <td><div class="cell-ref">参 ${m.api}</div>${field(`month.${m.id}.api`)}</td>
+        <td><div class="cell-ref">参 ${m.botsApps}</div>${field(`month.${m.id}.bots_apps`)}</td>
+        <td><div class="cell-ref">参 ${m.bots}</div>${field(`month.${m.id}.bots`)}</td>
+        <td><div class="cell-ref">参 ${m.cases}</div>${field(`month.${m.id}.cases`)}</td>
+        <td><div class="cell-ref">参 ${m.pd.toFixed(1)}</div>${field(`month.${m.id}.pd`)}</td></tr>`).join('');
+    }
+
+    function renderCases() {
+      const html = Array.from({length:5}, (_, i) => {
+        const n = i + 1;
+        return `<input data-key="case.${n}.name" placeholder="案例 ${n}">
+          <input inputmode="decimal" data-key="case.${n}.baseline" placeholder="PD">
+          <input inputmode="decimal" data-key="case.${n}.actual" placeholder="PD">
+          <div class="calc-output" data-case-output="${n}">—</div>
+          <input data-key="case.${n}.note" placeholder="SQL/工单/确认人">`;
+      }).join('');
+      document.querySelector('#caseGrid').insertAdjacentHTML('beforeend', html);
+    }
+
+    function renderRegister() {
+      document.querySelector('#registerRows').innerHTML = REGISTER.map((r, i) => `
+        <tr><td><strong>${r[0]}</strong></td><td class="formula">${r[1]}</td>
+        <td><input data-key="register.${i}.result" data-mirror="${r[2]}" placeholder="待核验"></td>
+        <td><input data-key="register.${i}.fraction" data-mirror="${r[3].includes('.') ? r[3] : ''}" placeholder="${r[3]}"></td>
+        <td><input data-key="register.${i}.source" value="${r[4]}"></td>
+        <td><select data-key="register.${i}.grade"><option value="">选择</option><option>A｜可复算</option><option>B｜可追溯</option><option>C｜回忆/访谈</option><option>S｜模拟禁用</option></select></td>
+        <td><input type="date" data-key="register.${i}.date"></td><td><textarea data-key="register.${i}.note" placeholder="证据路径、链接或异常说明"></textarea></td></tr>`).join('');
+    }
+
+    renderTables(); renderCases(); renderRegister();
+
+    const allFields = () => [...document.querySelectorAll('[data-key]')];
+    const keyField = key => document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    const val = key => (keyField(key)?.value || '').trim();
+    const num = key => {
+      const parsed = Number(String(val(key)).replace(/[%人个,]/g, ''));
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+
+    function save(show=false) {
+      const data = {};
+      allFields().forEach(el => data[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value);
+      data._theme = document.documentElement.dataset.theme;
+      data._hideReference = document.body.classList.contains('hide-reference');
+      data._editedAt = new Date().toLocaleString('zh-CN', {hour12:false});
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      document.querySelector('#lastEdited').textContent = data._editedAt;
+      if (show) toast('已保存到当前浏览器');
+    }
+
+    function load() {
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) {}
+      allFields().forEach(el => {
+        if (!(el.dataset.key in data)) return;
+        if (el.type === 'checkbox') el.checked = Boolean(data[el.dataset.key]);
+        else el.value = data[el.dataset.key];
+      });
+      if (data._theme) document.documentElement.dataset.theme = data._theme;
+      if (data._hideReference) document.body.classList.add('hide-reference');
+      if (data._editedAt) document.querySelector('#lastEdited').textContent = data._editedAt;
+      syncControls(); calculateCases(); updateOutputs(); evaluateCards();
+    }
+
+    function syncControls() {
+      document.querySelector('#themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '切换浅色' : '切换深色';
+      document.querySelector('#toggleRefBtn').textContent = document.body.classList.contains('hide-reference') ? '显示模拟参考' : '隐藏模拟参考';
+    }
+
+    function median(values) {
+      const sorted = values.filter(Number.isFinite).sort((a,b) => a-b);
+      if (!sorted.length) return null;
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2;
+    }
+
+    function setValue(key, value) {
+      const el = keyField(key);
+      if (el && value !== null && value !== undefined) el.value = Number.isInteger(value) ? String(value) : String(Math.round(value * 10) / 10);
+    }
+
+    function rollup() {
+      const months = MONTHS.map(m => m.id);
+      const lastRegistered = num('month.2025-12.registered');
+      if (lastRegistered !== null) setValue('summary.registered', lastRegistered);
+      const medianMap = {maea:'summary.maea', db:'summary.active_db', api:'summary.api_apps', bots_apps:'summary.bots_apps', bots:'summary.bots'};
+      Object.entries(medianMap).forEach(([metric,key]) => {
+        const values = months.map(m => num(`month.${m}.${metric}`)).filter(v => v !== null);
+        if (values.length === 6) setValue(key, median(values));
+      });
+      const actNum = months.reduce((s,m) => s + (num(`month.${m}.act_num`) || 0), 0);
+      const actDen = months.reduce((s,m) => s + (num(`month.${m}.act_den`) || 0), 0);
+      if (actDen > 0) setValue('summary.activation', actNum / actDen * 100);
+      const mature = months.slice(0,5);
+      const m1Num = mature.reduce((s,m) => s + (num(`month.${m}.m1_num`) || 0), 0);
+      const m1Den = mature.reduce((s,m) => s + (num(`month.${m}.m1_den`) || 0), 0);
+      if (m1Den > 0) setValue('summary.m1', m1Num / m1Den * 100);
+      const cases = months.reduce((s,m) => s + (num(`month.${m}.cases`) || 0), 0);
+      const pd = months.reduce((s,m) => s + (num(`month.${m}.pd`) || 0), 0);
+      if (cases > 0) setValue('summary.case_count', cases);
+      if (pd > 0) setValue('summary.saved_pd', pd);
+      mirrorSummaryToRegister(); updateOutputs(); evaluateCards(); save(); toast('已按月度真实值汇总');
+    }
+
+    function mirrorSummaryToRegister() {
+      document.querySelectorAll('[data-mirror]').forEach(el => {
+        const source = keyField(el.dataset.mirror);
+        if (source && source.value && !el.value) el.value = source.value;
+      });
+    }
+
+    function calculateCases() {
+      let total = 0, count = 0;
+      for (let i=1; i<=5; i++) {
+        const baseline = num(`case.${i}.baseline`), actual = num(`case.${i}.actual`);
+        const out = document.querySelector(`[data-case-output="${i}"]`);
+        if (baseline !== null && actual !== null) {
+          const saved = baseline - actual;
+          out.textContent = `${saved.toFixed(1)} PD`;
+          out.style.color = saved >= 0 ? 'var(--moss)' : 'var(--red)';
+          total += saved; count += 1;
+        } else out.textContent = '—';
+      }
+      document.querySelector('#caseSavedTotal').textContent = total.toFixed(1);
+      document.querySelector('#caseCount').textContent = count;
+    }
+
+    function cleanNumber(value, suffix='') { return value ? `${value}${suffix}` : '［待核验］'; }
+
+    function updateOutputs() {
+      const registered = cleanNumber(val('summary.registered'), ' 人');
+      const maea = cleanNumber(val('summary.maea'));
+      const activation = cleanNumber(val('summary.activation'), '%');
+      const m1 = cleanNumber(val('summary.m1'), '%');
+      const db = cleanNumber(val('summary.active_db'));
+      const api = cleanNumber(val('summary.api_apps'));
+      const bots = cleanNumber(val('summary.bots'));
+      const botsApps = cleanNumber(val('summary.bots_apps'));
+      const cases = cleanNumber(val('summary.case_count'));
+      const pd = cleanNumber(val('summary.saved_pd'));
+      const workflow = cleanNumber(val('reliability.workflow_success'), '%');
+      document.querySelector('#resumeScale').value = `负责 ABS 从 0 到 1 产品规划与核心能力建设；截至 2025 年底累计注册用户 ${registered}，2025H2 月有效应用数中位数 ${maea}，新建有效应用 M1 留存率 ${m1}。`;
+      document.querySelector('#resumeIntegration').value = `作为 Bots 数据能力基座，2025H2 月活跃 ABS 关联 Bots 工作流数中位数 ${bots}、月被 Bots 有效调用的 ABS 应用数中位数 ${botsApps}；同时接入 10 个生产数据库实例，月活跃生产库中位数 ${db}、活跃 API 应用中位数 ${api}。`;
+      document.querySelector('#resumeValue').value = `通过多维表格、仪表盘与开放 API 支撑自助数据管理和定制化报表；基于 ${cases} 个可追溯案例，累计节省研发投入 ${pd} PD，减少原平台定制开发依赖。`;
+      const tokens = {maea: val('summary.maea') || '［待核验］', m1: val('summary.m1') || '［待核验］', bots: val('summary.bots') || '［待核验］', bots_apps: val('summary.bots_apps') || '［待核验］', case_count: val('summary.case_count') || '［待核验］', saved_pd: val('summary.saved_pd') || '［待核验］'};
+      Object.entries(tokens).forEach(([k,v]) => document.querySelectorAll(`[data-token="${k}"]`).forEach(el => el.textContent = v));
+    }
+
+    function evaluateCards() {
+      document.querySelectorAll('.metric-card').forEach(card => {
+        const input = card.querySelector('input');
+        const status = card.querySelector('.status');
+        const value = Number(String(input.value).replace(/[%人个,]/g,''));
+        status.className = 'status';
+        if (!input.value || !Number.isFinite(value)) { status.textContent = '等待真实值'; return; }
+        const low = Number(card.dataset.low), high = Number(card.dataset.high);
+        if (card.dataset.rule === 'min') {
+          if (value >= low && value <= high) { status.textContent = '与已知规模锚点一致'; status.classList.add('ok'); }
+          else { status.textContent = '请核查去重或组织边界'; status.classList.add('check'); }
+        } else if (value >= low && value <= high) {
+          status.textContent = '数量级合理，仍需证据确认'; status.classList.add('ok');
+        } else {
+          status.textContent = '偏离参考带：核查口径并说明原因'; status.classList.add('check');
+        }
+      });
+    }
+
+    function toast(message) {
+      const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('show');
+      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    document.addEventListener('input', e => {
+      if (!e.target.matches('[data-key]')) return;
+      calculateCases(); updateOutputs(); evaluateCards(); save();
+    });
+    document.addEventListener('change', e => { if (e.target.matches('[data-key]')) save(); });
+    document.querySelector('#rollupBtn').addEventListener('click', rollup);
+    document.querySelector('#printBtn').addEventListener('click', () => window.print());
+    document.querySelector('#themeBtn').addEventListener('click', () => {
+      document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; syncControls(); save();
+    });
+    document.querySelector('#toggleRefBtn').addEventListener('click', () => { document.body.classList.toggle('hide-reference'); syncControls(); save(); });
+    document.querySelector('#resetBtn').addEventListener('click', () => {
+      if (!confirm('确认清空所有真实填报值？模拟参考不会改变。')) return;
+      localStorage.removeItem(STORAGE_KEY); allFields().forEach(el => el.type === 'checkbox' ? el.checked = false : el.value = '');
+      document.querySelectorAll('[data-key^="register."][data-key$=".source"]').forEach((el,i) => el.value = REGISTER[i]?.[4] || '');
+      calculateCases(); updateOutputs(); evaluateCards(); document.querySelector('#lastEdited').textContent = '尚未填写'; toast('真实值已清空');
+    });
+    document.querySelector('#exportBtn').addEventListener('click', () => {
+      const data = {exportedAt:new Date().toISOString(), window:'2025-07-01T00:00:00+08:00/2026-01-01T00:00:00+08:00', fields:{}};
+      allFields().forEach(el => data.fields[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value);
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ABS-2025H2-真实指标填报.json'; a.click(); URL.revokeObjectURL(a.href); toast('JSON 已导出');
+    });
+    document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+      const text = document.querySelector(`#${btn.dataset.copy}`).value;
+      try { await navigator.clipboard.writeText(text); toast('文案已复制'); } catch (_) { toast('浏览器未授权复制，请手动复制'); }
+    }));
+
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); }
+    }), {threshold:.08});
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    const sections = [...document.querySelectorAll('section[id]')];
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const navObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`));
+    }), {rootMargin:'-20% 0px -70% 0px'});
+    sections.forEach(section => navObserver.observe(section));
+
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      document.querySelector('#scrollProgress').style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    }, {passive:true});
+
+    load();
+  </script>
+</body>
+</html>

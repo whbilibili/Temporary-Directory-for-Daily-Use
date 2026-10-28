@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated": "2026-10-14",
+  "issues": [
+    {
+      "id": "RAG-EVAL-001",
+      "task_id": "RAG-009",
+      "severity": "P1",
+      "status": "open",
+      "summary": "Retrieved evidence can have familiar terms yet fail to support the question; nonempty hits do not enforce no-answer refusal",
+      "evidence": "dev-06 button action orbital mechanics yields a cited answer despite no orbital-mechanics corpus coverage; deterministic vector/hybrid refuse 0 of 2 no-answer dev cases. See sessions/2026-10-14-08.md",
+      "next_action": "Keep PRD Q2 open; validate semantic sufficiency and refusal thresholds on recorded official corpus with actual models before claiming T108 quality acceptance"
+    },
+    {
+      "id": "RAG-AUDIT-002",
+      "task_id": "RAG-004",
+      "severity": "P1",
+      "status": "resolved",
+      "summary": "CJK tokenizer removes CJK characters instead of producing character bigrams",
+      "evidence": "tokenize('关联字段') returns []; architecture requires character bigrams",
+      "next_action": "Completed",
+      "resolution": "Tokenize contiguous CJK runs into overlapping bigrams; added pure CJK, punctuation-boundary and mixed-text tests",
+      "resolved_at": "2026-10-14"
+    },
+    {
+      "id": "RAG-AUDIT-003",
+      "task_id": "RAG-005",
+      "severity": "P1",
+      "status": "resolved",
+      "summary": "Hybrid retrieval rejects valid top_k values from 6 through 10",
+      "evidence": "HybridRetriever.search(top_k=6) forwards top_k=12 and raises ValueError",
+      "next_action": "Completed",
+      "resolution": "Validate top_k at the hybrid boundary and cap each candidate ranking at 10; added tests for 6 through 10 and invalid bounds",
+      "resolved_at": "2026-10-14"
+    },
+    {
+      "id": "RAG-AUDIT-004",
+      "task_id": "RAG-005",
+      "severity": "P1",
+      "status": "resolved",
+      "summary": "Persistent Qdrant collection retains points removed from the current corpus",
+      "evidence": "Reopening a two-point collection with a one-chunk corpus leaves point_count=2 and can return zero valid hits",
+      "next_action": "Completed",
+      "resolution": "Scroll persistent point ids and delete ids absent from the current corpus before upsert",
+      "resolved_at": "2026-10-14"
+    },
+    {
+      "id": "RAG-AUDIT-005",
+      "task_id": "RAG-005",
+      "severity": "P1",
+      "status": "resolved",
+      "summary": "RAG-005 does not implement its FastEmbed and model-bound collection contract",
+      "evidence": "Default embedder is deterministic-hash-v1; injected embedder still inherits the deterministic default collection name",
+      "next_action": "Completed",
+      "resolution": "Added FastEmbed 0.9.0 multilingual adapter and derived collection identity from model name, dimensions and hash with dimension validation",
+      "resolved_at": "2026-10-14"
+    },
+    {
+      "id": "RAG-AUDIT-006",
+      "task_id": "harness",
+      "severity": "P2",
+      "status": "open",
+      "summary": "Project status and historical evidence drifted from the engineering state machine",
+      "evidence": "tasks/active.md stopped at RAG-002; RAG-003 and RAG-004 cited sessions belonging to RAG-001 and RAG-002",
+      "next_action": "Keep active.md, STATUS.md, progress.txt and task evidence synchronized at each closeout"
+    }
+  ]
+}

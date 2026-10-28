@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "kind": "execution_request",
+  "run_id": "run-demo",
+  "dispatch_id": "dispatch-demo",
+  "attempt_id": "attempt-1",
+  "plan_binding": {
+    "plan_id": "plan-demo",
+    "revision": 1,
+    "content_hash": "sha256:ddac91b118281c3677c0ef09ed03e780b2c2066a13992321b8835a95d6b624f4"
+  },
+  "plan_locator": "fixture://plan.json",
+  "step_ids": [
+    "s1"
+  ],
+  "environment_ref": "demo-environment",
+  "allowed_tool_refs": [
+    "fixture-tools/metadata-read",
+    "fixture-tools/field-create"
+  ],
+  "authorization_refs": [
+    "fixture://approvals/approval-demo"
+  ],
+  "input_bindings": [
+    {
+      "ref_id": "defects-table",
+      "locator": "fixture://tables/table-demo",
+      "environment_ref": "demo-environment",
+      "resource_id": "table-demo",
+      "summary": "宿主核实的虚构缺陷表"
+    }
+  ],
+  "context_refs": [
+    {
+      "ref_id": "demo-environment",
+      "kind": "resource",
+      "locator": "fixture://environment",
+      "version": "1",
+      "content_hash": null,
+      "summary": "虚构测试环境，不连接真实实例"
+    },
+    {
+      "ref_id": "defects-table",
+      "kind": "resource",
+      "locator": "fixture://tables/table-demo",
+      "version": "1",
+      "content_hash": null,
+      "summary": "缺陷表，虚构 ID table-demo"
+    },
+    {
+      "ref_id": "field-snapshot",
+      "kind": "snapshot",
+      "locator": "fixture://snapshots/before.json",
+      "version": "1",
+      "content_hash": "sha256:44b7bc9c46c8aa00ef498bc60b73f211025fd14cd3588ead430dc0e08a6a9dba",
+      "summary": "创建前结构快照，不含修复说明字段"
+    }
+  ],
+  "dependency_result_refs": [],
+  "limits": {
+    "max_attempts": 2,
+    "deadline": "2026-10-20T10:30:00+08:00"
+  },
+  "stop_conditions": [
+    "用户撤销",
+    "权限不足",
+    "对象或结构发生影响改动的变化",
+    "副作用未知"
+  ],
+  "mode": "execute",
+  "prior_result_refs": []
+}

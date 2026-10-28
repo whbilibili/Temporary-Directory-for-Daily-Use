@@ -1,0 +1,343 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "demo-project-defect",
+  "plan_version": 1,
+  "app": {
+    "ref": "demo_app",
+    "name": "项目缺陷管理示范",
+    "workspace_ref": "TEST_WORKSPACE_ONLY"
+  },
+  "capability": {
+    "snapshot_ref": "SYNTHETIC_CAPABILITY_NOT_LIVE",
+    "digest": "synthetic-unverified"
+  },
+  "decisions": [
+    {
+      "id": "objects",
+      "value": "仅项目与缺陷两表",
+      "confirmed": true
+    },
+    {
+      "id": "status",
+      "value": "新建/处理中/已处理/已关闭",
+      "confirmed": true
+    },
+    {
+      "id": "pending",
+      "value": "仅新建和处理中；空值排除",
+      "confirmed": true
+    },
+    {
+      "id": "sorting",
+      "value": "阻断、高、中、低；同级创建时间升序",
+      "confirmed": true
+    },
+    {
+      "id": "dates",
+      "value": "纯日期与带时区时间区分；Asia/Shanghai",
+      "confirmed": true
+    },
+    {
+      "id": "relation",
+      "value": "缺陷必须关联一个项目；限制删除项目",
+      "confirmed": true
+    }
+  ],
+  "tables": [
+    {
+      "ref": "projects",
+      "name": "项目",
+      "fields": [
+        {
+          "ref": "p_name",
+          "name": "名称",
+          "type": "text",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        },
+        {
+          "ref": "p_status",
+          "name": "状态",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            {
+              "ref": "ps_todo",
+              "label": "未开始"
+            },
+            {
+              "ref": "ps_doing",
+              "label": "进行中"
+            },
+            {
+              "ref": "ps_done",
+              "label": "已完成"
+            }
+          ],
+          "relation_ref": null
+        },
+        {
+          "ref": "p_start",
+          "name": "开始日期",
+          "type": "date",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        },
+        {
+          "ref": "p_end",
+          "name": "计划结束日期",
+          "type": "date",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        }
+      ]
+    },
+    {
+      "ref": "defects",
+      "name": "缺陷",
+      "fields": [
+        {
+          "ref": "d_title",
+          "name": "标题",
+          "type": "text",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        },
+        {
+          "ref": "d_status",
+          "name": "状态",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            {
+              "ref": "ds_new",
+              "label": "新建"
+            },
+            {
+              "ref": "ds_doing",
+              "label": "处理中"
+            },
+            {
+              "ref": "ds_done",
+              "label": "已处理"
+            },
+            {
+              "ref": "ds_closed",
+              "label": "已关闭"
+            }
+          ],
+          "relation_ref": null
+        },
+        {
+          "ref": "d_severity",
+          "name": "严重程度",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            {
+              "ref": "sev_blocker",
+              "label": "阻断"
+            },
+            {
+              "ref": "sev_high",
+              "label": "高"
+            },
+            {
+              "ref": "sev_medium",
+              "label": "中"
+            },
+            {
+              "ref": "sev_low",
+              "label": "低"
+            }
+          ],
+          "relation_ref": null
+        },
+        {
+          "ref": "d_created",
+          "name": "创建时间",
+          "type": "datetime",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        },
+        {
+          "ref": "d_due",
+          "name": "期望解决日期",
+          "type": "date",
+          "required": true,
+          "options": [],
+          "relation_ref": null
+        },
+        {
+          "ref": "d_project",
+          "name": "所属项目",
+          "type": "link",
+          "required": true,
+          "options": [],
+          "relation_ref": "project_defects"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "ref": "project_defects",
+      "from_table": "defects",
+      "field_ref": "d_project",
+      "to_table": "projects",
+      "reverse_name": "项目缺陷",
+      "cardinality": "many_to_one",
+      "nullable": false,
+      "on_delete": "restrict"
+    }
+  ],
+  "views": [
+    {
+      "ref": "pending_defects",
+      "table_ref": "defects",
+      "name": "待处理缺陷",
+      "type": "grid",
+      "filter": {
+        "field_ref": "d_status",
+        "op": "in",
+        "values": [
+          "ds_new",
+          "ds_doing"
+        ],
+        "nulls": "exclude"
+      },
+      "sorts": [
+        {
+          "field_ref": "d_severity",
+          "direction": "asc",
+          "option_order": [
+            "sev_blocker",
+            "sev_high",
+            "sev_medium",
+            "sev_low"
+          ]
+        },
+        {
+          "field_ref": "d_created",
+          "direction": "asc",
+          "option_order": []
+        }
+      ]
+    }
+  ],
+  "sample_data": [
+    {
+      "ref": "P-001",
+      "table_ref": "projects",
+      "values": {
+        "p_name": "支付迭代",
+        "p_status": "ps_doing",
+        "p_start": "2026-10-01",
+        "p_end": "2026-10-30"
+      }
+    },
+    {
+      "ref": "P-002",
+      "table_ref": "projects",
+      "values": {
+        "p_name": "质量巡检",
+        "p_status": "ps_todo",
+        "p_start": "2026-10-16",
+        "p_end": "2026-10-31"
+      }
+    },
+    {
+      "ref": "D-001",
+      "table_ref": "defects",
+      "values": {
+        "d_title": "合成缺陷1",
+        "d_status": "ds_new",
+        "d_severity": "sev_blocker",
+        "d_created": "2026-10-11T09:00:00+08:00",
+        "d_due": "2026-10-25",
+        "d_project": "P-001"
+      }
+    },
+    {
+      "ref": "D-002",
+      "table_ref": "defects",
+      "values": {
+        "d_title": "合成缺陷2",
+        "d_status": "ds_doing",
+        "d_severity": "sev_low",
+        "d_created": "2026-10-12T09:00:00+08:00",
+        "d_due": "2026-10-25",
+        "d_project": "P-001"
+      }
+    },
+    {
+      "ref": "D-003",
+      "table_ref": "defects",
+      "values": {
+        "d_title": "合成缺陷3",
+        "d_status": "ds_done",
+        "d_severity": "sev_high",
+        "d_created": "2026-10-13T09:00:00+08:00",
+        "d_due": "2026-10-25",
+        "d_project": "P-001"
+      }
+    },
+    {
+      "ref": "D-004",
+      "table_ref": "defects",
+      "values": {
+        "d_title": "合成缺陷4",
+        "d_status": "ds_closed",
+        "d_severity": "sev_medium",
+        "d_created": "2026-10-14T09:00:00+08:00",
+        "d_due": "2026-10-25",
+        "d_project": "P-002"
+      }
+    },
+    {
+      "ref": "D-005",
+      "table_ref": "defects",
+      "values": {
+        "d_title": "合成缺陷5",
+        "d_status": "ds_done",
+        "d_severity": "sev_low",
+        "d_created": "2026-10-15T09:00:00+08:00",
+        "d_due": "2026-10-25",
+        "d_project": "P-002"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "ref": "a_metadata",
+      "kind": "metadata",
+      "rule": "all_confirmed_metadata_equal",
+      "description": "所有确认的字段/枚举/关系/视图与真实回读一致"
+    },
+    {
+      "ref": "a_pending",
+      "kind": "behavior",
+      "rule": "pending_rows_and_order",
+      "description": "示范待处理按顺序为D-001和D-002；全状态及空值反例另验"
+    },
+    {
+      "ref": "a_relation",
+      "kind": "behavior",
+      "rule": "reverse_relation_traceable",
+      "description": "项目反向可追溯正确缺陷；空关联被拒"
+    },
+    {
+      "ref": "a_date",
+      "kind": "behavior",
+      "rule": "date_precision_and_timezone",
+      "description": "纯日期不带午夜时间；创建时间时区边界一致"
+    }
+  ],
+  "steps": [],
+  "plan_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+}

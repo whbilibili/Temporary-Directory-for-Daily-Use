@@ -1,0 +1,41 @@
+services:
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    container_name: abs-agent-hermes
+    command: ["gateway", "run"]
+    env_file:
+      # Gateway 进程必须显式收到 API Server 与 MCP 密钥；仅挂载文件不会
+      # 让 Docker Compose 自动把变量注入进容器环境。
+      - ./.local/hermes/.env
+    ports:
+      - "8642:8642"
+    volumes:
+      # Hermes 的配置、记忆、Skills 和运行数据统一保存在项目本地。
+      - ./.local/hermes:/opt/data
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.11.4
+    container_name: abs-agent-open-webui
+    ports:
+      - "${OPEN_WEBUI_PORT:-3000}:8080"
+    volumes:
+      # 唯一的数据目录：数据库、上传文件、缓存都在这里
+      # 删除这个卷等于清空全部账号、对话和函数代码
+      - open-webui-data:/app/backend/data
+      # 主题定制：index.html 中已内置 <link rel="stylesheet" href="/static/custom.css" />，
+      # 把自定义样式挂到该路径，启动即生效，容器重建不会丢。
+      # 注意：镜像内该文件位于镜像层（不挂载则重建即失效），故必须显式 bind mount。
+      - ./theme/custom.css:/app/backend/open_webui/static/custom.css:ro
+    environment:
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - OPENAI_API_BASE_URL=http://hermes:8642/v1
+      - OPENAI_API_KEY=${HERMES_API_KEY}
+      - ENABLE_OLLAMA_API=false
+    depends_on:
+      - hermes
+    restart: unless-stopped
+
+volumes:
+  open-webui-data:
+    name: abs-agent-open-webui-data

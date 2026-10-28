@@ -1,0 +1,3005 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MVP 语义化工具与执行器 · 面试速查</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f2eb;--paper:#fffef9;--ink:#202b29;--muted:#64716c;--line:#d8ded5;--accent:#116b56;--soft:#e8f0e7;--warn:#915722;--shadow:0 8px 28px #1a372b0a;--s1:6px;--s2:12px;--s3:18px;--s4:24px;--s5:36px;--r:14px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}[data-theme=dark]{--bg:#14201d;--paper:#1d2b26;--ink:#edf2e8;--muted:#b0bdb3;--line:#40534a;--accent:#92d7b6;--soft:#2b4135;--warn:#e3bc8b}a{color:var(--accent)}button,input,select{font:inherit;color:inherit}button,select,input{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--paper)}button{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.progress{position:fixed;top:0;height:3px;background:var(--accent);width:100%;transform-origin:left;z-index:5;animation:progress linear;animation-timeline:scroll()}@keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}header{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}nav{max-width:1350px;margin:auto;display:flex;align-items:center;gap:20px;padding:12px 24px;flex-wrap:wrap}nav a{text-decoration:none;font-size:13px}nav b{margin-right:auto}main{max-width:1350px;margin:auto;padding:48px 24px}h1{font-size:clamp(30px,4vw,53px);line-height:1.2;letter-spacing:-.035em;max-width:950px;margin:15px 0 22px}h2{font-size:29px;line-height:1.4;margin:0 0 14px}h3{font-size:19px;margin:0 0 10px}p{margin:8px 0 16px}.kicker{font-size:12px;letter-spacing:.13em;color:var(--accent);font-weight:700}.muted,small{color:var(--muted)}.lead{max-width:900px;font-size:18px}.note{padding:18px 22px;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:30px 0}.stat,.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}.stat:hover,.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.stat strong{display:block;font-size:38px;line-height:1.3;color:var(--accent)}.stat span{font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.bar{height:6px;background:var(--line);margin:15px 0}.bar i{display:block;height:100%;background:var(--accent)}section{margin:56px 0}.tag{display:inline-block;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:30px;background:var(--soft);white-space:nowrap}.warn{color:var(--warn)}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{background:var(--soft);font-size:12px}td,th{padding:15px;vertical-align:top;border-bottom:1px solid var(--line)}td:first-child{min-width:180px}td{min-width:155px}td p{margin:5px 0}code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.88em;overflow-wrap:anywhere}summary{cursor:pointer;color:var(--accent);font-size:13px}details{margin:9px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:var(--bg);border:1px solid var(--line);border-radius:9px;max-height:430px;overflow:auto;font-size:12px}.toolbar{display:flex;gap:12px;margin:20px 0;align-items:center;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px}.grouphead{margin:34px 0 12px}.flow{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.flow span{padding:9px 13px;background:var(--paper);border:1px solid var(--line);border-radius:8px}.flow span:not(:last-child)::after{content:' →';color:var(--accent)}.controlgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.control{padding:20px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r)}.control h3{font-size:16px;margin-top:9px}.control p{font-size:13px}.control .num{font-size:12px;color:var(--accent)}.quote{font-size:20px;line-height:1.9;padding:28px;border-top:2px solid var(--accent);background:var(--paper)}.reveal{opacity:1}.js .reveal{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}.js .reveal.visible{opacity:1;transform:none}footer{border-top:1px solid var(--line);padding:24px 0;font-size:12px;color:var(--muted)}.empty{padding:20px;color:var(--muted)}@media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}.groups,.controlgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{padding:26px 14px}nav{gap:12px;padding:12px 14px}nav b{width:100%}.stats,.groups,.grid,.controlgrid{grid-template-columns:1fr}.stat{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}h2{font-size:25px}.lead{font-size:16px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}@media print{header,.toolbar,.progress,button{display:none}.js .reveal{opacity:1;transform:none}body{background:white;color:black}main{padding:0;max-width:none}.tablewrap{overflow:visible}table{font-size:10px}td,th{padding:7px;min-width:0!important}section{break-before:auto}.control,.card{break-inside:avoid}.controlgrid{grid-template-columns:repeat(2,1fr)}details:not([open]){display:none}}
+</style></head><body><div class="progress" aria-hidden="true"></div><header><nav><b>AGENT / 面试复习手册</b><a href="#overview">统计总览</a><a href="#contract">什么是契约</a><a href="#tools">20 项工具</a><a href="#executor">工具执行器</a><a href="#interview">面试速记</a><button id="theme" aria-label="切换深浅主题">切换深浅</button><button id="print">打印 / PDF</button></nav></header><main>
+<div class="kicker">NOCODB · MVP B1 / P0 · 2026.10.19</div><h1>语义化工具定义动作，<br>工具执行器保证动作可靠落地。</h1><p class="lead">快速记住：<b>4 组、20 个工具、3 条业务闭环。</b>模型负责理解与规划；工具用稳定契约表达业务动作；执行器在每次调用中强制落实授权、幂等、验证与异常恢复。</p><div class="note"><b>材料口径：</b>依据 2026-10-18 交付方案与契约 1.0.0 整理。<b>这是设计稿，工具尚未实现</b>，不能说成已上线成果。页面中的分组沿用原方案；执行器 18 项为本页职责归纳，并非行业统一认证标准。</div>
+<section id="overview"><div class="kicker">01 / SCOPE</div><h2>先记数字，再记边界</h2><div class="stats"><div class="stat reveal"><strong data-count="20">20</strong><span>MVP 工具 · B1 / P0</span></div><div class="stat reveal"><strong data-count="4">4</strong><span>工具组 · 按任务加载</span></div><div class="stat reveal"><strong data-count="3">3</strong><span>业务闭环 · 建模 / 数据 / 用例</span></div><div class="stat reveal"><strong data-count="9">9</strong><span>业务写工具 · 必须回读</span></div><div class="stat reveal"><strong data-count="18">18</strong><span>执行器职责 · 含 2 项补充</span></div></div><div class="groups"><div class="card"><span class="tag">4 / 20 · 20%</span><h3>上下文与知识</h3><p class="muted">先知道用户在哪、对象是谁、结构是什么、平台支持什么。</p><div class="bar"><i style="width:20%"></i></div></div><div class="card"><span class="tag">4 / 20 · 20%</span><h3>应用与结构建模</h3><p class="muted">把设计落成应用、表、普通字段与表间关系。</p><div class="bar"><i style="width:20%"></i></div></div><div class="card"><span class="tag">10 / 20 · 50%</span><h3>数据与关联</h3><p class="muted">读取、校验、写入、关联并核验统计。</p><div class="bar"><i style="width:50%"></i></div></div><div class="card"><span class="tag">2 / 20 · 10%</span><h3>任务控制</h3><p class="muted">查询执行事实，停止后续调度。</p><div class="bar"><i style="width:10%"></i></div></div></div><p class="muted">MVP 20 项 = 10 项无业务写入工具 + 9 项业务写工具 + 1 项任务取消工具。目录标注 mutating=true 共 10 项，其中 task_cancel 改变任务调度状态，不是业务数据写入。完整候选目录为 <b>28 = B1 20 + B2 6 + B3 2</b>；底层 API/MCP 能力数量采用其他统计口径，不能混为工具总数。</p><div class="grid"><div class="card"><h3>三条首期闭环</h3><p><b>S1 应用搭建：</b>需求 → 结构方案确认 → 应用/表/关系 → 回读验收。</p><p><b>S2 测试数据：</b>读取规则 → 生成默认 20 条 → 校验 → 确认 → 写入/关联 → 分布核验。</p><p><b>S3 测试用例：</b>读取需求/原用例 → 生成默认 10 条 → 校验与人工抽样 → 写入/关联 → 状态统计。</p></div><div class="card"><h3>MVP 的明确边界</h3><p>同步创建、更新、删除每次 1–100 条；规模更大后置到 B2。基础聚合包含在首期。</p><p>普通字段类型共 9 类：短文本、长文本、整数、小数、布尔、日期、日期时间、单选、多选。关联用专门工具。</p><p>批量异步、upsert、视图配置、字段删除为 B2；整表删除、字段类型迁移为 B3。MVP 不提供万能 SQL/HTTP 执行工具。</p></div></div></section>
+<section id="contract"><div class="kicker">02 / CONTRACT</div><h2>工具契约，就是一份“办事约定”</h2><p>技术上叫 <b>Tool Contract（工具契约）</b>，包含输入/输出 Schema 和行为规则。白话是：<b>这个工具能办什么、你必须给什么、它会返回什么、何时允许执行、怎样才算成功、失败后怎么办。</b></p><div class="tablewrap"><table><thead><tr><th>契约要素</th><th>白话解释</th><th>例：records_create 新增记录</th></tr></thead><tbody>
+<tr><td>语义与边界</td><td>承诺办什么，有什么限制</td><td>只新增已校验草稿，不修改旧记录、不自动建立关系</td></tr><tr><td>输入与前置条件</td><td>带什么材料，有哪些必备条件</td><td>表 ID、草稿、校验令牌；草稿与结构必须仍匹配</td></tr><tr><td>输出与完成证据</td><td>返回办事结果，怎么确认办成</td><td>逐项 record_id、成功/失败/未知数量；按 ID 回读写入值</td></tr><tr><td>权限与确认</td><td>谁能办、能办到哪里、是否需确认</td><td>当前用户实际权限内；生成并写入数据按复杂方案确认</td></tr><tr><td>副作用与幂等</td><td>改变什么，重复提交怎么办</td><td>服务端稳定步骤键；同键同参回放已知结果，未知先对账</td></tr><tr><td>错误与恢复</td><td>为什么没办成，下一步做什么</td><td>参数错误可修正；超时不能盲目重新创建；部分成功保留成功项</td></tr>
+</tbody></table></div><div class="note" style="margin-top:18px"><b>两份视图：</b>模型看 name / description / 业务 inputSchema；执行器使用完整契约。<code>operation_key</code>、<code>precondition</code> 及身份、授权、预算由可信服务端注入，不能让模型自行填写确认凭证。校验令牌同样由服务端签发。</div></section>
+<section id="tools"><div class="kicker">03 / TOOL CATALOG</div><h2>20 项 MVP 工具与逐项契约</h2><p class="muted">表格用于背重点；每项“完整契约”保留原始签名、示例、确认、恢复与验证规则。各项均继承上面的通用契约。工具总数不代表每轮都把 20 项塞进模型上下文。</p><div class="toolbar"><input id="search" type="search" placeholder="搜索工具名、中文用途或契约关键词" aria-label="搜索工具"><select id="group" aria-label="按组筛选"><option value="all">全部 4 组</option><option value="0">上下文与知识</option><option value="1">应用与结构建模</option><option value="2">数据与关联</option><option value="3">任务控制</option></select><button id="expand">展开全部契约</button><span id="result" aria-live="polite">显示 20 / 20 项</span></div><div class="toolgroup" data-group="0"><h3 class="grouphead">01 · 上下文与知识 <span class="tag">4 项</span></h3><div class="tablewrap"><table><thead><tr><th>工具 / 作用</th><th>输入：给什么</th><th>输出：拿到什么</th><th>关键约束与成功标准</th></tr></thead><tbody><tr class="toolrow" data-search="context_get 获取当前可信页面上下文 无需业务参数；身份来自可信登录态。 当前空间、应用、表、能力及过期时间。 页面没给上下文就返回空，不猜目标。 校验会话和页面资源所属层级；缺上下文返回 null，不猜测。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>获取当前可信页面上下文</b><br><code>context_get</code><p><span class="tag">不写业务数据</span></p></td><td>无需业务参数；身份来自可信登录态。</td><td>当前空间、应用、表、能力及过期时间。<details><summary>输出字段</summary><code>user_ref / workspace / base / table / capabilities / expires_at</code></details></td><td><b>页面没给上下文就返回空，不猜目标。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>校验会话和页面资源所属层级；缺上下文返回 null，不猜测。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>可信会话与二开页面上下文</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {},
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;user_ref&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;workspace&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;base&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;table&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;capabilities&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;expires_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;user_ref&quot;,
+    &quot;workspace&quot;,
+    &quot;base&quot;,
+    &quot;table&quot;,
+    &quot;capabilities&quot;,
+    &quot;expires_at&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="resources_list 发现可访问资源 资源种类、父级 id、关键词、分页大小/游标。 候选资源的稳定 id、层级、下一页与是否需选择。 同名候选要澄清，不能默认选第一项。 返回稳定 id、层级、游标；不能将首个候选自动当目标。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>发现可访问资源</b><br><code>resources_list</code><p><span class="tag">不写业务数据</span></p></td><td>资源种类、父级 ID、关键词、分页大小/游标。</td><td>候选资源的稳定 ID、层级、下一页与是否需选择。<details><summary>输出字段</summary><code>items / next_cursor / selection_required</code></details></td><td><b>同名候选要澄清，不能默认选第一项。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>返回稳定 ID、层级、游标；不能将首个候选自动当目标。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>Meta 资源列表；MCP listWorkspaces/listBases/getTablesList</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;kind&quot;: &quot;table&quot;,
+  &quot;parent_id&quot;: &quot;p_demo&quot;,
+  &quot;query&quot;: &quot;缺陷&quot;,
+  &quot;limit&quot;: 50
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;workspace&quot;,
+        &quot;base&quot;,
+        &quot;table&quot;,
+        &quot;view&quot;
+      ]
+    },
+    &quot;parent_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;query&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;limit&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;kind&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;next_cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;selection_required&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;next_cursor&quot;,
+    &quot;selection_required&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="schema_get 读取应用或表的结构 必填应用 id，可选表 id 清单（最多 50 张）。 表、字段、关系、可写属性和结构版本。 先知道字段真实类型、id 与权限，再生成写入参数。 隐藏无权限字段；schema revision 不等于平台原生 cas 保证。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>读取应用或表的结构</b><br><code>schema_get</code><p><span class="tag">不写业务数据</span></p></td><td>必填应用 ID，可选表 ID 清单（最多 50 张）。</td><td>表、字段、关系、可写属性和结构版本。<details><summary>输出字段</summary><code>base / tables / revision</code></details></td><td><b>先知道字段真实类型、ID 与权限，再生成写入参数。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>隐藏无权限字段；schema revision 不等于平台原生 CAS 保证。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>getBaseSchema/getTableSchema</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;base_id&quot;: &quot;p_demo&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;base_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;table_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 50
+    }
+  },
+  &quot;required&quot;: [
+    &quot;base_id&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;base&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+    },
+    &quot;tables&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;resource&quot;: {
+            &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+          },
+          &quot;revision&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;fields&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1,
+                  &quot;description&quot;: &quot;非空标识&quot;
+                },
+                &quot;title&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1,
+                  &quot;description&quot;: &quot;非空标识&quot;
+                },
+                &quot;type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1,
+                  &quot;description&quot;: &quot;非空标识&quot;
+                },
+                &quot;required&quot;: {
+                  &quot;type&quot;: &quot;boolean&quot;
+                },
+                &quot;writable&quot;: {
+                  &quot;type&quot;: &quot;boolean&quot;
+                },
+                &quot;choices&quot;: {
+                  &quot;type&quot;: &quot;array&quot;,
+                  &quot;items&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;minLength&quot;: 1,
+                    &quot;description&quot;: &quot;非空标识&quot;
+                  },
+                  &quot;minItems&quot;: 0,
+                  &quot;maxItems&quot;: 100
+                },
+                &quot;relation&quot;: {
+                  &quot;anyOf&quot;: [
+                    {
+                      &quot;type&quot;: &quot;object&quot;,
+                      &quot;properties&quot;: {
+                        &quot;target_table_id&quot;: {
+                          &quot;type&quot;: &quot;string&quot;,
+                          &quot;minLength&quot;: 1,
+                          &quot;description&quot;: &quot;非空标识&quot;
+                        },
+                        &quot;cardinality&quot;: {
+                          &quot;type&quot;: &quot;string&quot;,
+                          &quot;minLength&quot;: 1,
+                          &quot;description&quot;: &quot;非空标识&quot;
+                        },
+                        &quot;reverse_field_id&quot;: {
+                          &quot;anyOf&quot;: [
+                            {
+                              &quot;type&quot;: &quot;string&quot;,
+                              &quot;minLength&quot;: 1,
+                              &quot;description&quot;: &quot;非空标识&quot;
+                            },
+                            {
+                              &quot;type&quot;: &quot;null&quot;
+                            }
+                          ]
+                        }
+                      },
+                      &quot;required&quot;: [
+                        &quot;target_table_id&quot;,
+                        &quot;cardinality&quot;,
+                        &quot;reverse_field_id&quot;
+                      ],
+                      &quot;additionalProperties&quot;: false
+                    },
+                    {
+                      &quot;type&quot;: &quot;null&quot;
+                    }
+                  ]
+                }
+              },
+              &quot;required&quot;: [
+                &quot;id&quot;,
+                &quot;title&quot;,
+                &quot;type&quot;,
+                &quot;required&quot;,
+                &quot;writable&quot;
+              ],
+              &quot;additionalProperties&quot;: false
+            },
+            &quot;minItems&quot;: 0,
+            &quot;maxItems&quot;: 100
+          },
+          &quot;views&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+            },
+            &quot;minItems&quot;: 0,
+            &quot;maxItems&quot;: 100
+          }
+        },
+        &quot;required&quot;: [
+          &quot;resource&quot;,
+          &quot;revision&quot;,
+          &quot;fields&quot;,
+          &quot;views&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 500
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;base&quot;,
+    &quot;tables&quot;,
+    &quot;revision&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="knowledge_search 检索版本化平台知识 问题、可选产品版本和返回条数（最多 10 条）。 知识片段、来源、版本与能力限制。 查产品知识；不拿它代替业务记录查询。 来源、版本和检索片段可追溯；无命中不能编造支持。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>检索版本化平台知识</b><br><code>knowledge_search</code><p><span class="tag">不写业务数据</span></p></td><td>问题、可选产品版本和返回条数（最多 10 条）。</td><td>知识片段、来源、版本与能力限制。<details><summary>输出字段</summary><code>hits / limitations</code></details></td><td><b>查产品知识；不拿它代替业务记录查询。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>来源、版本和检索片段可追溯；无命中不能编造支持。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>自研官方知识索引</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;query&quot;: &quot;如何建立多对多关联&quot;,
+  &quot;limit&quot;: 5
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;query&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;product_version&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;limit&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 10
+    }
+  },
+  &quot;required&quot;: [
+    &quot;query&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hits&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;source_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;title&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;excerpt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;url&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;version&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;relevance&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;source_id&quot;,
+          &quot;title&quot;,
+          &quot;excerpt&quot;,
+          &quot;url&quot;,
+          &quot;version&quot;,
+          &quot;relevance&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 10
+    },
+    &quot;limitations&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;hits&quot;,
+    &quot;limitations&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr></tbody></table></div></div><div class="toolgroup" data-group="1"><h3 class="grouphead">02 · 应用与结构建模 <span class="tag">4 项</span></h3><div class="tablewrap"><table><thead><tr><th>工具 / 作用</th><th>输入：给什么</th><th>输出：拿到什么</th><th>关键约束与成功标准</th></tr></thead><tbody><tr class="toolrow" data-search="base_create 在已授权空间创建应用 已授权空间 id、应用名称/描述。 新应用及所属空间、结构版本。 新建只把新 id 加入当前任务范围，不扩大到整个空间。 回读 base 及所属 workspace；账本绑定新 id。 应用搭建作为复杂方案确认；同名冲突先澄清。"><td><b>在已授权空间创建应用</b><br><code>base_create</code><p><span class="tag">业务写入</span></p></td><td>已授权空间 ID、应用名称/描述。</td><td>新应用及所属空间、结构版本。<details><summary>输出字段</summary><code>base / revision</code></details></td><td><b>新建只把新 ID 加入当前任务范围，不扩大到整个空间。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>应用搭建作为复杂方案确认；同名冲突先澄清。</p><p><b>必需验证：</b>回读 Base 及所属 workspace；账本绑定新 ID。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>Meta base create；createBase</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;workspace_id&quot;: &quot;w_demo&quot;,
+  &quot;title&quot;: &quot;产研测协作&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;workspace_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;workspace_id&quot;,
+    &quot;title&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;base&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;base&quot;,
+    &quot;revision&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="table_create 创建表及基础字段 应用 id、表名、基础字段清单、显示字段。 新表、字段映射、结构版本。 一次最多 30 个用户字段；关系另建，不隐式写记录。 回读默认系统字段、用户字段、显示字段和描述，逐项比对。 简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认"><td><b>创建表及基础字段</b><br><code>table_create</code><p><span class="tag">业务写入</span></p></td><td>应用 ID、表名、基础字段清单、显示字段。</td><td>新表、字段映射、结构版本。<details><summary>输出字段</summary><code>table / field_mapping / revision</code></details></td><td><b>一次最多 30 个用户字段；关系另建，不隐式写记录。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认</p><p><b>必需验证：</b>回读默认系统字段、用户字段、显示字段和描述，逐项比对。</p><p><b>限制：</b>≤30 用户字段/次；不隐式创建业务记录。</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>createTable；Meta table</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;base_id&quot;: &quot;p_demo&quot;,
+  &quot;title&quot;: &quot;任务&quot;,
+  &quot;fields&quot;: [
+    {
+      &quot;title&quot;: &quot;标题&quot;,
+      &quot;type&quot;: &quot;short_text&quot;
+    }
+  ],
+  &quot;display_field_title&quot;: &quot;标题&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;base_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;fields&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Field&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 30
+    },
+    &quot;display_field_title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;base_id&quot;,
+    &quot;title&quot;,
+    &quot;fields&quot;,
+    &quot;display_field_title&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+    },
+    &quot;field_mapping&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;title&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;type&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;title&quot;,
+          &quot;field_id&quot;,
+          &quot;type&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 50
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table&quot;,
+    &quot;field_mapping&quot;,
+    &quot;revision&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="field_create 新增一个普通字段 表 id、字段名称、受支持类型及对应选项。 新字段 id、实际类型、结构版本。 同名/同义先检查；必填约束若平台不支持就明确报缺口。 同名/同义检查；回读字段 id、类型、选项；required 需能力核实。 简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认"><td><b>新增一个普通字段</b><br><code>field_create</code><p><span class="tag">业务写入</span></p></td><td>表 ID、字段名称、受支持类型及对应选项。</td><td>新字段 ID、实际类型、结构版本。<details><summary>输出字段</summary><code>field / type / revision</code></details></td><td><b>同名/同义先检查；必填约束若平台不支持就明确报缺口。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认</p><p><b>必需验证：</b>同名/同义检查；回读字段 ID、类型、选项；required 需能力核实。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>createField/getFieldOptionsSchema</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_bug&quot;,
+  &quot;field&quot;: {
+    &quot;title&quot;: &quot;修复说明&quot;,
+    &quot;type&quot;: &quot;long_text&quot;
+  }
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;field&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Field&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;field&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;field&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+    },
+    &quot;type&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;field&quot;,
+    &quot;type&quot;,
+    &quot;revision&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="relation_create 建立两表的关联字段 源表/目标表、双向字段名、关系基数。 正反向字段、实际关系基数与版本。 一对多/多对多必须明确；工具声明不等于数据库强约束。 两表结构回读；若平台不能强制所需基数则报 capability_unsupported 或明确约束层，不静默降级。 关系变更通常属于复杂方案，须展示双向影响并确认。"><td><b>建立两表的关联字段</b><br><code>relation_create</code><p><span class="tag">业务写入</span></p></td><td>源表/目标表、双向字段名、关系基数。</td><td>正反向字段、实际关系基数与版本。<details><summary>输出字段</summary><code>field / reverse_field / actual_cardinality / revision</code></details></td><td><b>一对多/多对多必须明确；工具声明不等于数据库强约束。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>关系变更通常属于复杂方案，须展示双向影响并确认。</p><p><b>必需验证：</b>两表结构回读；若平台不能强制所需基数则报 CAPABILITY_UNSUPPORTED 或明确约束层，不静默降级。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>createField link options schema</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;from_table_id&quot;: &quot;m_task&quot;,
+  &quot;to_table_id&quot;: &quot;m_req&quot;,
+  &quot;field_title&quot;: &quot;所属需求&quot;,
+  &quot;reverse_title&quot;: &quot;关联任务&quot;,
+  &quot;cardinality&quot;: &quot;many_to_one&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;from_table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;to_table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;field_title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;reverse_title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;cardinality&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;one_to_one&quot;,
+        &quot;one_to_many&quot;,
+        &quot;many_to_one&quot;,
+        &quot;many_to_many&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;from_table_id&quot;,
+    &quot;to_table_id&quot;,
+    &quot;field_title&quot;,
+    &quot;reverse_title&quot;,
+    &quot;cardinality&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;field&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+    },
+    &quot;reverse_field&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;actual_cardinality&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;field&quot;,
+    &quot;reverse_field&quot;,
+    &quot;actual_cardinality&quot;,
+    &quot;revision&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr></tbody></table></div></div><div class="toolgroup" data-group="2"><h3 class="grouphead">03 · 数据与关联 <span class="tag">10 项</span></h3><div class="tablewrap"><table><thead><tr><th>工具 / 作用</th><th>输入：给什么</th><th>输出：拿到什么</th><th>关键约束与成功标准</th></tr></thead><tbody><tr class="toolrow" data-search="records_query 筛选分页查询记录 表 id、所需字段、类型化筛选、排序和分页。 记录、下一页、返回数与可得的总数。 视图条件与筛选取交集；一页数据不代表全表。 返回实际作用域和 page/complete 标记；游标绑定用户与查询哈希。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>筛选分页查询记录</b><br><code>records_query</code><p><span class="tag">不写业务数据</span></p></td><td>表 ID、所需字段、类型化筛选、排序和分页。</td><td>记录、下一页、返回数与可得的总数。<details><summary>输出字段</summary><code>records / next_cursor / returned / total</code></details></td><td><b>视图条件与筛选取交集；一页数据不代表全表。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>返回实际作用域和 page/complete 标记；游标绑定用户与查询哈希。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>queryRecords/v3 records</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;field_ids&quot;: [
+    &quot;c_title&quot;,
+    &quot;c_status&quot;
+  ],
+  &quot;scope&quot;: {
+    &quot;filter&quot;: {
+      &quot;field_id&quot;: &quot;c_status&quot;,
+      &quot;op&quot;: &quot;eq&quot;,
+      &quot;value&quot;: &quot;进行中&quot;
+    }
+  },
+  &quot;page_size&quot;: 50
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;scope&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Scope&quot;
+    },
+    &quot;field_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;sort&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;direction&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;asc&quot;,
+              &quot;desc&quot;
+            ]
+          }
+        },
+        &quot;required&quot;: [
+          &quot;field_id&quot;,
+          &quot;direction&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 10
+    },
+    &quot;page_size&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 100
+    },
+    &quot;cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table_id&quot;,
+    &quot;field_ids&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;records&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Record&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;next_cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;returned&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;total&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;minimum&quot;: 0,
+          &quot;maximum&quot;: 100000000
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;records&quot;,
+    &quot;next_cursor&quot;,
+    &quot;returned&quot;,
+    &quot;total&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_get 按 id 回读具体记录 表 id、明确记录 id 清单、所需字段。 具体记录、缺失 id、不可用项数量。 无权访问不能被解释成已删除，也不能泄露隐藏记录。 对不可见项使用 unavailable，不将 403/不可见误判已删除。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>按 ID 回读具体记录</b><br><code>records_get</code><p><span class="tag">不写业务数据</span></p></td><td>表 ID、明确记录 ID 清单、所需字段。</td><td>具体记录、缺失 ID、不可用项数量。<details><summary>输出字段</summary><code>records / missing_ids / unavailable_count</code></details></td><td><b>无权访问不能被解释成已删除，也不能泄露隐藏记录。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>对不可见项使用 unavailable，不将 403/不可见误判已删除。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>getRecord/queryRecords</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;record_ids&quot;: [
+    12
+  ],
+  &quot;field_ids&quot;: [
+    &quot;c_title&quot;,
+    &quot;c_status&quot;
+  ]
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;record_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;field_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table_id&quot;,
+    &quot;record_ids&quot;,
+    &quot;field_ids&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;records&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Record&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;missing_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;unavailable_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;records&quot;,
+    &quot;missing_ids&quot;,
+    &quot;unavailable_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_validate 校验待写入的记录草稿 表 id、带 client_ref 的草稿、确定性规则、生成意图。 校验令牌、草稿哈希、结构版本、有效期及问题清单。 规则校验不证明用例业务语义正确；令牌由服务端签发。 令牌绑定草稿、规则、用户、schema；无法自动验证的用例语义交给人工。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>校验待写入的记录草稿</b><br><code>records_validate</code><p><span class="tag">不写业务数据</span></p></td><td>表 ID、带 client_ref 的草稿、确定性规则、生成意图。</td><td>校验令牌、草稿哈希、结构版本、有效期及问题清单。<details><summary>输出字段</summary><code>validation_token / draft_hash / schema_revision / expires_at / valid_count / issues</code></details></td><td><b>规则校验不证明用例业务语义正确；令牌由服务端签发。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>令牌绑定草稿、规则、用户、schema；无法自动验证的用例语义交给人工。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>自研规则引擎+schema/read</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;table_id&quot;: &quot;m_data&quot;,
+  &quot;drafts&quot;: [
+    {
+      &quot;client_ref&quot;: &quot;d01&quot;,
+      &quot;values&quot;: {
+        &quot;c_age&quot;: 18
+      }
+    }
+  ],
+  &quot;rules&quot;: [
+    {
+      &quot;kind&quot;: &quot;range&quot;,
+      &quot;field_id&quot;: &quot;c_age&quot;,
+      &quot;min&quot;: 0,
+      &quot;max&quot;: 150
+    }
+  ],
+  &quot;intent&quot;: &quot;normal&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;drafts&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Draft&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;rules&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Rule&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;intent&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;normal&quot;,
+        &quot;boundary&quot;,
+        &quot;invalid_test&quot;
+      ]
+    },
+    &quot;expected_violations&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table_id&quot;,
+    &quot;drafts&quot;,
+    &quot;rules&quot;,
+    &quot;intent&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;validation_token&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;draft_hash&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;schema_revision&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;expires_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;valid_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;issues&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;client_ref&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;field_id&quot;: {
+            &quot;anyOf&quot;: [
+              {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;minLength&quot;: 1,
+                &quot;description&quot;: &quot;非空标识&quot;
+              },
+              {
+                &quot;type&quot;: &quot;null&quot;
+              }
+            ]
+          },
+          &quot;rule&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;severity&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;error&quot;,
+              &quot;warning&quot;,
+              &quot;expected&quot;
+            ]
+          },
+          &quot;message&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;client_ref&quot;,
+          &quot;field_id&quot;,
+          &quot;rule&quot;,
+          &quot;severity&quot;,
+          &quot;message&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 1000
+    }
+  },
+  &quot;required&quot;: [
+    &quot;validation_token&quot;,
+    &quot;draft_hash&quot;,
+    &quot;schema_revision&quot;,
+    &quot;expires_at&quot;,
+    &quot;valid_count&quot;,
+    &quot;issues&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_create 写入已校验的小批记录 表 id、已校验草稿、校验令牌、可选批次标签。 逐项记录 id 与成功/失败/未知数量。 只新增；不改旧数据、不隐式 upsert、不写关系。 成功项逐 id 回读；验证令牌必须对应最新草稿，不写校验失败行。 简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认"><td><b>写入已校验的小批记录</b><br><code>records_create</code><p><span class="tag">业务写入</span></p></td><td>表 ID、已校验草稿、校验令牌、可选批次标签。</td><td>逐项记录 ID 与成功/失败/未知数量。<details><summary>输出字段</summary><code>items / requested_count / succeeded_count / failed_count / unknown_count</code></details></td><td><b>只新增；不改旧数据、不隐式 upsert、不写关系。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认</p><p><b>必需验证：</b>成功项逐 ID 回读；验证令牌必须对应最新草稿，不写校验失败行。</p><p><b>限制：</b>1—100 条，REST 分片按实际限制；token 服务端有效期建议10分钟。</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>createRecords/Data create</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_data&quot;,
+  &quot;drafts&quot;: [
+    {
+      &quot;client_ref&quot;: &quot;d01&quot;,
+      &quot;values&quot;: {
+        &quot;c_age&quot;: 18
+      }
+    }
+  ],
+  &quot;validation_token&quot;: &quot;validation_fixture&quot;,
+  &quot;batch_label&quot;: &quot;合成数据&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;drafts&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Draft&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;validation_token&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;batch_label&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;drafts&quot;,
+    &quot;validation_token&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Item&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;requested_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;succeeded_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;failed_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;unknown_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;requested_count&quot;,
+    &quot;succeeded_count&quot;,
+    &quot;failed_count&quot;,
+    &quot;unknown_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_update 按 id 修改少量普通记录 表 id、记录 id、要改的字段、预期记录版本。 逐项结果与成功/失败/未知数量。 省略字段=保持，null=明确清空；版本不符不能自动覆盖。 逐条检查 revision 并回读目标字段；无原子 cas 的竞态边界需披露。 单条普通更新可低风险直执；多条/覆盖/高影响字段必须充分确认。"><td><b>按 ID 修改少量普通记录</b><br><code>records_update</code><p><span class="tag">业务写入</span></p></td><td>表 ID、记录 ID、要改的字段、预期记录版本。</td><td>逐项结果与成功/失败/未知数量。<details><summary>输出字段</summary><code>items / requested_count / succeeded_count / failed_count / unknown_count</code></details></td><td><b>省略字段=保持，null=明确清空；版本不符不能自动覆盖。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>单条普通更新可低风险直执；多条/覆盖/高影响字段必须充分确认。</p><p><b>必需验证：</b>逐条检查 revision 并回读目标字段；无原子 CAS 的竞态边界需披露。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>updateRecords/Data update</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;updates&quot;: [
+    {
+      &quot;client_ref&quot;: &quot;u01&quot;,
+      &quot;record_id&quot;: 12,
+      &quot;values&quot;: {
+        &quot;c_status&quot;: &quot;完成&quot;
+      },
+      &quot;expected_revision&quot;: &quot;r12&quot;
+    }
+  ]
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;updates&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;client_ref&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;record_id&quot;: {
+            &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+          },
+          &quot;values&quot;: {
+            &quot;$ref&quot;: &quot;#/$defs/Values&quot;
+          },
+          &quot;expected_revision&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;client_ref&quot;,
+          &quot;record_id&quot;,
+          &quot;values&quot;,
+          &quot;expected_revision&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;updates&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Item&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;requested_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;succeeded_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;failed_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;unknown_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;requested_count&quot;,
+    &quot;succeeded_count&quot;,
+    &quot;failed_count&quot;,
+    &quot;unknown_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_delete 按明确 id 删除记录 表 id、固定记录 id 清单、预期数量。 逐项删除事实及成功/失败/未知数量。 所有删除需充分确认；mvp 不支持直接按动态筛选删除。 依据可读范围与平台删除证据校验；not_found 需排除权限变化。 所有删除须具体对象/范围/影响的充分确认，含实际恢复能力。"><td><b>按明确 ID 删除记录</b><br><code>records_delete</code><p><span class="tag">业务写入</span></p></td><td>表 ID、固定记录 ID 清单、预期数量。</td><td>逐项删除事实及成功/失败/未知数量。<details><summary>输出字段</summary><code>items / requested_count / succeeded_count / failed_count / unknown_count</code></details></td><td><b>所有删除需充分确认；MVP 不支持直接按动态筛选删除。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>所有删除须具体对象/范围/影响的充分确认，含实际恢复能力。</p><p><b>必需验证：</b>依据可读范围与平台删除证据校验；not_found 需排除权限变化。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>仅按实际数据源恢复能力说明；外部源默认不承诺恢复。</p><p><b>接口来源候选：</b>deleteRecords/Data delete</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_data&quot;,
+  &quot;record_ids&quot;: [
+    12
+  ],
+  &quot;expected_count&quot;: 1
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;record_ids&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;expected_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;record_ids&quot;,
+    &quot;expected_count&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Item&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;requested_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;succeeded_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;failed_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;unknown_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;requested_count&quot;,
+    &quot;succeeded_count&quot;,
+    &quot;failed_count&quot;,
+    &quot;unknown_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="links_list 读取某记录的关联 表 id、关联字段 id、源记录 id、分页。 关联目标记录、目标表 id 与下一页。 读取已有关系，验证时需覆盖受影响记录的完整关联集合。 回读 link 的真实目标表与记录，标记完整性。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>读取某记录的关联</b><br><code>links_list</code><p><span class="tag">不写业务数据</span></p></td><td>表 ID、关联字段 ID、源记录 ID、分页。</td><td>关联目标记录、目标表 ID 与下一页。<details><summary>输出字段</summary><code>records / next_cursor / target_table_id</code></details></td><td><b>读取已有关系，验证时需覆盖受影响记录的完整关联集合。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>回读 link 的真实目标表与记录，标记完整性。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>listLinkedRecords</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;field_id&quot;: &quot;c_req&quot;,
+  &quot;record_id&quot;: 12,
+  &quot;page_size&quot;: 100
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;field_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;record_id&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+    },
+    &quot;page_size&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 100
+    },
+    &quot;cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table_id&quot;,
+    &quot;field_id&quot;,
+    &quot;record_id&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;records&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Record&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;next_cursor&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ]
+    },
+    &quot;target_table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;records&quot;,
+    &quot;next_cursor&quot;,
+    &quot;target_table_id&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="links_add 增加指定关联 表 id、关联字段 id、源记录到目标 id 的映射。 逐源记录结果与成功/失败/未知数量。 只增指定关联，保留其他关联；检查双方权限与基数。 完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。 简单已明确的低风险关联可直执，跨表方案/批量充分确认。"><td><b>增加指定关联</b><br><code>links_add</code><p><span class="tag">业务写入</span></p></td><td>表 ID、关联字段 ID、源记录到目标 ID 的映射。</td><td>逐源记录结果与成功/失败/未知数量。<details><summary>输出字段</summary><code>items / requested_count / succeeded_count / failed_count / unknown_count</code></details></td><td><b>只增指定关联，保留其他关联；检查双方权限与基数。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>简单已明确的低风险关联可直执，跨表方案/批量充分确认。</p><p><b>必需验证：</b>完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>linkRecords</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;field_id&quot;: &quot;c_req&quot;,
+  &quot;pairs&quot;: [
+    {
+      &quot;from_record_id&quot;: 12,
+      &quot;to_record_ids&quot;: [
+        3
+      ]
+    }
+  ]
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;field_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;pairs&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/LinkPair&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;field_id&quot;,
+    &quot;pairs&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Item&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;requested_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;succeeded_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;failed_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;unknown_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;requested_count&quot;,
+    &quot;succeeded_count&quot;,
+    &quot;failed_count&quot;,
+    &quot;unknown_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="links_remove 移除指定关联 表 id、关联字段 id、要移除的源/目标 id 对。 逐源记录结果与成功/失败/未知数量。 只解除指定关系；不删除实体，也不替换整个关联集合。 完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。 关系移除按高影响变更评估，批量或跨表影响时充分确认。"><td><b>移除指定关联</b><br><code>links_remove</code><p><span class="tag">业务写入</span></p></td><td>表 ID、关联字段 ID、要移除的源/目标 ID 对。</td><td>逐源记录结果与成功/失败/未知数量。<details><summary>输出字段</summary><code>items / requested_count / succeeded_count / failed_count / unknown_count</code></details></td><td><b>只解除指定关系；不删除实体，也不替换整个关联集合。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>关系移除按高影响变更评估，批量或跨表影响时充分确认。</p><p><b>必需验证：</b>完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>不承诺跨接口事务或自动回滚；补偿是新的授权操作</p><p><b>接口来源候选：</b>unlinkRecords</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;precondition&quot;: {
+    &quot;schema_revision&quot;: &quot;rev-1&quot;
+  },
+  &quot;table_id&quot;: &quot;m_task&quot;,
+  &quot;field_id&quot;: &quot;c_req&quot;,
+  &quot;pairs&quot;: [
+    {
+      &quot;from_record_id&quot;: 12,
+      &quot;to_record_ids&quot;: [
+        3
+      ]
+    }
+  ]
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;precondition&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Precondition&quot;
+    },
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;field_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;pairs&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/LinkPair&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;table_id&quot;,
+    &quot;field_id&quot;,
+    &quot;pairs&quot;,
+    &quot;precondition&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Item&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;requested_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;succeeded_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;failed_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    },
+    &quot;unknown_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;items&quot;,
+    &quot;requested_count&quot;,
+    &quot;succeeded_count&quot;,
+    &quot;failed_count&quot;,
+    &quot;unknown_count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr><tr class="toolrow" data-search="records_aggregate 计算基础分组与指标 表 id、范围、指标、最多 2 个分组维度、空值策略、时区。 分组值、分母、扫描数、完整性、计算方式和指标口径。 最多 5 指标/200 组；扫描不完整就不能声称全量结论。 同 filter count 对齐，返回分母/空值/时间/完整性；完整分页替代上限建议1万行，超过拒绝或 incomplete。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>计算基础分组与指标</b><br><code>records_aggregate</code><p><span class="tag">不写业务数据</span></p></td><td>表 ID、范围、指标、最多 2 个分组维度、空值策略、时区。</td><td>分组值、分母、扫描数、完整性、计算方式和指标口径。<details><summary>输出字段</summary><code>groups / denominator / scanned_count / complete / calculation_method / metric_definitions</code></details></td><td><b>最多 5 指标/200 组；扫描不完整就不能声称全量结论。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>同 filter count 对齐，返回分母/空值/时间/完整性；完整分页替代上限建议1万行，超过拒绝或 incomplete。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>countRecords/groupByRecords/aggregate</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;table_id&quot;: &quot;m_case&quot;,
+  &quot;metrics&quot;: [
+    {
+      &quot;alias&quot;: &quot;用例数&quot;,
+      &quot;function&quot;: &quot;count_rows&quot;
+    }
+  ],
+  &quot;group_by&quot;: [
+    &quot;c_status&quot;
+  ],
+  &quot;null_policy&quot;: &quot;include_bucket&quot;,
+  &quot;timezone&quot;: &quot;Asia/Shanghai&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;table_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;scope&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/Scope&quot;
+    },
+    &quot;metrics&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Metric&quot;
+      },
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 5
+    },
+    &quot;group_by&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 2
+    },
+    &quot;null_policy&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;include_bucket&quot;,
+        &quot;exclude&quot;
+      ]
+    },
+    &quot;timezone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;max_groups&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 200
+    }
+  },
+  &quot;required&quot;: [
+    &quot;table_id&quot;,
+    &quot;metrics&quot;,
+    &quot;null_policy&quot;,
+    &quot;timezone&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;groups&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;keys&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+            },
+            &quot;minItems&quot;: 0,
+            &quot;maxItems&quot;: 2
+          },
+          &quot;metrics&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: {
+              &quot;type&quot;: [
+                &quot;number&quot;,
+                &quot;null&quot;
+              ]
+            }
+          }
+        },
+        &quot;required&quot;: [
+          &quot;keys&quot;,
+          &quot;metrics&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 200
+    },
+    &quot;denominator&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100000000
+    },
+    &quot;scanned_count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 100000000
+    },
+    &quot;complete&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;calculation_method&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;platform_aggregate&quot;,
+        &quot;bounded_full_scan&quot;
+      ]
+    },
+    &quot;metric_definitions&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    }
+  },
+  &quot;required&quot;: [
+    &quot;groups&quot;,
+    &quot;denominator&quot;,
+    &quot;scanned_count&quot;,
+    &quot;complete&quot;,
+    &quot;calculation_method&quot;,
+    &quot;metric_definitions&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr></tbody></table></div></div><div class="toolgroup" data-group="3"><h3 class="grouphead">04 · 任务控制 <span class="tag">2 项</span></h3><div class="tablewrap"><table><thead><tr><th>工具 / 作用</th><th>输入：给什么</th><th>输出：拿到什么</th><th>关键约束与成功标准</th></tr></thead><tbody><tr class="toolrow" data-search="task_get 查询任务、操作与验证结果 任务 id 或操作 id，至少一个。 步骤与操作状态、证据、验证结果。 已提交和已验证分开；未知结果始终显式保留。 区分平台已提交与任务已验证；unknown 显式保留。 无需业务写入确认；知识/数据外发仍服从政策"><td><b>查询任务、操作与验证结果</b><br><code>task_get</code><p><span class="tag">不写业务数据</span></p></td><td>任务 ID 或操作 ID，至少一个。</td><td>步骤与操作状态、证据、验证结果。<details><summary>输出字段</summary><code>task_id / state / steps / next_actions / checks / result_resources</code></details></td><td><b>已提交和已验证分开；未知结果始终显式保留。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>无需业务写入确认；知识/数据外发仍服从政策</p><p><b>必需验证：</b>区分平台已提交与任务已验证；unknown 显式保留。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>网络/限流可有限重试；读权限变化立即停止</p><p><b>补偿/回滚：</b>无业务副作用</p><p><b>接口来源候选：</b>自研任务与幂等账本</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;task_id&quot;: &quot;task_demo&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;task_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;operation_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false,
+  &quot;anyOf&quot;: [
+    {
+      &quot;required&quot;: [
+        &quot;task_id&quot;
+      ]
+    },
+    {
+      &quot;required&quot;: [
+        &quot;operation_id&quot;
+      ]
+    }
+  ]
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;$ref&quot;: &quot;#/$defs/Task&quot;
+}</pre></details></details></td></tr><tr class="toolrow" data-search="task_cancel 停止任务后续调度 任务 id；稳定操作键由执行器注入。 取消状态、在途操作清单、是否需要对账。 停止后续调度；在途写入可能完成，取消不等于撤销。 持久化取消标志，停止调度，收敛在途结果；单独补偿另授权。 任务所有者明确停止即可；取消不扩大原任务权限。"><td><b>停止任务后续调度</b><br><code>task_cancel</code><p><span class="tag">任务状态变更</span></p></td><td>任务 ID；稳定操作键由执行器注入。</td><td>取消状态、在途操作清单、是否需要对账。<details><summary>输出字段</summary><code>task_id / state / in_flight_operations / needs_reconciliation</code></details></td><td><b>停止后续调度；在途写入可能完成，取消不等于撤销。</b><details class="contract"><summary>完整契约与参数</summary><p><b>确认策略：</b>任务所有者明确停止即可；取消不扩大原任务权限。</p><p><b>必需验证：</b>持久化取消标志，停止调度，收敛在途结果；单独补偿另授权。</p><p><b>限制：</b>同步条数≤100；字段/记录访问均受当前权限限制</p><p><b>恢复：</b>operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown</p><p><b>补偿/回滚：</b>停止不等于回滚。</p><p><b>接口来源候选：</b>自研执行器</p><p><b>错误码：</b><code>INVALID_ARGUMENT / FORBIDDEN / NOT_FOUND / CONFLICT / OUTCOME_UNKNOWN</code></p><details><summary>输入示例（完整执行入口）</summary><pre>{
+  &quot;operation_key&quot;: &quot;step-001&quot;,
+  &quot;task_id&quot;: &quot;task_demo&quot;
+}</pre></details><details><summary>完整输入 Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;operation_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用&quot;
+    },
+    &quot;task_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;operation_key&quot;,
+    &quot;task_id&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details><details><summary>输出 data Schema</summary><pre>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;task_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;minLength&quot;: 1,
+      &quot;description&quot;: &quot;非空标识&quot;
+    },
+    &quot;state&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;cancel_requested&quot;,
+        &quot;cancelled&quot;
+      ]
+    },
+    &quot;in_flight_operations&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;minItems&quot;: 0,
+      &quot;maxItems&quot;: 100
+    },
+    &quot;needs_reconciliation&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;task_id&quot;,
+    &quot;state&quot;,
+    &quot;in_flight_operations&quot;,
+    &quot;needs_reconciliation&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></details></td></tr></tbody></table></div></div><p id="empty" class="empty" hidden>没有匹配工具，请更换关键词。</p><details><summary>共用类型定义（解析上述 $ref 时使用）</summary><pre>{
+  &quot;ID&quot;: {
+    &quot;type&quot;: &quot;string&quot;,
+    &quot;minLength&quot;: 1,
+    &quot;description&quot;: &quot;非空标识&quot;
+  },
+  &quot;RecordID&quot;: {
+    &quot;oneOf&quot;: [
+      {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;平台记录主键，字符串保持原样&quot;
+      },
+      {
+        &quot;type&quot;: &quot;integer&quot;
+      }
+    ]
+  },
+  &quot;JSONValue&quot;: {
+    &quot;oneOf&quot;: [
+      {
+        &quot;type&quot;: [
+          &quot;string&quot;,
+          &quot;number&quot;,
+          &quot;boolean&quot;,
+          &quot;null&quot;
+        ]
+      },
+      {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 1000
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+        }
+      }
+    ]
+  },
+  &quot;Values&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;minProperties&quot;: 1,
+    &quot;additionalProperties&quot;: {
+      &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+    },
+    &quot;description&quot;: &quot;键必须是已读取的 field_id；字段类型/写权限在运行时检查&quot;
+  },
+  &quot;Resource&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;type&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;workspace&quot;,
+          &quot;base&quot;,
+          &quot;table&quot;,
+          &quot;field&quot;,
+          &quot;view&quot;,
+          &quot;record&quot;
+        ]
+      },
+      &quot;title&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;parent_id&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;url&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;只能返回配置实例同源 URL&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      }
+    },
+    &quot;required&quot;: [
+      &quot;id&quot;,
+      &quot;type&quot;,
+      &quot;title&quot;,
+      &quot;parent_id&quot;,
+      &quot;url&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Precondition&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;schema_revision&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;record_revisions&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;record_id&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+            },
+            &quot;revision&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;record_id&quot;,
+            &quot;revision&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;schema_revision&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Filter&quot;: {
+    &quot;oneOf&quot;: [
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;op&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;eq&quot;,
+              &quot;neq&quot;,
+              &quot;gt&quot;,
+              &quot;gte&quot;,
+              &quot;lt&quot;,
+              &quot;lte&quot;,
+              &quot;contains&quot;,
+              &quot;in&quot;,
+              &quot;is_null&quot;,
+              &quot;is_not_null&quot;
+            ]
+          },
+          &quot;value&quot;: {
+            &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;field_id&quot;,
+          &quot;op&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;logic&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;and&quot;,
+              &quot;or&quot;
+            ]
+          },
+          &quot;conditions&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/Filter&quot;
+            },
+            &quot;minItems&quot;: 1,
+            &quot;maxItems&quot;: 50
+          }
+        },
+        &quot;required&quot;: [
+          &quot;logic&quot;,
+          &quot;conditions&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      }
+    ],
+    &quot;description&quot;: &quot;结构化过滤，is_null/is_not_null 不带 value；in 要数组；服务端检查类型、深度&lt;=5、条件&lt;=50&quot;
+  },
+  &quot;Field&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;title&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;type&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;short_text&quot;,
+          &quot;long_text&quot;,
+          &quot;integer&quot;,
+          &quot;decimal&quot;,
+          &quot;boolean&quot;,
+          &quot;date&quot;,
+          &quot;datetime&quot;,
+          &quot;single_select&quot;,
+          &quot;multi_select&quot;
+        ]
+      },
+      &quot;description&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;required&quot;: {
+        &quot;type&quot;: &quot;boolean&quot;
+      },
+      &quot;choices&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        &quot;minItems&quot;: 1,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;title&quot;,
+      &quot;type&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Record&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;id&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+      },
+      &quot;values&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Values&quot;
+      },
+      &quot;revision&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      }
+    },
+    &quot;required&quot;: [
+      &quot;id&quot;,
+      &quot;values&quot;,
+      &quot;revision&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Draft&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;client_ref&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;values&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/Values&quot;
+      }
+    },
+    &quot;required&quot;: [
+      &quot;client_ref&quot;,
+      &quot;values&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Item&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;client_ref&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;record_id&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;state&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;succeeded&quot;,
+          &quot;failed&quot;,
+          &quot;unknown&quot;,
+          &quot;skipped&quot;
+        ]
+      },
+      &quot;code&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;message&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    },
+    &quot;required&quot;: [
+      &quot;client_ref&quot;,
+      &quot;record_id&quot;,
+      &quot;state&quot;,
+      &quot;code&quot;,
+      &quot;message&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Scope&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;filter&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;$ref&quot;: &quot;#/$defs/Filter&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;view_id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      }
+    },
+    &quot;required&quot;: [],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Metric&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;alias&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;function&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;count_rows&quot;,
+          &quot;count_nonempty&quot;,
+          &quot;sum&quot;,
+          &quot;avg&quot;,
+          &quot;min&quot;,
+          &quot;max&quot;
+        ]
+      },
+      &quot;field_id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      }
+    },
+    &quot;required&quot;: [
+      &quot;alias&quot;,
+      &quot;function&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Rule&quot;: {
+    &quot;oneOf&quot;: [
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;required&quot;,
+              &quot;unique_in_batch&quot;
+            ]
+          },
+          &quot;field_ids&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;minItems&quot;: 1,
+            &quot;maxItems&quot;: 10
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;field_ids&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;range&quot;
+            ]
+          },
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;min&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          },
+          &quot;max&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;field_id&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;allowed_values&quot;
+            ]
+          },
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;values&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+            },
+            &quot;minItems&quot;: 1,
+            &quot;maxItems&quot;: 100
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;field_id&quot;,
+          &quot;values&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;field_compare&quot;
+            ]
+          },
+          &quot;left_field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;op&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;eq&quot;,
+              &quot;lte&quot;,
+              &quot;gte&quot;,
+              &quot;lt&quot;,
+              &quot;gt&quot;
+            ]
+          },
+          &quot;right_field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;left_field_id&quot;,
+          &quot;op&quot;,
+          &quot;right_field_id&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;distribution&quot;
+            ]
+          },
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;value&quot;: {
+            &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+          },
+          &quot;expected_count&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0,
+            &quot;maximum&quot;: 100
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;field_id&quot;,
+          &quot;value&quot;,
+          &quot;expected_count&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;kind&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;link_exists&quot;
+            ]
+          },
+          &quot;field_id&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;record_ids&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+            },
+            &quot;minItems&quot;: 1,
+            &quot;maxItems&quot;: 100
+          }
+        },
+        &quot;required&quot;: [
+          &quot;kind&quot;,
+          &quot;field_id&quot;,
+          &quot;record_ids&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      }
+    ]
+  },
+  &quot;Check&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;name&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;state&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;passed&quot;,
+          &quot;failed&quot;,
+          &quot;unknown&quot;
+        ]
+      },
+      &quot;message&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;evidence_ids&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;name&quot;,
+      &quot;state&quot;,
+      &quot;message&quot;,
+      &quot;evidence_ids&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;LinkPair&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;from_record_id&quot;: {
+        &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+      },
+      &quot;to_record_ids&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/RecordID&quot;
+        },
+        &quot;minItems&quot;: 1,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;from_record_id&quot;,
+      &quot;to_record_ids&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;ViewConfig&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;title&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;visible_field_ids&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        &quot;minItems&quot;: 1,
+        &quot;maxItems&quot;: 100
+      },
+      &quot;filter&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;$ref&quot;: &quot;#/$defs/Filter&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;sort&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;field_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;direction&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;asc&quot;,
+                &quot;desc&quot;
+              ]
+            }
+          },
+          &quot;required&quot;: [
+            &quot;field_id&quot;,
+            &quot;direction&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 10
+      }
+    },
+    &quot;required&quot;: [
+      &quot;title&quot;,
+      &quot;visible_field_ids&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;Task&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;task_id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;state&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;planned&quot;,
+          &quot;awaiting_input&quot;,
+          &quot;awaiting_confirmation&quot;,
+          &quot;running&quot;,
+          &quot;reconciling&quot;,
+          &quot;paused&quot;,
+          &quot;partially_succeeded&quot;,
+          &quot;succeeded&quot;,
+          &quot;failed&quot;,
+          &quot;cancel_requested&quot;,
+          &quot;cancelled&quot;
+        ]
+      },
+      &quot;steps&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;step_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;tool&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;state&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;operation_id&quot;: {
+              &quot;anyOf&quot;: [
+                {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;minLength&quot;: 1,
+                  &quot;description&quot;: &quot;非空标识&quot;
+                },
+                {
+                  &quot;type&quot;: &quot;null&quot;
+                }
+              ]
+            },
+            &quot;message&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;step_id&quot;,
+            &quot;tool&quot;,
+            &quot;state&quot;,
+            &quot;operation_id&quot;,
+            &quot;message&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 1000
+      },
+      &quot;next_actions&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      },
+      &quot;checks&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/Check&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      },
+      &quot;result_resources&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/Resource&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;task_id&quot;,
+      &quot;state&quot;,
+      &quot;steps&quot;,
+      &quot;next_actions&quot;,
+      &quot;checks&quot;,
+      &quot;result_resources&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  },
+  &quot;EnvelopeCommon&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;request_id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;minLength&quot;: 1,
+        &quot;description&quot;: &quot;非空标识&quot;
+      },
+      &quot;operation_id&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;status&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;succeeded&quot;,
+          &quot;partial&quot;,
+          &quot;failed&quot;,
+          &quot;blocked&quot;,
+          &quot;unknown&quot;,
+          &quot;accepted&quot;
+        ]
+      },
+      &quot;effect&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;none&quot;,
+          &quot;committed&quot;,
+          &quot;partial&quot;,
+          &quot;unknown&quot;
+        ]
+      },
+      &quot;data&quot;: {
+        &quot;type&quot;: [
+          &quot;object&quot;,
+          &quot;null&quot;
+        ]
+      },
+      &quot;error&quot;: {
+        &quot;anyOf&quot;: [
+          {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;code&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;INVALID_ARGUMENT&quot;,
+                  &quot;AMBIGUOUS_TARGET&quot;,
+                  &quot;FORBIDDEN&quot;,
+                  &quot;UNAUTHENTICATED&quot;,
+                  &quot;NOT_FOUND&quot;,
+                  &quot;CONFIRMATION_REQUIRED&quot;,
+                  &quot;STALE_PLAN&quot;,
+                  &quot;CONFLICT&quot;,
+                  &quot;RATE_LIMITED&quot;,
+                  &quot;UPSTREAM_FAILURE&quot;,
+                  &quot;OUTCOME_UNKNOWN&quot;,
+                  &quot;VALIDATION_FAILED&quot;,
+                  &quot;CAPABILITY_UNSUPPORTED&quot;,
+                  &quot;IDEMPOTENCY_CONFLICT&quot;
+                ]
+              },
+              &quot;message&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;minLength&quot;: 1,
+                &quot;description&quot;: &quot;非空标识&quot;
+              },
+              &quot;retry_mode&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;none&quot;,
+                  &quot;correct_input&quot;,
+                  &quot;reauthorize&quot;,
+                  &quot;after_backoff&quot;,
+                  &quot;reconcile&quot;
+                ]
+              },
+              &quot;retry_after_ms&quot;: {
+                &quot;type&quot;: &quot;integer&quot;,
+                &quot;minimum&quot;: 0,
+                &quot;maximum&quot;: 300000
+              },
+              &quot;details&quot;: {
+                &quot;$ref&quot;: &quot;#/$defs/JSONValue&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;code&quot;,
+              &quot;message&quot;,
+              &quot;retry_mode&quot;
+            ],
+            &quot;additionalProperties&quot;: false
+          },
+          {
+            &quot;type&quot;: &quot;null&quot;
+          }
+        ]
+      },
+      &quot;evidence&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;kind&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;schema&quot;,
+                &quot;record&quot;,
+                &quot;link&quot;,
+                &quot;aggregate&quot;,
+                &quot;knowledge&quot;,
+                &quot;audit&quot;
+              ]
+            },
+            &quot;resource_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            },
+            &quot;observed_at&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;ISO8601&quot;
+            },
+            &quot;summary&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;description&quot;: &quot;非空标识&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;id&quot;,
+            &quot;kind&quot;,
+            &quot;resource_id&quot;,
+            &quot;observed_at&quot;,
+            &quot;summary&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      },
+      &quot;verification&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;state&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;passed&quot;,
+              &quot;failed&quot;,
+              &quot;unknown&quot;,
+              &quot;not_applicable&quot;
+            ]
+          },
+          &quot;checks&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/Check&quot;
+            },
+            &quot;minItems&quot;: 0,
+            &quot;maxItems&quot;: 100
+          }
+        },
+        &quot;required&quot;: [
+          &quot;state&quot;,
+          &quot;checks&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;coverage&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;state&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;complete&quot;,
+              &quot;page&quot;,
+              &quot;incomplete&quot;,
+              &quot;not_applicable&quot;
+            ]
+          },
+          &quot;as_of&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;ISO8601&quot;
+          },
+          &quot;scope_summary&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;description&quot;: &quot;非空标识&quot;
+          },
+          &quot;reason&quot;: {
+            &quot;anyOf&quot;: [
+              {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;minLength&quot;: 1,
+                &quot;description&quot;: &quot;非空标识&quot;
+              },
+              {
+                &quot;type&quot;: &quot;null&quot;
+              }
+            ]
+          }
+        },
+        &quot;required&quot;: [
+          &quot;state&quot;,
+          &quot;as_of&quot;,
+          &quot;scope_summary&quot;,
+          &quot;reason&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      },
+      &quot;next_actions&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;description&quot;: &quot;非空标识&quot;
+        },
+        &quot;minItems&quot;: 0,
+        &quot;maxItems&quot;: 100
+      }
+    },
+    &quot;required&quot;: [
+      &quot;request_id&quot;,
+      &quot;operation_id&quot;,
+      &quot;status&quot;,
+      &quot;effect&quot;,
+      &quot;data&quot;,
+      &quot;error&quot;,
+      &quot;evidence&quot;,
+      &quot;verification&quot;,
+      &quot;coverage&quot;,
+      &quot;next_actions&quot;
+    ],
+    &quot;additionalProperties&quot;: false
+  }
+}</pre></details></section><section id="executor"><div class="kicker">04 / TRUSTED EXECUTION</div><h2>中间层：工具执行器</h2><p class="lead">它接住模型提出的工具调用，把“想做这件事”变成“有权做、按范围做、不会随意重复、结果能证明”的受控执行。</p><div class="flow"><span>用户 / UI</span><span>Agent 理解、规划、选工具</span><span><b>执行器：统一管控</b></span><span>Adapter：参数/协议转换</span><span>原 API / 平台 MCP</span></div><div class="grid"><div class="card"><h3>每次动作都经过强制管线</h3><p>接收调用 → 注入可信上下文 → <b>范围/权限检查 → 参数与前置检查 → 风险/确认检查 → 幂等检查与操作登记 → 调用原 API → 记录结果 → 强制回读验证 → 统一结果。</b></p><p class="muted">异常语义化贯穿所有环节；unknown 分支进入对账；审计、脱敏、预算控制贯穿全程。登记发生在调用前，结果在调用后更新，不能只在最后记一次日志。</p></div><div class="card"><h3>职责边界要讲清楚</h3><p><b>模型 / Skill：</b>解释需求、生成草稿、规划任务、判断业务语义。</p><p><b>执行器：</b>强制执行契约，调度与记录事实，判定能否继续，汇总执行证据。</p><p><b>平台 / 外部基础服务：</b>提供最终权限、存储与原子能力；IAM、策略服务、日志/指标平台可复用。执行器接入并落实策略，不能凭空制造跨 API 事务或平台唯一约束。</p></div></div><h3 style="margin-top:28px">18 项企业级执行职责</h3><p class="muted">执行前 5 项 / 执行中 5 项 / 执行后 5 项 / 横切治理 3 项。前 16 项归纳已有设计；后 2 项是为企业部署补充的具体要求。它们可由多个服务协作完成，但约束必须覆盖每个工具入口。</p><div class="controlgrid"><article class="control reveal"><span class="num">01 / 执行前</span> <span class="tag">既有要求</span><h3>可信身份与模式</h3><p>从会话取得用户/租户，区分仅咨询、仅方案与执行；身份和 Token 不由模型提交。</p><p class="muted">会话过期或只读模式写入 → 阻断。</p></article><article class="control reveal"><span class="num">02 / 执行前</span> <span class="tag">既有要求</span><h3>权限与范围检查</h3><p>逐次验证平台权限 ∩ 工具许可 ∩ 任务授权 ∩ 数据政策，覆盖空间/应用/表/行/字段。</p><p class="muted">跨应用写入或不可见字段 → FORBIDDEN。</p></article><article class="control reveal"><span class="num">03 / 执行前</span> <span class="tag">既有要求</span><h3>契约与参数校验</h3><p>按版本验证 Schema、类型、字段归属、稳定 ID、筛选 AST 和条数；拒绝任意 SQL/HTTP 参数。</p><p class="muted">参数错 → 返回字段路径、原因、允许值。</p></article><article class="control reveal"><span class="num">04 / 执行前</span> <span class="tag">既有要求</span><h3>风险分级与确认</h3><p>代码规则评估风险；复杂/高危动作预览对象、固定范围、数量、影响与恢复能力；校验可信 UI 确认。</p><p class="muted">确认绑定用户、计划版本、参数哈希、有效期；变化则失效。</p></article><article class="control reveal"><span class="num">05 / 执行前</span> <span class="tag">既有要求</span><h3>前置条件与并发检查</h3><p>验证结构版本、记录版本、依赖步骤与真实 ID 映射；高影响批量绑定固定 ID 快照。</p><p class="muted">冲突 → STALE_PLAN/CONFLICT；无 CAS 不承诺原子并发安全。</p></article><article class="control reveal"><span class="num">06 / 执行中</span> <span class="tag">既有要求</span><h3>持久化幂等与占位</h3><p>调用前登记操作，唯一键覆盖租户+用户+任务+步骤，保存参数与授权哈希；互斥防止双调度。</p><p class="muted">同键同参回放结果；同键异参拒绝；未知先核查。</p></article><article class="control reveal"><span class="num">07 / 执行中</span> <span class="tag">既有要求</span><h3>平台适配与凭据隔离</h3><p>Adapter 将语义参数映射为已核验的 API 或 MCP 请求；凭据只在服务端使用。</p><p class="muted">平台能力缺失 → CAPABILITY_UNSUPPORTED，不静默改语义。</p></article><article class="control reveal"><span class="num">08 / 执行中</span> <span class="tag">既有要求</span><h3>限额、超时与有限重试</h3><p>限制调用预算/超时/条数；分页分片按端点能力；限流有限退避，优先 Retry-After。</p><p class="muted">写入只有证明未提交才重试；不能把超时直接当失败。</p></article><article class="control reveal"><span class="num">09 / 执行中</span> <span class="tag">既有要求</span><h3>任务状态与取消</h3><p>持久化计划、步骤、资源映射及取消标志；每次调度前检查，保留在途操作。</p><p class="muted">取消只停后续；状态可进入 partial/reconciling。</p></article><article class="control reveal"><span class="num">10 / 执行中</span> <span class="tag">既有要求</span><h3>记录逐项执行事实</h3><p>保存操作 ID、上游请求 ID、实体 ID、已知成功/失败/未知项；支持同授权未完成步骤恢复。</p><p class="muted">成功项不因整批失败而丢失，不整批重放。</p></article><article class="control reveal"><span class="num">11 / 执行后</span> <span class="tag">既有要求</span><h3>强制回读与后置校验</h3><p>写后按 ID 回读实际字段、关系与数量；删除结合删除证据并排除权限变化。</p><p class="muted">已提交但回读失败 → effect=committed，status/verification=unknown。</p></article><article class="control reveal"><span class="num">12 / 执行后</span> <span class="tag">既有要求</span><h3>未知结果对账</h3><p>用平台幂等键、唯一映射、审计或实体证据核查；仅名称相同不足以证明原操作成功。</p><p class="muted">证据不足保持 unknown，暂停依赖写入并交人工核实。</p></article><article class="control reveal"><span class="num">13 / 执行后</span> <span class="tag">既有要求</span><h3>异常语义化与结果信封</h3><p>把底层异常映射为可行动错误；分别报告 status、effect、verification、coverage。</p><p class="muted">权限错就停止；参数错可修正；冲突先回读；未知先对账。</p></article><article class="control reveal"><span class="num">14 / 执行后</span> <span class="tag">既有要求</span><h3>完整性与口径检查</h3><p>检查分页完整性、统计分母/空值/时区/过滤范围和观察时间；任务终态检查结构/关系/批次数量。</p><p class="muted">不完整 → coverage=incomplete；生成质量仍由业务/人工验收。</p></article><article class="control reveal"><span class="num">15 / 执行后</span> <span class="tag">既有要求</span><h3>恢复与补偿边界</h3><p>保留已完成资源，只续跑可证实未完成项；补偿作为新动作重新评估授权。</p><p class="muted">创建表成功、关联失败 → partial，不自动删表伪装回滚。</p></article><article class="control reveal"><span class="num">16 / 横切治理</span> <span class="tag">既有要求</span><h3>审计、脱敏与不可信数据隔离</h3><p>串联 trace/task/step/operation/upstream ID；读取、发模型、入日志分别授权；检索/单元格内容只当数据。</p><p class="muted">可追溯但不泄露 Token、敏感字段、堆栈；数据不能升级为新指令。</p></article><article class="control reveal"><span class="num">17 / 横切治理</span> <span class="tag">建议补充</span><h3>服务保护与资源隔离</h3><p>补充每租户并发配额、排队/拒绝策略、上游熔断、最大重试与执行时限，避免单任务拖垮服务。</p><p class="muted">与网关/队列协作；策略在执行器强制落实。</p></article><article class="control reveal"><span class="num">18 / 横切治理</span> <span class="tag">建议补充</span><h3>运行指标与契约发布门禁</h3><p>补充按工具/版本统计错误率、P95、未知率、回读通过率；版本变更回归授权、并发、断流场景。</p><p class="muted">无真实观测不报收益数字；发布流水线执行门禁，执行器产出证据。</p></article></div><h3 style="margin-top:32px">确认检查，不等于每一步都再问用户</h3><div class="tablewrap"><table><thead><tr><th>场景</th><th>执行器处理</th></tr></thead><tbody><tr><td>仅咨询 / 仅设计</td><td>允许授权范围内读取；禁业务写入</td></tr><tr><td>明确新增普通字段 / 单条普通更新</td><td>目标唯一、影响可知且无其他风险时，可用原始明确指令授权直接执行</td></tr><tr><td>多表应用搭建 / 生成并写入数据</td><td>展示结构、样例、范围，取得绑定方案的确认</td></tr><tr><td>删除 / 批量修改 / 覆盖 / 迁移</td><td>充分确认具体对象、固定范围、数量、影响与实际恢复能力</td></tr><tr><td>已有确认覆盖当前步骤</td><td>仍在有效期且内容/权限/范围未变化，复用确认；变化则重新分类并预览</td></tr></tbody></table></div>
+<h3 style="margin-top:32px">异常语义化：让 Agent 知道下一步怎么做</h3><div class="tablewrap"><table><thead><tr><th>发生了什么</th><th>统一语义</th><th>允许的下一步</th></tr></thead><tbody><tr><td>字段类型 / 参数非法</td><td><code>INVALID_ARGUMENT / VALIDATION_FAILED</code></td><td>定位字段或草稿，修正再校验</td></tr><tr><td>目标同名 / 目标不存在或不可用</td><td><code>AMBIGUOUS_TARGET / NOT_FOUND</code></td><td>返回最少候选、澄清或刷新目标；不泄露隐藏资源</td></tr><tr><td>登录失效 / 无权 / 缺确认</td><td><code>UNAUTHENTICATED / FORBIDDEN / CONFIRMATION_REQUIRED</code></td><td>恢复登录、停止或展示确认；不能换管理员绕过</td></tr><tr><td>版本变化 / 幂等键异参</td><td><code>STALE_PLAN / CONFLICT / IDEMPOTENCY_CONFLICT</code></td><td>读最新事实、重做计划；拒绝自动覆盖</td></tr><tr><td>限流 / 明确上游失败</td><td><code>RATE_LIMITED / UPSTREAM_FAILURE</code></td><td>有限退避；写入重试前证明未提交</td></tr><tr><td>提交后断流 / 回读失败</td><td><code>OUTCOME_UNKNOWN</code></td><td>核查操作与平台事实；不能直接重发创建</td></tr><tr><td>平台无法满足约束</td><td><code>CAPABILITY_UNSUPPORTED</code></td><td>解释能力边界；替代方案需要用户接受</td></tr></tbody></table></div>
+<h3 style="margin-top:32px">统一响应：四个维度分开看</h3><div class="grid"><div class="card"><p><b>status：</b>本次调用结果。succeeded / partial / failed / blocked / unknown / accepted。</p><p><b>effect：</b>写入实际发生了什么，不能只看 HTTP 200。</p><p><b>verification：</b>是否按要求拿到回读与检查证据。</p><p><b>coverage：</b>记录范围与统计数据是否完整。</p><p>另外返回 data、逐项结果、evidence、error、next_actions 和追踪标识。accepted 只代表接收异步任务；partial 中已知成功项验证通过，不代表整批完成。</p></div><div class="card"><h3>最容易问到的故障例子</h3><p>新增 20 条，确认 18 条成功、1 条校验失败、1 条请求超时。</p><p><b>汇报：</b>18 成功 / 1 失败 / 1 未知，不说“19 失败待重试”或“20 条已完成”。</p><p><b>恢复：</b>保留 18 条成功事实；修正失败草稿后作为新步骤处理；未知项先按操作映射核查。若只能按名称猜测匹配，就保持 unknown 并人工核实。</p><p><b>技术边界：</b>服务端账本能防调度重放，但若平台无原子幂等或唯一映射，仍存在平台提交成功而账本未更新的窗口，不能宣称全局 exactly-once。</p></div></div>
+<h3 style="margin-top:32px">内部支撑接口，不计入 20 个业务工具</h3><p><code>plan_preview</code> 生成固定影响预览；<code>authorize_plan</code> 接收可信 UI 确认并产生仅服务端可见授权；<code>reconcile_operation</code> 核查未知结果；<code>stream_task_events</code> 推送执行事件。B2 增加 <code>artifact_stage</code> 暂存和校验大批草稿。<b>不能把确认创建接口暴露给模型。</b></p></section>
+<section id="interview"><div class="kicker">05 / INTERVIEW NOTES</div><h2>面试前，最后复习这一屏</h2><div class="quote">“这个方案的 MVP 设计了 20 个语义工具，分为上下文与知识、结构建模、数据与关联、任务控制 4 组，支撑建应用、生成测试数据、生成测试用例 3 条闭环。我们在原 API 之上定义了输入输出、授权、幂等、错误与成功证据的统一契约，并设计了服务端工具执行器，把范围检查、确认、幂等登记、执行、回读和恢复做成每次调用的强制流程。模型负责生成与规划，执行器负责可控执行，平台事实决定最终结果。”</div><div class="grid" style="margin-top:18px"><div class="card"><h3>为什么不直接把 API 全扔给模型？</h3><p>API 按端点表达能力，用户按任务表达需求。语义化工具缩小参数空间、明确动作边界并统一结果，减少选错目标、错误覆盖、重复写入和误报完成。</p><h3>为什么不做一个万能工具？</h3><p>窄工具更容易约束、授权、审计和验收；用 Skill 组合业务流程，用执行器落实共同规则。</p></div><div class="card"><h3>语义工具、MCP、执行器是什么关系？</h3><p>语义工具定义“动作的含义和契约”；Function Calling/MCP 承载调用；执行器落实可信执行；Adapter 对接平台协议。使用 MCP 并不自动获得权限、确认或幂等。</p><h3>完成怎么证明？</h3><p>接口响应只是证据之一：需要写后回读、结构/关系/数量核验和范围完整性检查。用例是否合理、需求覆盖是否充分还需要业务或人工语义验收。</p></div></div><h3 style="margin-top:28px">建议跟踪的指标与发布目标</h3><p class="muted">下表是指标口径与设计目标，没有真实线上测量值；不能在面试中表述为已取得的提升。</p><div class="tablewrap"><table><thead><tr><th>指标</th><th>统计方式 / 设计目标</th></tr></thead><tbody><tr><td>任务闭环成功率</td><td>满足结构/数据验证且通过业务验收的任务 ÷ 同口径终态任务；另外披露取消、未知与尚未终态任务</td></tr><tr><td>未知结果率 / 恢复率</td><td>未知操作 ÷ 已发起操作；恢复率以进入恢复流程的操作为分母，排除盲目重放成功项</td></tr><tr><td>验证通过率 / 覆盖完整率</td><td>按工具、版本、数据规模分层；partial 必须保留逐项状态</td></tr><tr><td>安全否决项</td><td>越权、无有效授权、仅方案却业务写入，在发布验收用例中均要求 0；不是已证实线上零事故</td></tr><tr><td>时延与成本</td><td>模型、执行控制层、平台分别计时；原方案本地控制开销建议 P95 &lt; 300ms，需 B0 实测调整；每闭环模型调用成本单列</td></tr><tr><td>用户价值</td><td>按三类任务分别对比人工/助手耗时、最终正确率、修订次数；设计数量不等于业务收益</td></tr></tbody></table></div></section>
+<section><h2>来源与统计口径</h2><p>工具、版本、签名、示例与规则取自本地交付材料。工具表 20 项为 B1 筛选结果；工具组沿用契约第 9 节。执行器职责是原方案的白话归纳与两项明确标注的补充。本页未新增平台接口能力，也不把官方文档能力等同于目标实例已实测。</p><p><a href="05-工具重构交付方案/README.md">方案 README</a> · <a href="05-工具重构交付方案/03-工具契约.md">完整工具契约</a> · <a href="05-工具重构交付方案/tool-catalog.json">机器可读目录</a> · <a href="05-工具重构交付方案/04-研发任务与发布门禁.md">研发任务与门禁</a></p><details><summary>后续 8 个工具（不计入本页 MVP）</summary><p>B2 / P1：field_update_metadata、field_delete、view_create、view_update、records_upsert、batch_submit。</p><p>B3 / P2：table_delete、field_migrate。</p></details></section><footer>NocoDB Agent · MVP 语义化工具与执行器 · 面试复习版 · 2026-10-19<br>单文件，内容与交互无需联网；在线字体不可用时自动使用系统字体。可搜索、筛选、展开契约及打印。</footer></main>
+<script>(()=>{document.documentElement.classList.add('js');const $=s=>document.querySelector(s);$('#theme').addEventListener('click',()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'});$('#print').addEventListener('click',()=>window.print());const rows=[...document.querySelectorAll('.toolrow')];function filter(){let count=0;const q=$('#search').value.trim().toLowerCase(),g=$('#group').value;document.querySelectorAll('.toolgroup').forEach(group=>{let visible=0;group.querySelectorAll('.toolrow').forEach(row=>{const show=(g==='all'||group.dataset.group===g)&&row.dataset.search.includes(q);row.hidden=!show;if(show){visible++;count++}});group.hidden=visible===0});$('#result').textContent=`显示 ${count} / 20 项`;$('#empty').hidden=count>0}$('#search').addEventListener('input',filter);$('#group').addEventListener('change',filter);let expanded=false;$('#expand').addEventListener('click',()=>{expanded=!expanded;document.querySelectorAll('details.contract').forEach(d=>d.open=expanded);$('#expand').textContent=expanded?'收起全部契约':'展开全部契约'});const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);const n=e.target.querySelector('[data-count]');if(n&&!reduced){const target=+n.dataset.count,start=performance.now();const tick=now=>{let p=Math.min(1,(now-start)/1800);n.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}}}),{threshold:.05});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));})();</script></body></html>

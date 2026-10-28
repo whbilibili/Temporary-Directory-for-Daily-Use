@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技能评审：前端界面设计 / zxh-wb-frontend-design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F5F0;
+    --paper-2:#EFEBE3;
+    --ink:#16130F;
+    --ink-2:#4E473E;
+    --ink-3:#7D7466;
+    --rule:#D8D2C6;
+    --fail:#A3301C;
+    --warn:#8A6110;
+    --pass:#1D4A57;
+    --display:'Bodoni Moda','Songti SC','Noto Serif SC',serif;
+    --body:'IBM Plex Sans','PingFang SC','Hiragino Sans GB',sans-serif;
+    --mono:'IBM Plex Mono','SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.7;
+    padding:clamp(24px,5vw,72px) clamp(20px,5vw,64px) 96px;
+    max-width:1080px;
+    margin:0 auto;
+    /* 极轻的纸面纹理，避免死板纯色；不做渐变装饰 */
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px);
+    background-size:100% 34px;
+    background-position:0 -1px;
+  }
+  body>*{background:var(--paper)}
+
+  /* ── 报头 ── */
+  .masthead{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+  .kicker{
+    font-family:var(--mono);font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:18px;
+  }
+  h1{
+    font-family:var(--display);font-weight:600;
+    font-size:clamp(34px,6.2vw,62px);line-height:1.02;
+    letter-spacing:-.015em;margin-bottom:16px;
+  }
+  h1 em{font-style:italic;font-weight:400;color:var(--fail)}
+  .standfirst{
+    font-family:var(--display);font-size:clamp(18px,2.3vw,23px);
+    line-height:1.5;font-weight:400;color:var(--ink-2);max-width:40ch;
+  }
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:6px 26px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-3);
+    margin-top:22px;padding-top:14px;border-top:1px solid var(--rule);
+  }
+  .meta-row b{color:var(--ink-2);font-weight:500}
+
+  /* ── 裁决 ── */
+  .verdict{
+    margin:36px 0 12px;padding:26px 0 26px 26px;
+    border-left:4px solid var(--fail);
+  }
+  .verdict p{
+    font-family:var(--display);font-size:clamp(19px,2.5vw,25px);
+    line-height:1.42;max-width:36ch;
+  }
+  .verdict p+p{margin-top:14px;font-size:16px;font-family:var(--body);color:var(--ink-2);max-width:62ch;line-height:1.75}
+
+  /* ── 章节 ── */
+  section{margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:26px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--fail);letter-spacing:.1em;padding-top:6px}
+  h2{font-family:var(--display);font-size:clamp(23px,3.2vw,31px);font-weight:600;letter-spacing:-.01em}
+  h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:6px}
+
+  p+p{margin-top:12px}
+  p{max-width:64ch;color:var(--ink-2)}
+  strong{color:var(--ink);font-weight:600}
+
+  /* ── 评分表 ── */
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  caption{caption-side:bottom;text-align:left;font-size:12px;color:var(--ink-3);padding-top:12px;font-family:var(--mono)}
+  th{text-align:left;font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+     color:var(--ink-3);font-family:var(--mono);padding:0 12px 8px 0;border-bottom:1px solid var(--ink)}
+  th.num,td.num{text-align:right}
+  td{padding:13px 12px 13px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
+  td.name{color:var(--ink);font-weight:500}
+  td.num{font-family:var(--mono);white-space:nowrap}
+  .bar{height:3px;background:var(--rule);margin-top:7px;max-width:120px;margin-left:auto}
+  .bar i{display:block;height:100%;background:var(--ink)}
+  .bar i.low{background:var(--fail)}
+  tfoot td{border-bottom:none;border-top:2px solid var(--ink);font-weight:600;color:var(--ink);padding-top:14px}
+
+  /* ── 结论条目 ── */
+  .finding{padding:20px 0 20px 24px;border-left:2px solid var(--rule);margin-top:22px}
+  .finding.bad{border-left-color:var(--fail)}
+  .finding.warn{border-left-color:var(--warn)}
+  .finding.good{border-left-color:var(--pass)}
+  .tag{
+    display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;padding:3px 8px;margin-bottom:10px;
+    border:1px solid currentColor;
+  }
+  .bad .tag{color:var(--fail)}
+  .warn .tag{color:var(--warn)}
+  .good .tag{color:var(--pass)}
+  .finding p{max-width:62ch}
+  .finding ul{margin:10px 0 0 18px;color:var(--ink-2);font-size:15px;max-width:60ch}
+  .finding li{margin-top:5px}
+  .finding li::marker{color:var(--ink-3);font-family:var(--mono);font-size:12px}
+
+  /* ── 代码 / 证据 ── */
+  pre{
+    font-family:var(--mono);font-size:12.5px;line-height:1.75;
+    background:var(--paper-2);border-left:2px solid var(--ink);
+    padding:14px 18px;margin-top:14px;overflow-x:auto;color:var(--ink-2);
+  }
+  code{font-family:var(--mono);font-size:.92em}
+  p code,li code,td code{background:var(--paper-2);padding:1px 5px}
+
+  /* ── 对照 ── */
+  .mapping{font-size:14px;margin-top:14px;border-top:1px solid var(--rule)}
+  .mapping div{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:9px 0;border-bottom:1px solid var(--rule)}
+  .mapping div span:first-child{color:var(--ink);font-weight:500}
+  .mapping div span:last-child{color:var(--ink-3);font-family:var(--mono);font-size:12.5px}
+  @media(max-width:640px){
+    .mapping div{grid-template-columns:1fr;gap:2px}
+    body{background-image:none}
+  }
+
+  /* ── 行动项 ── */
+  .action{margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
+  .action-num{font-family:var(--display);font-size:40px;font-style:italic;color:var(--rule);line-height:1;float:left;margin-right:16px}
+  .action-body{overflow:hidden}
+  .do{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-3);margin-top:12px;
+  }
+
+  footer{
+    margin-top:72px;padding-top:20px;border-top:1px solid var(--ink);
+    font-family:var(--mono);font-size:11.5px;color:var(--ink-3);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">技能评审 / Skill Review · 判据：yao-meta-skill</div>
+  <h1>一个翻译得不错、<br>但<em>放错了位置</em>的技能</h1>
+  <p class="standfirst">zxh-wb-frontend-design 是一份结构干净、元数据齐全的技能。但它宣称的中文完整性与事实不符，最有价值的内容恰好放在最不会被读取的文件里。</p>
+  <div class="meta-row">
+    <span>评审日期 <b>2026-10-15</b></span>
+    <span>包体 <b>4 个文件 / 72 KB</b></span>
+    <span>来源 <b>marketplace</b></span>
+    <span>作者 <b>zxh</b></span>
+    <span>版本 <b>1.0.0</b></span>
+  </div>
+</header>
+
+<div class="verdict">
+  <p>结论：能用，但没有理由存在。</p>
+  <p>
+    相对「不用技能直接写代码」，它确实有效——「AI 平庸测试」和反模式清单是能改变模型输出的真约束。
+    但相对上游官方版本，它是<strong>劣化版</strong>：结构一一对应，却删掉了执行环节、补不上本地化、也没有任何质量证据。
+    更致命的是，它把仅有的原创增量（<code>oklch</code>、<code>ease-out-quart</code>、44px 点击区、字体数量控制）写进了 <code>references/zh-CN.md</code>，
+    而 SKILL.md 顶部却声明英文是「权威正文」。<strong>价值被放进了默认不会被加载的文件。</strong>
+  </p>
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>评分卡</h2></div>
+  <table>
+    <thead>
+      <tr><th>维度</th><th class="num">得分</th><th class="num">满分</th><th>判断依据</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="name">触发与路由</td>
+        <td class="num">11<div class="bar"><i class="low" style="width:55%"></i></div></td>
+        <td class="num">20</td>
+        <td>中英双触发词覆盖好；但无排除项，裸词 <code>CSS</code>／<code>React</code> 会把后端改动和存量组件修改也吸进来</td>
+      </tr>
+      <tr>
+        <td class="name">正文可执行性</td>
+        <td class="num">16<div class="bar"><i style="width:64%"></i></div></td>
+        <td class="num">25</td>
+        <td>原则、反模式、工作流、速查表齐备；但全篇 bullet 化后只剩「不要什么」，丢了「怎么做」；工作流还砍掉了 critique 环节</td>
+      </tr>
+      <tr>
+        <td class="name">结构与打包</td>
+        <td class="num">11<div class="bar"><i style="width:73%"></i></div></td>
+        <td class="num">15</td>
+        <td>frontmatter 规范、双语 display_name、图标标签齐全；扣分在 README 的两处事实错误与同源文案四写</td>
+      </tr>
+      <tr>
+        <td class="name">资源边界与上下文成本</td>
+        <td class="num">7<div class="bar"><i class="low" style="width:47%"></i></div></td>
+        <td class="num">15</td>
+        <td>三文件内容高度重叠；README 平台不消费，属装饰；正文已超 production 级 1000 token 初始预算</td>
+      </tr>
+      <tr>
+        <td class="name">质量证据</td>
+        <td class="num">2<div class="bar"><i class="low" style="width:13%"></i></div></td>
+        <td class="num">15</td>
+        <td>无 evals／reports／interface.yaml／manifest.json。按风险分级这至少是 medium，标准门是触发评测 + 资源边界检查，目前为零</td>
+      </tr>
+      <tr>
+        <td class="name">独特性与存在理由</td>
+        <td class="num">4<div class="bar"><i class="low" style="width:40%"></i></div></td>
+        <td class="num">10</td>
+        <td>章节骨架与上游官方技能逐节对应；原创增量少，且全部沉在非权威文件里</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr><td class="name">总计</td><td class="num">51</td><td class="num">100</td><td>等级 D — 结构合格，能力平庸</td></tr>
+    </tfoot>
+    <caption>评分为本次人工评审判断，非工具产出。权重按「被反复复用 + 路由易混」的实际风险分配。</caption>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>最硬的一处：双语不是「逐节对应」，而是中文单方面超集</h2></div>
+
+  <p>SKILL.md 第 37–38 行写：「This skill's authoritative guide is in English below. 中文完整手册见 <code>references/zh-CN.md</code>（与本文逐节对应）」。README 第 46 行也写「英文权威正文（含全部代码）」。</p>
+
+  <p>实测：<strong>两个文件的代码块数量都是 0</strong>，「含全部代码」是一句无法成立的描述。而中文版比英文版多出五条可执行约束，全部只存在于中文版：</p>
+
+  <pre>仅 references/zh-CN.md 含有：
+  oklch / color-mix  → 明暗主题共享语义 token，中性色微偏品牌色
+  ease-out-quart / expo → 指数曲线；避免动画化 width、top
+  44px 最小点击区 / 对比度 / 焦点可见 / 语义标签
+  字体数量控制在 2–3 种；忌两个相似的几何无衬线
+  交付前把反模式当检查清单逐条对照</pre>
+
+  <div class="finding bad">
+    <span class="tag">失效</span>
+    <h3>为什么这条最致命</h3>
+    <p>本平台的默认对话语言是中文，而技能正文只有 SKILL.md 会被默认加载，<code>references/</code> 需要模型主动去读。也就是说，<strong>在一个中文会话里，用户最可能拿到的版本恰好缺了这五条细则</strong>——包括可访问性的具体阈值和避免动画布局属性这类最容易漏、也最影响产出的内容。</p>
+    <p>技能里最有价值的原创部分，被放在了最不会被执行的位置。</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>来源：结构逐节对应上游官方技能</h2></div>
+
+  <p>与公开可查的上游 <code>anthropics/skills</code> 仓库中 <code>frontend-design</code> 的正文做章节映射，可以确认二者的骨架是同构的（本次为结构性比对，非逐字节 diff）：</p>
+
+  <div class="mapping">
+    <div><span>Design Thinking · Purpose / Tone / Constraints / Differentiation</span><span>→ Aesthetic Direction</span></div>
+    <div><span>Frontend Aesthetics · Typography</span><span>→ Typography</span></div>
+    <div><span>Frontend Aesthetics · Color &amp; Theme</span><span>→ Color &amp; Theme</span></div>
+    <div><span>Frontend Aesthetics · Motion</span><span>→ Motion</span></div>
+    <div><span>Frontend Aesthetics · Spatial Composition</span><span>→ Spatial Composition</span></div>
+    <div><span>Frontend Aesthetics · Backgrounds &amp; Visual Details</span><span>→ 核心原则 #6 Atmosphere</span></div>
+    <div><span>NEVER converge on (Space Grotesk, for example)</span><span>→ Anti-Patterns 首条</span></div>
+    <div><span>IMPORTANT: match complexity to the aesthetic vision</span><span>→ Critical Rules #1</span></div>
+  </div>
+
+  <div class="finding warn">
+    <span class="tag">风险</span>
+    <h3>这带来三个具体后果</h3>
+    <ul>
+      <li><strong>上游会更新，本地不会。</strong>上游版本已补入 critique 循环、「hero 是一篇论点」「从主题本身取材」等执行指引；本地版把这些压缩成了 5 步线性流程，<em>连 critique 环节都丢了</em>。</li>
+      <li><strong>存在理由不成立。</strong>如果平台能装官方版，一个中文压缩版凭什么留在 skills 目录里占位、还会在每次「做个页面」时参与路由竞争？</li>
+      <li><strong>唯一值得保留的原创点是「AI Slop Test」。</strong>「如果观者立刻猜出这是 AI 做的，设计就失败了」这句在上游没有，是本地版真正加上的判断标准。它值得被抬进正文，而不是埋在一句标题里。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>中文化只做了翻译，没做本地化</h2></div>
+
+  <p>这是一个面向中文用户的技能，但它在中文用户最容易踩的三个坑上完全沉默：</p>
+
+  <div class="finding bad">
+    <span class="tag">失效</span>
+    <h3>字体建议指向了一条不可达的路径</h3>
+    <p>技能要求「避免 Inter、Roboto、Arial、系统栈」，同时强调「独特字体」。但全篇没有一句关于字体从哪来。在中国大陆网络环境下，Google Fonts 不可达是常态——这意味着模型按它执行会写出<strong>在用户机器上掉回系统字体、反而比默认字体更难看</strong>的页面，而它自己还认为已经「避开了 AI 味」。这是本地化缺口里最实际的一条。</p>
+  </div>
+
+  <div class="finding warn">
+    <span class="tag">风险</span>
+    <h3>中文排版本身的约束缺失</h3>
+    <ul>
+      <li>中文没有真正的斜体，<code>font-style: italic</code> 依赖浏览器合成，等于没有——而技能通篇在讲字体个性。</li>
+      <li>中英混排的基线、标点悬挂、<code>clamp()</code> 流式字阶在中文字重下（字重档位远少于西文）的表现，均未涉及。</li>
+      <li>「模块化比例和 <code>clamp()</code> 建立层级」对拉丁字母有效，对汉字的字面密度几乎无效——汉字在同样字号下视觉重量约为拉丁字母的两倍，字阶要重排。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>路由与打包的具体缺陷</h2></div>
+
+  <div class="finding bad">
+    <span class="tag">失效</span>
+    <h3>description 无排除项，且触发词过宽</h3>
+    <p>当前 description 长 774 字符 / 110 词，把用途、方法、交付物、触发词全塞进路由面，触发词里包含裸的 <code>CSS</code>、<code>React</code>、<code>landing page</code>。上游版本明确写了 <em>When not to use: backend code, non-visual logic, simple single-file artifacts</em>，本地版把这一段整节丢了。</p>
+    <p>后果是「修一下这个组件的样式」和「写个后端接口，顺带做张图」都会命中，而它们大概率不该走这套美学流程。</p>
+  </div>
+
+  <div class="finding warn">
+    <span class="tag">风险</span>
+    <h3>同一段文案写了四遍</h3>
+    <p><code>description</code>（frontmatter）、<code>description_zh</code>、<code>description_en</code>、<code>_meta.json</code> 的 <code>description</code> 字段——同一份路由文案四个副本，任何一次修改都可能只改到其中一处。这是典型的元数据漂移温床。</p>
+  </div>
+
+  <div class="finding warn">
+    <span class="tag">风险</span>
+    <h3>README 里有两处事实错误</h3>
+    <pre>README.md:21-   1. … / 3. … / 4. …     ← 编号从 1 跳到 3，缺第 2 步
+README.md:46   SKILL.md 英文权威正文（含全部代码）← 实测代码块数为 0
+README.md:22   references/zh-CN.md（与英文正文逐节对应）← 实测中文版为超集，非对应</pre>
+    <p>README 整体还有更根本的问题：<strong>平台不消费它，模型也不会读它</strong>。它的内容是 SKILL.md 的子集复述，属于资源边界意义上典型的装饰性文件。</p>
+  </div>
+
+  <div class="finding good">
+    <span class="tag">通过</span>
+    <h3>值得肯定的部分</h3>
+    <ul>
+      <li>SKILL.md 控制在 5.6 KB，正文骨架清晰，「不要什么」写得比「要什么」更有约束力，这是对的。</li>
+      <li>速查表（维度 / 要做 / 避免）是全篇最实用的一块，交付前可直接对照。</li>
+      <li>frontmatter 字段规范，双语 display_name、tags、version、author 齐全，符合 marketplace 分发要求。</li>
+      <li>没有堆砌空目录——没有 scripts/、evals/、reports/ 空壳。这一点比多数技能干净。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>下一步：三个动作，按这个顺序</h2></div>
+
+  <div class="action">
+    <span class="action-num">1</span>
+    <div class="action-body">
+      <h3>先止血：把细则搬回会被加载的地方</h3>
+      <p>两条路选一条，别维持现状：</p>
+      <ul>
+        <li><strong>省事版</strong>：把 <code>zh-CN.md</code> 提为权威正文，SKILL.md 只留 frontmatter + 语言路由 + 指向 references。中文会话零成本，且 description 可以从 774 字符砍到 300 以内。</li>
+        <li><strong>保守版</strong>：保持英文权威，但把 <code>oklch</code>、缓动曲线、44px、字体数量控制、交付前清单五条回填进英文正文，并改掉「与本文逐节对应」这句不实描述。</li>
+      </ul>
+      <p>顺手：删掉 README（或只保留分发需要的字段说明），修掉编号断裂和「含全部代码」。</p>
+      <div class="do">验收：中文会话跑一次，无 references 介入也应拿到缓动曲线与点击区阈值</div>
+    </div>
+  </div>
+
+  <div class="action">
+    <span class="action-num">2</span>
+    <div class="action-body">
+      <h3>再补路由边界：加排除项，收窄触发词</h3>
+      <ul>
+        <li>description 删掉裸 <code>CSS</code>、<code>React</code>，改为 <code>build a landing page</code>、<code>design a settings panel</code> 这类动宾结构。</li>
+        <li>加 exclusions：<em>Do not use for backend logic, bug fixes inside an existing codebase, or when the user must match an existing design system pixel-for-pixel.</em></li>
+        <li>四份同源文案收敛为一处（frontmatter 为唯一源，<code>_meta.json</code> 由打包生成）。</li>
+      </ul>
+      <div class="do">验收：至少补一组 trigger 用例，含 3 条应当被拒绝的近邻请求</div>
+    </div>
+  </div>
+
+  <div class="action">
+    <span class="action-num">3</span>
+    <div class="action-body">
+      <h3>最后做去留决策：换掉，还是立成中文特化版</h3>
+      <ul>
+        <li><strong>方案 A（推荐）</strong>：换成官方 <code>anthropics/skills@frontend-design</code>，本地只保留一层高质量 zh-CN 翻译。上游有 critique 环节、主题取材指引，且会自动更新。</li>
+        <li><strong>方案 B</strong>：把 zxh 版立为<em>中文场景特化版</em>，补上真正缺的增量——字体来源与国内可达性方案（自托管 / 系统字体栈 / 中文 webfont 子集化）、中文排版规则（字阶重排、无斜体、混排基线）、微信与小程序生态约束。做成了才值得留；做不成就是纯劣化版。</li>
+      </ul>
+      <div class="do">验收：能一句话说清「它比官方版多解决了什么」。说不清就执行方案 A。</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>评审对象：zxh-wb-frontend-design v1.0.0</span>
+  <span>判据来源：yao-meta-skill（方法 / 资源边界 / 风险分级门/ 产出视觉质量）</span>
+</footer>
+
+</body>
+</html>

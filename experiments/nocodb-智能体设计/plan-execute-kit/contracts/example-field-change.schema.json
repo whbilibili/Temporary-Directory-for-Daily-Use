@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "example-field-change/1.0",
+  "type": "object",
+  "properties": {
+    "target_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "long-text"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "additionalProperties": false
+    },
+    "on_existing": {
+      "enum": [
+        "verify-or-stop"
+      ]
+    }
+  },
+  "required": [
+    "target_ref",
+    "field",
+    "on_existing"
+  ],
+  "additionalProperties": false
+}

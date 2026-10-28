@@ -10,13 +10,13 @@
 👉 **从这里开始**：`projects/harness-engineering-example/README.md`
 
 ### 📚 我想深度学习（1-2 小时）
-👉 **从这里开始**：`research/2026-04-20-harness-engineering-实战指南.md`
+👉 **从这里开始**：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md`
 
 ### 💻 我想看代码实现（30 分钟）
 👉 **从这里开始**：`projects/harness-engineering-example/src/agent-config.js`
 
 ### 🚀 我想立即应用（1-2 周）
-👉 **从这里开始**：`research/2026-04-20-harness-engineering-实战指南.md` 的第四部分
+👉 **从这里开始**：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md` 的第四部分
 
 ---
 
@@ -292,8 +292,8 @@
 
 ### 本项目文档
 - 导航：`README-harness-engineering.md`（本文件）
-- 实战指南：`research/2026-04-20-harness-engineering-实战指南.md`
-- 产物总结：`research/2026-04-20-harness-engineering-产物总结.md`
+- 实战指南：`research/harness-engineering/2026-04-20-harness-engineering-实战指南.md`
+- 产物总结：`research/harness-engineering/2026-04-20-harness-engineering-产物总结.md`
 - 示例项目：`projects/harness-engineering-example/`
 - 产物清单：`inbox/2026-04-20-harness-engineering-产物清单.md`
 

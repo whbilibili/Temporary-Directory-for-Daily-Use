@@ -1,0 +1,24 @@
+# 复制为eval.local.toml，再填入真实密钥。只需填写一次，以后运行 ./run_eval.sh。
+# 同厂商、同Key时只填这一处；不要把真实Key放入本示例文件。
+[api]
+base_url = "https://YOUR-GATEWAY.example/v1"
+api_key = "YOUR_API_KEY"
+
+[candidate]
+model = "gpt-6.1-sol"
+temperature = 0
+max_tokens = 2048
+timeout_s = 90
+
+[judge]
+model = "gpt-6-sol"
+temperature = 0
+max_tokens = 3072
+timeout_s = 90
+# 若裁判使用不同连接，可在本节单独写base_url和api_key覆盖公共配置。
+
+[evaluation]
+dataset = "smoke" # smoke=5条；development=150条；holdout=300条；all=450条
+repeat = 1
+concurrency = 1
+knowledge_mode = "preloaded"

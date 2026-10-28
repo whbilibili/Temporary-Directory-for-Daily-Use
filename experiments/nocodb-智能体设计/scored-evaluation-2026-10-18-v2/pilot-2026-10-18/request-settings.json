@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "purpose": "pipeline_pilot_not_candidate_selection",
+    "split": "dev",
+    "case_ids": [
+      "NC-001-01",
+      "NC-014-02",
+      "NC-021-01"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "max_requests": 24,
+    "max_transport_retries": 1,
+    "task_timeout_s": 300,
+    "max_output_tokens_per_task": 32768,
+    "judge_cost_separate": true,
+    "allow_real_business_writes": false
+  },
+  "models": {
+    "candidate-1": {
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-v4-pro",
+      "max_tokens": 16384,
+      "timeout_s": 180,
+      "max_steps": 20,
+      "role": "candidate",
+      "api_type": "chat_completions",
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high",
+      "stream": true
+    },
+    "judge": {
+      "base_url": "https://api.codexzh.com/v1",
+      "model": "gpt-6.1-sol",
+      "timeout_s": 180,
+      "max_steps": 1,
+      "role": "judge",
+      "api_type": "responses",
+      "max_output_tokens": 8192,
+      "reasoning": {
+        "effort": "medium"
+      },
+      "stream": true,
+      "store": false
+    }
+  }
+}

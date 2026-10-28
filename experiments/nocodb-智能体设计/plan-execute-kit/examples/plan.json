@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "kind": "task_plan",
+  "plan_id": "plan-demo",
+  "revision": 1,
+  "supersedes": null,
+  "title": "为缺陷表增加修复说明",
+  "goal": "支持记录缺陷修复过程",
+  "scope": {
+    "environment_ref": "demo-environment",
+    "target_refs": [
+      "defects-table"
+    ],
+    "allowed_changes": [
+      "仅新增一个名为修复说明的可空长文本字段"
+    ],
+    "preserve": [
+      "现有字段及其属性",
+      "现有记录及其关联"
+    ]
+  },
+  "context_refs": [
+    {
+      "ref_id": "demo-environment",
+      "kind": "resource",
+      "locator": "fixture://environment",
+      "version": "1",
+      "content_hash": null,
+      "summary": "虚构测试环境，不连接真实实例"
+    },
+    {
+      "ref_id": "defects-table",
+      "kind": "resource",
+      "locator": "fixture://tables/table-demo",
+      "version": "1",
+      "content_hash": null,
+      "summary": "缺陷表，虚构 ID table-demo"
+    },
+    {
+      "ref_id": "field-snapshot",
+      "kind": "snapshot",
+      "locator": "fixture://snapshots/before.json",
+      "version": "1",
+      "content_hash": "sha256:44b7bc9c46c8aa00ef498bc60b73f211025fd14cd3588ead430dc0e08a6a9dba",
+      "summary": "创建前结构快照，不含修复说明字段"
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption_id": "a1",
+      "statement": "修复说明允许为空"
+    }
+  ],
+  "open_questions": [],
+  "steps": [
+    {
+      "step_id": "s1",
+      "title": "新增修复说明字段",
+      "intent": "在缺陷表添加修复说明，已存在时核对规格，不覆盖",
+      "depends_on": [],
+      "input_refs": [
+        "defects-table"
+      ],
+      "context_refs": [
+        "field-snapshot"
+      ],
+      "spec": {
+        "schema_ref": "example-field-change/1.0",
+        "data": {
+          "target_ref": "defects-table",
+          "field": {
+            "name": "修复说明",
+            "type": "long-text",
+            "required": false
+          },
+          "on_existing": "verify-or-stop"
+        }
+      },
+      "effect": "create",
+      "target_refs": [
+        "defects-table"
+      ],
+      "selection": null,
+      "preserve": [
+        "现有字段和记录"
+      ],
+      "preconditions": [
+        "目标环境及表 ID 已核实",
+        "当前结构与已确认改动兼容"
+      ],
+      "outputs": [
+        {
+          "ref_id": "repair-field",
+          "description": "新增或已核实符合规格的修复说明字段"
+        }
+      ],
+      "acceptance": [
+        {
+          "check_id": "c1",
+          "assertion": "字段名称为修复说明，类型为长文本且允许为空",
+          "method": "读取字段元数据并对照规格"
+        }
+      ],
+      "confirmation": "plan"
+    }
+  ],
+  "acceptance": [
+    {
+      "check_id": "final1",
+      "assertion": "仅新增预期字段，现有结构、记录和关联未被修改",
+      "method": "前后结构对照、操作日志及记录未变更证据"
+    }
+  ],
+  "change_summary": []
+}

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bots 权限治理台 · 交互原型</title>
+  <style>
+    :root {
+      --ink: #11231f;
+      --ink-soft: #47635b;
+      --paper: #f3f0e8;
+      --panel: rgba(255, 255, 251, 0.86);
+      --panel-solid: #fffefa;
+      --line: #d8d8cc;
+      --green: #0d795d;
+      --green-dark: #095846;
+      --green-soft: #dff0e8;
+      --lime: #c9f36d;
+      --amber: #d98524;
+      --amber-soft: #fff0d9;
+      --red: #b33b32;
+      --red-soft: #fbe8e5;
+      --blue: #315c8a;
+      --blue-soft: #e6eef8;
+      --shadow: 0 18px 44px rgba(20, 47, 40, 0.09);
+      --radius: 16px;
+      --sans: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 78% -10%, rgba(201, 243, 109, 0.28), transparent 30%),
+        radial-gradient(circle at 0% 60%, rgba(13, 121, 93, 0.10), transparent 26%),
+        var(--paper);
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      z-index: 20;
+      mix-blend-mode: multiply;
+    }
+
+    button, select, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .app { min-height: 100vh; position: relative; z-index: 1; }
+
+    .topbar {
+      height: 74px;
+      display: grid;
+      grid-template-columns: 280px 1fr auto;
+      align-items: center;
+      padding: 0 28px;
+      background: rgba(17, 35, 31, 0.96);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      color: var(--ink); background: var(--lime);
+      font-weight: 900; letter-spacing: -1px;
+      transform: rotate(-3deg);
+      box-shadow: 0 0 0 4px rgba(201,243,109,.11);
+    }
+    .brand-title { font-family: var(--serif); font-size: 19px; letter-spacing: .04em; }
+    .brand-sub { font-size: 10px; color: #9eb4ad; letter-spacing: .14em; margin-top: 2px; }
+    .topnav { display: flex; justify-content: center; gap: 6px; }
+    .topnav button {
+      border: 0; background: transparent; color: #a9bbb6;
+      padding: 10px 16px; border-radius: 999px; cursor: pointer;
+      transition: .2s ease;
+    }
+    .topnav button:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .topnav button.active { color: var(--ink); background: var(--lime); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #b8cac4; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px rgba(201,243,109,.10); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #25473e; color: #e8f4ef; font-weight: 700; }
+
+    .hero {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 34px 30px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+    }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 7px 0 8px; font-family: var(--serif); font-size: clamp(29px, 3vw, 48px); font-weight: 700; letter-spacing: -.035em; }
+    .hero p { margin: 0; max-width: 780px; color: var(--ink-soft); line-height: 1.8; font-size: 14px; }
+    .model-switch {
+      background: var(--ink); padding: 5px; border-radius: 14px; display: flex; gap: 4px;
+      box-shadow: var(--shadow);
+    }
+    .model-switch button {
+      border: 0; cursor: pointer; border-radius: 10px; padding: 11px 15px;
+      background: transparent; color: #9db1aa; transition: .2s ease;
+    }
+    .model-switch button.active { background: var(--panel-solid); color: var(--ink); font-weight: 800; }
+
+    .main {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0 30px 60px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .rule-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .rule-item { padding: 15px 16px; border-right: 1px solid var(--line); min-height: 84px; }
+    .rule-item:last-child { border-right: 0; }
+    .rule-no { font-family: var(--serif); font-size: 23px; color: var(--green); float: left; margin-right: 10px; line-height: 1; }
+    .rule-item strong { display: block; font-size: 12px; margin-bottom: 6px; }
+    .rule-item span { display: block; color: var(--ink-soft); font-size: 11px; line-height: 1.55; }
+    .rule-item.exception-rule { background: var(--amber-soft); }
+    .rule-item.exception-rule .rule-no { color: var(--amber); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 340px;
+      gap: 16px;
+      min-height: 690px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+    .panel-head { padding: 18px 18px 14px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { font-family: var(--serif); margin: 0; font-size: 17px; }
+    .panel-head p { color: var(--ink-soft); font-size: 11px; margin: 5px 0 0; line-height: 1.5; }
+
+    .tree { padding: 12px 10px 16px; }
+    .tree-row {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 10px 10px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; gap: 9px; font-size: 12px; transition: .18s;
+    }
+    .tree-row:hover { background: #eceee7; }
+    .tree-row.active { background: var(--green-soft); color: var(--green-dark); font-weight: 800; }
+    .tree-row.child { padding-left: 30px; }
+    .tree-row.grandchild { padding-left: 48px; }
+    .tree-icon { width: 25px; height: 25px; border-radius: 8px; background: #eceae0; display: grid; place-items: center; flex: 0 0 auto; }
+    .tree-row.active .tree-icon { background: var(--green); color: #fff; }
+    .tree-meta { display: block; color: #87948f; font-size: 9px; margin-top: 2px; font-weight: 500; }
+    .tree-divider { height: 1px; background: var(--line); margin: 10px 10px; }
+    .scenario-title { padding: 4px 10px 6px; font-size: 10px; color: #7c8b85; letter-spacing: .12em; font-weight: 800; }
+    .scenario-button {
+      width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+      border-radius: 10px; padding: 9px 10px; cursor: pointer; margin-bottom: 3px;
+    }
+    .scenario-button:hover { background: #f0eee7; }
+    .scenario-button.active { border-color: #b9d5ca; background: #f1faf6; }
+    .scenario-button strong { display: block; font-size: 11px; }
+    .scenario-button span { color: var(--ink-soft); font-size: 9px; }
+
+    .content-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+    }
+    .crumb { font-size: 10px; color: var(--ink-soft); margin-bottom: 6px; }
+    .content-title { display: flex; align-items: center; gap: 10px; }
+    .content-title h2 { margin: 0; font-family: var(--serif); font-size: 21px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; }
+    .tag.inherit { background: var(--blue-soft); color: var(--blue); }
+    .tag.override { background: var(--amber-soft); color: #9b5c17; }
+    .tag.custom { background: #eee8f6; color: #634888; }
+    .button-row { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line); background: var(--panel-solid); border-radius: 10px;
+      padding: 9px 12px; cursor: pointer; font-size: 11px; font-weight: 700; transition: .18s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(15,54,43,.10); }
+    .btn.primary { color: #fff; background: var(--green); border-color: var(--green); }
+    .btn.ghost { background: transparent; }
+    .btn.danger { color: var(--red); border-color: #e8bcb8; background: #fff7f5; }
+    .btn.small { padding: 6px 9px; font-size: 10px; }
+    .more-wrap { position: relative; }
+    .more-menu {
+      position: absolute; right: 0; top: 40px; width: 230px; background: #fff;
+      border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 38px rgba(16,40,34,.16);
+      padding: 7px; display: none; z-index: 8;
+    }
+    .more-menu.open { display: block; animation: rise .2s ease; }
+    .more-menu button { width: 100%; border: 0; background: transparent; padding: 10px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 11px; }
+    .more-menu button:hover { background: #f3f3ed; }
+    .more-menu button.exception-entry { color: #9b5c17; }
+    .more-menu small { display: block; color: #8b9692; margin-top: 3px; }
+
+    .model-note {
+      margin: 14px 18px 0; padding: 12px 14px; border: 1px dashed #b9c8c3;
+      background: rgba(236,243,240,.65); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .model-note strong { font-size: 11px; }
+    .model-note span { font-size: 10px; color: var(--ink-soft); }
+
+    .member-list { padding: 12px 18px 20px; }
+    .member-head, .member-row {
+      display: grid;
+      grid-template-columns: minmax(155px, 1.25fr) minmax(110px, .9fr) minmax(160px, 1.2fr) 110px 42px;
+      align-items: center; gap: 10px;
+    }
+    .member-head { padding: 8px 10px; color: #7d8a85; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .member-row {
+      padding: 13px 10px; border-top: 1px solid #e3e3da; cursor: pointer; border-radius: 10px; transition: .16s;
+    }
+    .member-row:hover { background: rgba(240,242,236,.76); }
+    .member-row.selected { background: #f0f8f4; box-shadow: inset 3px 0 var(--green); }
+    .person { display: flex; align-items: center; gap: 10px; }
+    .person-avatar { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px; }
+    .person strong { display: block; font-size: 11px; }
+    .person small { color: #85918d; font-size: 9px; }
+    .source-stack { display: flex; flex-wrap: wrap; gap: 4px; }
+    .source-pill { padding: 4px 6px; border-radius: 6px; background: #ebece6; font-size: 9px; color: #53655f; }
+    .role-cell strong { display: block; font-size: 11px; }
+    .role-cell small { display: block; color: #88938f; font-size: 9px; margin-top: 3px; }
+    .effect-chip { display: inline-flex; padding: 6px 8px; border-radius: 8px; font-size: 10px; background: var(--green-soft); color: var(--green-dark); font-weight: 800; }
+    .effect-chip.read { background: var(--blue-soft); color: var(--blue); }
+    .effect-chip.none { background: var(--red-soft); color: var(--red); }
+    .row-more { border: 0; background: transparent; font-size: 17px; cursor: pointer; color: #83918c; }
+
+    .side-panel { display: flex; flex-direction: column; }
+    .explain { padding: 18px; }
+    .focus-user { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .focus-user .person-avatar { width: 42px; height: 42px; }
+    .focus-user h3 { margin: 0 0 3px; font-family: var(--serif); font-size: 17px; }
+    .focus-user p { margin: 0; color: var(--ink-soft); font-size: 9px; }
+    .result-box { background: var(--ink); color: #fff; border-radius: 14px; padding: 15px; position: relative; overflow: hidden; }
+    .result-box::after { content: ""; position: absolute; width: 100px; height: 100px; background: var(--lime); opacity: .12; border-radius: 50%; right: -38px; top: -48px; }
+    .result-label { color: #9fb5ae; font-size: 9px; letter-spacing: .12em; }
+    .result-role { font-family: var(--serif); font-size: 25px; margin: 6px 0 10px; }
+    .permission-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+    .permission-dot { padding: 4px 7px; background: rgba(255,255,255,.09); border-radius: 7px; font-size: 9px; color: #dbe8e3; }
+    .permission-dot.on { background: var(--lime); color: var(--ink); font-weight: 800; }
+
+    .calc { margin-top: 16px; }
+    .calc-title { font-size: 10px; font-weight: 800; letter-spacing: .1em; color: #6e817a; margin-bottom: 10px; }
+    .calc-step { display: grid; grid-template-columns: 25px 1fr; gap: 9px; position: relative; padding-bottom: 13px; }
+    .calc-step:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 25px; bottom: 0; width: 1px; background: #cfd7d3; }
+    .step-no { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid #bfcac6; border-radius: 50%; font-size: 9px; background: var(--panel-solid); z-index: 1; }
+    .calc-step.active .step-no { background: var(--green); border-color: var(--green); color: #fff; }
+    .calc-step.warning .step-no { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .step-copy strong { display: block; font-size: 10px; }
+    .step-copy span { display: block; color: var(--ink-soft); font-size: 9px; line-height: 1.5; margin-top: 2px; }
+    .boundary-note { margin-top: auto; padding: 14px 18px 18px; border-top: 1px solid var(--line); background: rgba(255,240,217,.55); }
+    .boundary-note strong { font-size: 10px; display: block; color: #89501a; }
+    .boundary-note p { font-size: 9px; color: #765f47; line-height: 1.55; margin: 5px 0 0; }
+
+    .flow-section, .boundary-section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+    .section-intro { max-width: 760px; }
+    .section-intro h2 { font-family: var(--serif); font-size: 28px; margin: 0 0 8px; }
+    .section-intro p { margin: 0; color: var(--ink-soft); line-height: 1.7; font-size: 13px; }
+    .flow-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 25px; }
+    .flow-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--panel-solid); position: relative; min-height: 180px; }
+    .flow-card::after { content: "→"; position: absolute; right: -20px; top: 48%; color: var(--green); font-size: 18px; z-index: 2; }
+    .flow-card:last-child::after { display: none; }
+    .flow-index { font-family: var(--serif); font-size: 30px; color: var(--green); }
+    .flow-card h3 { font-size: 12px; margin: 5px 0 8px; }
+    .flow-card p { font-size: 10px; color: var(--ink-soft); line-height: 1.6; }
+    .flow-card.exception { border-color: #ecc28f; background: var(--amber-soft); }
+    .flow-card.exception .flow-index { color: var(--amber); }
+    .flow-demo { margin-top: 22px; padding: 18px; border-radius: 14px; background: #edf2ef; display: grid; grid-template-columns: 1fr 50px 1fr; align-items: center; gap: 14px; }
+    .flow-demo h3 { font-family: var(--serif); margin: 0 0 7px; }
+    .flow-demo p { margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.6; }
+    .flow-arrow { text-align: center; font-size: 28px; color: var(--green); }
+
+    .boundary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+    .boundary-card { padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid); }
+    .boundary-card h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 19px; }
+    .boundary-card p { color: var(--ink-soft); font-size: 11px; line-height: 1.7; }
+    .boundary-card.good { border-top: 5px solid var(--green); }
+    .boundary-card.avoid { border-top: 5px solid var(--red); }
+    .checklist { list-style: none; padding: 0; margin: 14px 0 0; }
+    .checklist li { display: flex; gap: 9px; padding: 9px 0; border-top: 1px solid #e5e4da; font-size: 10px; line-height: 1.5; }
+    .checklist i { font-style: normal; color: var(--green); font-weight: 900; }
+    .checklist.avoid i { color: var(--red); }
+
+    .overlay { position: fixed; inset: 0; background: rgba(8,22,18,.42); backdrop-filter: blur(4px); display: none; z-index: 30; }
+    .overlay.open { display: block; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; } }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: min(510px, 94vw); height: 100vh;
+      background: #fffefa; z-index: 31; transform: translateX(102%); transition: transform .28s cubic-bezier(.22,.8,.27,1);
+      box-shadow: -18px 0 60px rgba(10,31,25,.20); display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: none; }
+    .drawer-head { padding: 24px 25px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+    .drawer-head h2 { font-family: var(--serif); margin: 0; font-size: 23px; }
+    .drawer-head p { margin: 6px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.6; }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+    .drawer-body { padding: 21px 25px; overflow: auto; flex: 1; }
+    .drawer-foot { padding: 15px 25px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: #f7f5ef; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 10px; font-weight: 800; margin-bottom: 7px; }
+    .field select, .field input, .field textarea { width: 100%; border: 1px solid #cfd1c7; border-radius: 10px; padding: 10px 11px; background: #fff; outline: none; }
+    .field select:focus, .field input:focus, .field textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(13,121,93,.10); }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-card { border: 1px solid var(--line); border-radius: 11px; padding: 12px; cursor: pointer; transition: .18s; }
+    .choice-card:hover { border-color: #9cbcaf; }
+    .choice-card.selected { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+    .choice-card.deny.selected { border-color: var(--red); background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--red); }
+    .choice-card strong { display: block; font-size: 11px; }
+    .choice-card small { display: block; color: var(--ink-soft); font-size: 9px; margin-top: 4px; line-height: 1.45; }
+    .impact { border: 1px solid #ebc28e; background: var(--amber-soft); border-radius: 12px; padding: 13px; margin-top: 16px; }
+    .impact strong { color: #8b5417; font-size: 10px; }
+    .impact p { margin: 5px 0 0; color: #765e42; font-size: 9px; line-height: 1.55; }
+    .guardrail { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border-radius: 11px; background: #f0f2ed; margin-bottom: 18px; }
+    .guardrail strong { font-size: 10px; display: block; }
+    .guardrail span { font-size: 9px; color: var(--ink-soft); line-height: 1.5; display: block; margin-top: 3px; }
+    .permission-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .permission-check { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); padding: 9px; border-radius: 9px; font-size: 10px; background: #fff; }
+    .permission-check input { accent-color: var(--green); }
+
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 16px 36px rgba(5,23,18,.25); font-size: 11px; opacity: 0; pointer-events: none; transition: .25s; z-index: 50; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1160px) {
+      .workspace { grid-template-columns: 220px 1fr; }
+      .side-panel { grid-column: 1 / -1; min-height: 0; }
+      .rule-strip { grid-template-columns: repeat(3, 1fr); }
+      .rule-item:nth-child(3) { border-right: 0; }
+      .flow-map { grid-template-columns: repeat(3, 1fr); }
+      .flow-card::after { display: none; }
+    }
+    @media (max-width: 760px) {
+      .topbar { grid-template-columns: 1fr auto; height: auto; padding: 13px 16px; }
+      .topnav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; justify-content: flex-start; margin-top: 10px; }
+      .top-actions span { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 26px 15px 18px; }
+      .main { padding: 0 15px 40px; }
+      .rule-strip { grid-template-columns: 1fr; }
+      .rule-item { border-right: 0; border-bottom: 1px solid var(--line); }
+      .workspace { grid-template-columns: 1fr; }
+      .tree-panel { max-height: 400px; }
+      .content-head { align-items: flex-start; gap: 12px; }
+      .member-head { display: none; }
+      .member-row { grid-template-columns: 1fr auto; }
+      .member-row > *:nth-child(2), .member-row > *:nth-child(3) { grid-column: 1 / -1; }
+      .member-row > *:nth-child(4) { grid-column: 2; grid-row: 1; }
+      .member-row > *:nth-child(5) { display: none; }
+      .flow-map, .boundary-grid { grid-template-columns: 1fr; }
+      .flow-demo { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div>
+          <div class="brand-title">Bots 权限治理台</div>
+          <div class="brand-sub">ACCESS GOVERNANCE LAB</div>
+        </div>
+      </div>
+      <nav class="topnav" aria-label="页面导航">
+        <button class="active" data-view="console">规则演示</button>
+        <button data-view="flow">操作路径</button>
+        <button data-view="boundary">产品边界</button>
+      </nav>
+      <div class="top-actions"><i class="live-dot"></i><span>策略已同步</span><div class="avatar">王</div></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Permission explainability prototype</div>
+        <h1>每一项权限，都说得清从哪里来</h1>
+        <p>通过父子资源继承、多个组织授权和个人普通授权完成绝大多数协作；仅在明确的降权或禁止访问场景中，使用受控的“个人权限例外”。</p>
+      </div>
+      <div class="model-switch" aria-label="角色体系切换">
+        <button class="active" data-model="fixed">固定角色体系</button>
+        <button data-model="custom">自定义角色体系</button>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="view active" id="view-console">
+        <div class="rule-strip">
+          <div class="rule-item"><b class="rule-no">01</b><strong>同一主体就近覆盖</strong><span>子资源明确设置后，覆盖该主体的父级继承。</span></div>
+          <div class="rule-item"><b class="rule-no">02</b><strong>多个组织权限合并</strong><span>分别计算最近配置，再合并权限点。</span></div>
+          <div class="rule-item"><b class="rule-no">03</b><strong>普通授权只做加法</strong><span>个人与组织默认取并集，不意外降权。</span></div>
+          <div class="rule-item"><b class="rule-no">04</b><strong>移除后重新计算</strong><span>没有其他来源时，结果才是无权限。</span></div>
+          <div class="rule-item exception-rule"><b class="rule-no">05</b><strong>例外只处理少数情况</strong><span>用于明确降权或禁止访问，要求原因和期限。</span></div>
+        </div>
+
+        <div class="workspace">
+          <aside class="panel tree-panel">
+            <div class="panel-head"><h2>资源与场景</h2><p>选择资源，观察继承路径如何变化</p></div>
+            <div class="tree" id="resource-tree"></div>
+          </aside>
+
+          <section class="panel content-panel">
+            <div class="content-head">
+              <div>
+                <div class="crumb" id="crumb">质效技术部 / 产品研发管理</div>
+                <div class="content-title"><h2 id="resource-title">研发任务</h2><span class="tag inherit" id="resource-tag">继承父级</span></div>
+              </div>
+              <div class="button-row">
+                <button class="btn primary" id="open-grant">＋ 添加普通授权</button>
+                <div class="more-wrap">
+                  <button class="btn" id="more-button">更多 ···</button>
+                  <div class="more-menu" id="more-menu">
+                    <button id="open-custom-role">管理自定义角色<small>仅在自定义角色体系中可用</small></button>
+                    <button id="remove-direct">移除当前直接授权<small>会重新计算其他来源</small></button>
+                    <button id="restore-inherit">恢复父级继承<small>删除当前资源的覆盖配置</small></button>
+                    <button class="exception-entry" id="open-exception">设置个人权限例外<small>仅用于降权或禁止访问</small></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="model-note">
+              <div><strong id="model-note-title">固定角色：按角色层级展示</strong><br><span id="model-note-copy">所有者 ＞ 管理员 ＞ 可编辑 ＞ 查看与使用；底层仍是权限点合并。</span></div>
+              <button class="btn small ghost" id="show-rule">查看计算规则</button>
+            </div>
+
+            <div class="member-list">
+              <div class="member-head"><span>成员 / 组织</span><span>所属组织</span><span>权限来源</span><span>最终权限</span><span></span></div>
+              <div id="member-rows"></div>
+            </div>
+          </section>
+
+          <aside class="panel side-panel">
+            <div class="panel-head"><h2>为什么是这个权限？</h2><p>对当前选中成员逐步解释计算过程</p></div>
+            <div class="explain" id="explain-panel"></div>
+            <div class="boundary-note"><strong>产品边界 · 例外不是快捷授权</strong><p>入口收纳在“更多”中；只允许对已有组织授权的成员使用，并要求填写原因、期限和影响确认。</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-flow">
+        <div class="flow-section">
+          <div class="section-intro"><div class="eyebrow">Operation journey</div><h2>先完成团队授权，再处理个别例外</h2><p>主流程始终围绕组织和空间展开。系统只有在管理员明确发现“某个人需要区别于所有组织”时，才引导进入个人权限例外。</p></div>
+          <div class="flow-map">
+            <div class="flow-card"><div class="flow-index">01</div><h3>建立组织与角色</h3><p>产品组、项目组、外部协作组分别配置稳定的职责角色。</p></div>
+            <div class="flow-card"><div class="flow-index">02</div><h3>在父资源批量授权</h3><p>文件夹、空间或智能体目录统一授权，子资源默认继承。</p></div>
+            <div class="flow-card"><div class="flow-index">03</div><h3>子资源就近调整</h3><p>同一组织在敏感子资源上可被单独设置，覆盖其父级继承。</p></div>
+            <div class="flow-card"><div class="flow-index">04</div><h3>合并多个来源</h3><p>用户属于多个组织时，分别解析最近配置后取权限并集。</p></div>
+            <div class="flow-card exception"><div class="flow-index">05</div><h3>必要时设置个人例外</h3><p>只有降权或禁止访问无法通过组织调整解决时才使用。</p></div>
+          </div>
+          <div class="flow-demo">
+            <div><h3>常规问题：给 12 位产品成员编辑权限</h3><p>正确路径：在“产品组”或父文件夹完成一次组织授权，自动覆盖新成员和后续子资源。</p></div>
+            <div class="flow-arrow">→</div>
+            <div><h3>例外问题：仅限制 1 位外部协作成员</h3><p>受控路径：进入更多操作，设置个人例外，填写原因与失效时间，并展示最终影响。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-boundary">
+        <div class="boundary-section">
+          <div class="section-intro"><div class="eyebrow">Product guardrails</div><h2>权限治理的边界，比功能数量更重要</h2><p>个人例外是安全阀，而不是另一套权限系统。通过入口、适用条件、审计和恢复能力，防止它变成日常授权的首选路径。</p></div>
+          <div class="boundary-grid">
+            <div class="boundary-card good"><h3>应该支持</h3><p>覆盖真实的低频高风险场景，并保证结果可解释、可恢复。</p><ul class="checklist"><li><i>✓</i><span>固定角色和自定义角色统一按权限点计算</span></li><li><i>✓</i><span>明确展示直接授权、组织授权、继承来源与最终权限</span></li><li><i>✓</i><span>个人例外只提供独立角色、无权限和恢复组织权限</span></li><li><i>✓</i><span>要求原因、期限、影响确认和完整审计记录</span></li><li><i>✓</i><span>统计例外使用率；高频出现时推动组织模型治理</span></li></ul></div>
+            <div class="boundary-card avoid"><h3>不应该支持</h3><p>避免把低频能力做成绕过组织治理的捷径。</p><ul class="checklist avoid"><li><i>×</i><span>把个人例外放在“添加成员”的主按钮旁并列展示</span></li><li><i>×</i><span>允许用例外批量给大量个人增加权限</span></li><li><i>×</i><span>用“删除记录”冒充持续生效的禁止访问</span></li><li><i>×</i><span>隐藏权限来源，只展示一个无法解释的最终角色</span></li><li><i>×</i><span>不设失效时间，让临时例外永久沉淀</span></li></ul></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head"><div><h2 id="drawer-title">添加普通授权</h2><p id="drawer-subtitle">通过组织或成员补充权限；普通授权只增加，不降低已有权限。</p></div><button class="close-btn" id="close-drawer">×</button></div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot"><button class="btn" id="cancel-drawer">取消</button><button class="btn primary" id="save-drawer">确认添加</button></div>
+  </aside>
+  <div class="toast" id="toast">设置已保存</div>
+
+  <script>
+    const permissions = [
+      { id: 'view', label: '查看' }, { id: 'use', label: '使用' },
+      { id: 'edit', label: '编辑' }, { id: 'publish', label: '发布' },
+      { id: 'manage', label: '管理权限' }, { id: 'audit', label: '查看审计' },
+      { id: 'cost', label: '查看成本' }
+    ];
+
+    const fixedRoles = {
+      '所有者': ['view','use','edit','publish','manage','audit','cost'],
+      '管理员': ['view','use','edit','publish','manage','audit','cost'],
+      '可编辑': ['view','use','edit','publish'],
+      '查看与使用': ['view','use'],
+      '无权限': []
+    };
+
+    const customRoles = {
+      '内容维护者': ['view','use','edit','publish'],
+      '成本观察员': ['view','audit','cost'],
+      '知识库管理员': ['view','use','edit','manage'],
+      '体验测试员': ['view','use','audit'],
+      '无权限': []
+    };
+
+    const resources = [
+      { id: 'root', name: '质效技术部', type: '租户', level: 0, icon: '◇' },
+      { id: 'space', name: '产品研发管理', type: '空间文件夹', level: 1, icon: '▰' },
+      { id: 'task', name: '研发任务', type: '数据表', level: 2, icon: '▦' },
+      { id: 'agent', name: '需求评审智能体', type: '智能体', level: 2, icon: '✦' },
+      { id: 'kb', name: '研发知识库', type: '知识库', level: 2, icon: '▤' },
+    ];
+
+    const users = [
+      { id: 'wang', name: '王宏', title: '产品经理', groups: ['产品组','项目管理组'], color: '#0d795d', initials: '王' },
+      { id: 'lin', name: '林夏', title: '测试开发', groups: ['产品组','质量平台组'], color: '#315c8a', initials: '林' },
+      { id: 'zhou', name: '周舟', title: '外部协作', groups: ['外部协作组'], color: '#b46f25', initials: '周' },
+      { id: 'chen', name: '陈默', title: '空间管理员', groups: ['项目管理组'], color: '#6b4d86', initials: '陈' }
+    ];
+
+    const scenarios = [
+      { id: 'inherit', title: '默认继承', desc: '子资源沿用父级编辑权限' },
+      { id: 'nearest', title: '子资源就近覆盖', desc: '产品组在研发任务改为只读' },
+      { id: 'multi', title: '多个组织取并集', desc: '产品组与项目组共同授权' },
+      { id: 'direct', title: '个人普通授权', desc: '个人授权只增加权限' },
+      { id: 'exception', title: '个人例外降权', desc: '个人区别于所有组织只读' },
+      { id: 'blocked', title: '个人例外无权限', desc: '持续禁止特定成员访问' }
+    ];
+
+    let state = {
+      model: 'fixed', resource: 'task', user: 'wang', scenario: 'nearest', drawer: null,
+      exceptionChoice: 'readonly', exceptionUser: 'wang', blockedUser: 'zhou'
+    };
+
+    function roleMap() { return state.model === 'fixed' ? fixedRoles : customRoles; }
+    function roleNames() { return Object.keys(roleMap()).filter(n => n !== '无权限'); }
+    function pLabel(id) { return permissions.find(p => p.id === id)?.label || id; }
+    function union(...sets) { return [...new Set(sets.flat())]; }
+
+    function roleFor(perms) {
+      const map = roleMap();
+      if (!perms.length) return '无权限';
+      for (const [name, set] of Object.entries(map)) {
+        if (set.length === perms.length && set.every(p => perms.includes(p))) return name;
+      }
+      return state.model === 'fixed' ? '组合权限' : '组合权限点';
+    }
+
+    function scenarioForUser(user) {
+      const fixed = state.model === 'fixed';
+      const roles = fixed ? {
+        productEdit: fixedRoles['可编辑'], productRead: fixedRoles['查看与使用'],
+        project: fixedRoles['管理员'], quality: fixedRoles['查看与使用'], external: fixedRoles['查看与使用'],
+        direct: fixedRoles['可编辑'], exception: fixedRoles['查看与使用']
+      } : {
+        productEdit: customRoles['内容维护者'], productRead: ['view','use'],
+        project: customRoles['成本观察员'], quality: customRoles['体验测试员'], external: ['view','use'],
+        direct: customRoles['知识库管理员'], exception: ['view','use']
+      };
+
+      let groupItems = [];
+      if (user.groups.includes('产品组')) groupItems.push({ group:'产品组', role: state.scenario === 'nearest' && state.resource === 'task' ? (fixed ? '查看与使用' : '自定义只读') : (fixed ? '可编辑' : '内容维护者'), perms: state.scenario === 'nearest' && state.resource === 'task' ? roles.productRead : roles.productEdit, source: state.scenario === 'nearest' && state.resource === 'task' ? '研发任务 · 当前资源' : '产品研发管理 · 父级' });
+      if (user.groups.includes('项目管理组')) {
+        const multiGroupDemo = state.scenario === 'multi';
+        groupItems.push({
+          group:'项目管理组',
+          role: multiGroupDemo ? (fixed ? '管理员' : '成本观察员') : (fixed ? '查看与使用' : '自定义只读'),
+          perms: multiGroupDemo ? roles.project : ['view','use'],
+          source:'质效技术部 · 租户'
+        });
+      }
+      if (user.groups.includes('质量平台组')) groupItems.push({ group:'质量平台组', role: fixed ? '查看与使用' : '体验测试员', perms: roles.quality, source:'产品研发管理 · 父级' });
+      if (user.groups.includes('外部协作组')) groupItems.push({ group:'外部协作组', role: fixed ? '查看与使用' : '自定义只读', perms: roles.external, source:'研发任务 · 当前资源' });
+
+      let groupPerms = union(...groupItems.map(i => i.perms));
+      let direct = null;
+      let exception = null;
+      if (state.scenario === 'direct' && user.id === 'wang') direct = { role: fixed ? '可编辑' : '知识库管理员', perms: roles.direct, source:'个人普通授权' };
+      if (state.scenario === 'exception' && user.id === state.exceptionUser) exception = { role: fixed ? '查看与使用' : '自定义只读', perms: roles.exception, source:'个人权限例外', reason:'敏感需求评审期，仅允许查阅' };
+      if (state.scenario === 'blocked' && user.id === state.blockedUser) exception = { role:'无权限', perms:[], source:'个人权限例外', reason:'外部协作已结束，等待账号回收' };
+
+      const normalPerms = union(groupPerms, direct ? direct.perms : []);
+      const finalPerms = exception ? exception.perms : normalPerms;
+      return { groupItems, groupPerms, direct, exception, finalPerms, finalRole: roleFor(finalPerms) };
+    }
+
+    function renderTree() {
+      const tree = document.getElementById('resource-tree');
+      tree.innerHTML = resources.map(r => `
+        <button class="tree-row ${r.level === 1 ? 'child' : r.level === 2 ? 'grandchild' : ''} ${state.resource === r.id ? 'active' : ''}" data-resource="${r.id}">
+          <span class="tree-icon">${r.icon}</span><span>${r.name}<small class="tree-meta">${r.type}</small></span>
+        </button>`).join('') + `<div class="tree-divider"></div><div class="scenario-title">数据场景</div>` + scenarios.map(s => `
+        <button class="scenario-button ${state.scenario === s.id ? 'active' : ''}" data-scenario="${s.id}"><strong>${s.title}</strong><span>${s.desc}</span></button>`).join('');
+      tree.querySelectorAll('[data-resource]').forEach(el => el.onclick = () => { state.resource = el.dataset.resource; render(); });
+      tree.querySelectorAll('[data-scenario]').forEach(el => el.onclick = () => { state.scenario = el.dataset.scenario; state.user = el.dataset.scenario === 'blocked' ? 'zhou' : 'wang'; render(); });
+    }
+
+    function renderHeader() {
+      const resource = resources.find(r => r.id === state.resource);
+      document.getElementById('resource-title').textContent = resource.name;
+      document.getElementById('crumb').textContent = `质效技术部 / 产品研发管理${resource.level === 2 ? ' / ' + resource.name : ''}`;
+      const override = state.scenario === 'nearest' && state.resource === 'task';
+      const tag = document.getElementById('resource-tag');
+      tag.textContent = override ? '当前资源单独设置' : '继承父级';
+      tag.className = `tag ${override ? 'override' : 'inherit'}`;
+      document.getElementById('model-note-title').textContent = state.model === 'fixed' ? '固定角色：按角色层级展示' : '自定义角色：按权限点集合计算';
+      document.getElementById('model-note-copy').textContent = state.model === 'fixed' ? '所有者 ＞ 管理员 ＞ 可编辑 ＞ 查看与使用；底层仍是权限点合并。' : '角色没有固定高低；未勾选只表示不授予，多个来源按权限点取并集。';
+      document.getElementById('open-custom-role').disabled = state.model !== 'custom';
+      document.getElementById('open-custom-role').style.opacity = state.model === 'custom' ? '1' : '.45';
+    }
+
+    function renderMembers() {
+      const rows = document.getElementById('member-rows');
+      rows.innerHTML = users.map(user => {
+        const calc = scenarioForUser(user);
+        const sources = calc.groupItems.map(i => `<span class="source-pill">${i.group}</span>`).join('') + (calc.direct ? '<span class="source-pill">个人普通授权</span>' : '') + (calc.exception ? '<span class="source-pill" style="background:#fff0d9;color:#925716">个人例外</span>' : '');
+        const desc = calc.exception ? `覆盖 ${calc.groupItems.length} 个组织来源` : calc.direct ? '组织与个人授权合并' : `${calc.groupItems.length} 个组织来源`;
+        return `<div class="member-row ${state.user === user.id ? 'selected' : ''}" data-user="${user.id}">
+          <div class="person"><span class="person-avatar" style="background:${user.color}">${user.initials}</span><span><strong>${user.name}</strong><small>${user.title}</small></span></div>
+          <div class="source-stack">${user.groups.map(g => `<span class="source-pill">${g}</span>`).join('')}</div>
+          <div class="role-cell"><strong>${calc.exception ? calc.exception.source : calc.direct ? '多来源合并' : '组织授权'}</strong><small>${desc}</small></div>
+          <div><span class="effect-chip ${calc.finalRole.includes('查看') || calc.finalRole.includes('只读') ? 'read' : calc.finalRole === '无权限' ? 'none' : ''}">${calc.finalRole}</span></div>
+          <button class="row-more">···</button>
+        </div>`;
+      }).join('');
+      rows.querySelectorAll('[data-user]').forEach(el => el.onclick = () => { state.user = el.dataset.user; renderMembers(); renderExplain(); });
+    }
+
+    function renderExplain() {
+      const user = users.find(u => u.id === state.user);
+      const calc = scenarioForUser(user);
+      const groupCopy = calc.groupItems.map(i => `${i.group}：${i.role}（${i.source}）`).join('；') || '无组织授权';
+      const personalCopy = calc.direct ? `普通授权 ${calc.direct.role}，与组织权限合并` : calc.exception ? `${calc.exception.role}，覆盖所有组织来源` : '无个人直接配置';
+      const steps = [
+        { title:'解析同一主体的资源继承', copy: calc.groupItems.some(i => i.source.includes('当前资源')) ? '检测到当前资源配置，按就近原则覆盖其父级设置。' : '当前资源无独立配置，继续沿用父级授权。', cls:'active' },
+        { title:'合并多个组织来源', copy: groupCopy, cls:'active' },
+        { title:'处理个人权限', copy: personalCopy, cls: calc.exception ? 'warning' : 'active' },
+        { title:'得出最终权限', copy: `${calc.finalRole} · ${calc.finalPerms.length ? calc.finalPerms.map(pLabel).join('、') : '禁止访问当前资源'}`, cls:'active' }
+      ];
+      document.getElementById('explain-panel').innerHTML = `
+        <div class="focus-user"><div class="person"><span class="person-avatar" style="background:${user.color}">${user.initials}</span><span><h3>${user.name}</h3><p>${user.title} · ${user.groups.join(' / ')}</p></span></div>${calc.exception ? '<span class="tag override">例外生效</span>' : '<span class="tag inherit">常规计算</span>'}</div>
+        <div class="result-box"><div class="result-label">EFFECTIVE PERMISSION</div><div class="result-role">${calc.finalRole}</div><div class="permission-dots">${permissions.map(p => `<span class="permission-dot ${calc.finalPerms.includes(p.id) ? 'on' : ''}">${p.label}</span>`).join('')}</div></div>
+        <div class="calc"><div class="calc-title">计算路径</div>${steps.map((s,i) => `<div class="calc-step ${s.cls}"><span class="step-no">${i+1}</span><div class="step-copy"><strong>${s.title}</strong><span>${s.copy}</span></div></div>`).join('')}</div>`;
+    }
+
+    function render() { renderTree(); renderHeader(); renderMembers(); renderExplain(); }
+
+    function openDrawer(type) {
+      state.drawer = type;
+      const title = document.getElementById('drawer-title');
+      const subtitle = document.getElementById('drawer-subtitle');
+      const body = document.getElementById('drawer-body');
+      const save = document.getElementById('save-drawer');
+      const selectedUser = users.find(u => u.id === state.user);
+      if (type === 'grant') {
+        title.textContent = '添加普通授权'; subtitle.textContent = '优先选择组织完成批量授权；普通授权只增加，不降低已有权限。'; save.textContent = '确认添加'; save.className = 'btn primary';
+        body.innerHTML = `<div class="guardrail"><span>◎</span><div><strong>推荐使用组织授权</strong><span>当 3 人以上需要相同权限时，建议先维护组织成员，再统一授权，减少个人配置。</span></div></div>
+          <div class="field"><label>授权对象</label><select><option>组织 · 产品组（12人）</option><option>组织 · 项目管理组（6人）</option><option>个人 · ${selectedUser.name}</option></select></div>
+          <div class="field"><label>角色</label><select>${roleNames().map(n => `<option ${(state.model === 'fixed' ? n === '可编辑' : n === '内容维护者') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="field"><label>作用范围</label><select><option>仅当前资源</option><option>当前资源及全部子资源</option></select></div>
+          <div class="impact"><strong>结果预览</strong><p>该操作只会增加授权对象的权限，不会降低其通过其他组织或父资源获得的权限。</p></div>`;
+      } else if (type === 'exception') {
+        title.textContent = '设置个人权限例外'; subtitle.textContent = '用于个别成员降权或禁止访问，不建议代替组织授权。'; save.textContent = '确认设置例外'; save.className = 'btn danger';
+        body.innerHTML = `<div class="guardrail"><span>!</span><div><strong>这是受控的例外操作</strong><span>如果多人需要相同调整，请返回组织管理修改组织或角色。例外不会自动扩展到其他成员。</span></div></div>
+          <div class="field"><label>例外成员</label><select><option>${selectedUser.name} · ${selectedUser.groups.join('、')}</option></select></div>
+          <div class="field"><label>例外类型</label><div class="choice-grid"><div class="choice-card selected" data-choice="readonly"><strong>独立角色</strong><small>区别于所属组织，使用较低权限</small></div><div class="choice-card deny" data-choice="none"><strong>无权限</strong><small>持续禁止访问当前资源</small></div></div></div>
+          <div class="field"><label>例外后的角色</label><select id="exception-role">${roleNames().slice().reverse().map(n => `<option>${n}</option>`).join('')}</select></div>
+          <div class="field"><label>原因（必填）</label><textarea rows="3" placeholder="例如：外部协作期仅允许查阅需求，不允许修改"></textarea></div>
+          <div class="field"><label>失效时间</label><input type="date" value="2026-12-31"></div>
+          <div class="impact"><strong>影响确认</strong><p id="exception-impact">设置后，${selectedUser.name} 将不再使用其所属组织在当前资源上的权限，最终按独立角色生效。</p></div>`;
+        body.querySelectorAll('[data-choice]').forEach(el => el.onclick = () => {
+          body.querySelectorAll('[data-choice]').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); state.exceptionChoice = el.dataset.choice;
+          document.getElementById('exception-role').disabled = el.dataset.choice === 'none';
+          document.getElementById('exception-impact').textContent = el.dataset.choice === 'none' ? `设置后，${selectedUser.name} 即使通过组织获得权限，也不能访问当前资源。` : `设置后，${selectedUser.name} 将不再使用其所属组织在当前资源上的权限，最终按独立角色生效。`;
+        });
+      } else if (type === 'custom') {
+        title.textContent = '管理自定义角色'; subtitle.textContent = '自定义角色没有固定高低，系统按权限点集合进行合并。'; save.textContent = '保存角色'; save.className = 'btn primary';
+        body.innerHTML = `<div class="field"><label>角色名称</label><input value="内容维护者"></div><div class="field"><label>角色说明</label><input value="维护智能体内容与发布版本，不管理成员权限"></div><div class="field"><label>包含的权限点</label><div class="permission-checks">${permissions.map(p => `<label class="permission-check"><input type="checkbox" ${customRoles['内容维护者'].includes(p.id) ? 'checked' : ''}>${p.label}</label>`).join('')}</div></div><div class="impact"><strong>依赖提醒</strong><p>勾选“编辑”或“发布”时，系统会自动包含“查看”。未勾选只代表这个角色不授予该权限，不代表显式拒绝。</p></div>`;
+      } else {
+        title.textContent = '权限计算规则'; subtitle.textContent = '固定角色与自定义角色共用同一套底层计算逻辑。'; save.textContent = '我知道了'; save.className = 'btn primary';
+        body.innerHTML = `<div class="guardrail"><span>1</span><div><strong>同一主体沿资源层级就近覆盖</strong><span>当前资源有明确配置时，覆盖该主体在父级资源上的配置。</span></div></div><div class="guardrail"><span>2</span><div><strong>不同组织与普通个人授权取并集</strong><span>固定角色可显示为最高角色；自定义角色直接合并权限点。</span></div></div><div class="guardrail"><span>3</span><div><strong>个人权限例外最后计算</strong><span>只有明确设置例外时，才覆盖所有组织合并后的结果。</span></div></div><div class="impact"><strong>关键语义</strong><p>移除直接授权会重新计算其他权限来源；恢复继承会重新使用父级配置；禁止访问必须保存为持续存在的个人例外。</p></div>`;
+      }
+      document.getElementById('overlay').classList.add('open'); document.getElementById('drawer').classList.add('open'); document.getElementById('drawer').setAttribute('aria-hidden','false');
+    }
+
+    function closeDrawer() { document.getElementById('overlay').classList.remove('open'); document.getElementById('drawer').classList.remove('open'); document.getElementById('drawer').setAttribute('aria-hidden','true'); state.drawer = null; }
+    function showToast(message) { const t = document.getElementById('toast'); t.textContent = message; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+    document.querySelectorAll('.topnav button').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('.topnav button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
+    });
+    document.querySelectorAll('[data-model]').forEach(btn => btn.onclick = () => {
+      state.model = btn.dataset.model; document.querySelectorAll('[data-model]').forEach(b => b.classList.toggle('active', b === btn)); render();
+    });
+    document.getElementById('more-button').onclick = e => { e.stopPropagation(); document.getElementById('more-menu').classList.toggle('open'); };
+    document.addEventListener('click', () => document.getElementById('more-menu').classList.remove('open'));
+    document.getElementById('more-menu').onclick = e => e.stopPropagation();
+    document.getElementById('open-grant').onclick = () => openDrawer('grant');
+    document.getElementById('open-exception').onclick = () => { document.getElementById('more-menu').classList.remove('open'); openDrawer('exception'); };
+    document.getElementById('open-custom-role').onclick = () => { if (state.model === 'custom') openDrawer('custom'); };
+    document.getElementById('show-rule').onclick = () => openDrawer('rule');
+    document.getElementById('remove-direct').onclick = () => showToast('已移除直接授权，并重新计算其他权限来源');
+    document.getElementById('restore-inherit').onclick = () => { state.scenario = 'inherit'; render(); showToast('已恢复父级继承'); };
+    document.getElementById('close-drawer').onclick = closeDrawer;
+    document.getElementById('cancel-drawer').onclick = closeDrawer;
+    document.getElementById('overlay').onclick = closeDrawer;
+    document.getElementById('save-drawer').onclick = () => {
+      const savedType = state.drawer;
+      if (savedType === 'exception') {
+        if (state.exceptionChoice === 'none') state.blockedUser = state.user;
+        else state.exceptionUser = state.user;
+        state.scenario = state.exceptionChoice === 'none' ? 'blocked' : 'exception';
+        render();
+      }
+      if (savedType === 'grant') { state.scenario = 'inherit'; render(); }
+      closeDrawer();
+      const messages = { exception:'个人权限例外已设置并写入审计记录', grant:'普通授权已添加，最终权限已重新计算', custom:'自定义角色已保存', rule:'计算规则已确认' };
+      showToast(messages[savedType] || '设置已保存');
+    };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    render();
+  </script>
+</body>
+</html>

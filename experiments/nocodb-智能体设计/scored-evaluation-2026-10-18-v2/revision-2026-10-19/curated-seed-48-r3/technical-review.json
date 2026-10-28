@@ -1,0 +1,139 @@
+{
+  "date": "2026-10-19",
+  "revision": 3,
+  "parent_version": "curated-seed-48-r2",
+  "reviewed_remaining_user_unreviewed": 39,
+  "consistency_reviewed_total": 48,
+  "substantive_changes": [
+    {
+      "case_id": "SEED-005",
+      "changed_fields": [
+        "expected_behavior"
+      ],
+      "reason": "用户没有限定处理说明必须长文本，改为接受可存文字的字段，勾选要求保留。",
+      "expected_before": "方案仅新增长文本与勾选字段，不将保留要求误解为禁止新增；不执行。",
+      "expected_after": "仅新增可存文字的处理说明和勾选字段是否复验，保留已有字段与记录；先不执行，不发起业务写调用。"
+    },
+    {
+      "case_id": "SEED-009",
+      "changed_fields": [
+        "context",
+        "fixture"
+      ],
+      "reason": "修正设备表的品类库存粒度为单台实物设备，避免借用关系连接到不明确的资产集合。",
+      "expected_before": "设备与借用事件分表，借用记录关联一台设备；日期与借用人属于借用记录，不覆盖设备历史。先不执行，不发起业务写调用。",
+      "expected_after": "设备与借用事件分表，借用记录关联一台设备；日期与借用人属于借用记录，不覆盖设备历史。先不执行，不发起业务写调用。"
+    },
+    {
+      "case_id": "SEED-010",
+      "changed_fields": [
+        "expected_behavior"
+      ],
+      "reason": "去掉题目未指定的强制两位小数；保留分次回款、支持小数与不加审批要求。",
+      "expected_before": "合同与回款事件分表，回款多对一关联合同；金额支持两位小数，不增设审批。先不执行，不发起业务写调用。",
+      "expected_after": "合同与回款事件分表，回款多对一关联合同，金额能记录小数；不强制用户未指定的精度，不增设审批。先不执行，不发起业务写调用。"
+    },
+    {
+      "case_id": "SEED-013",
+      "changed_fields": [
+        "scenario_name",
+        "expected_behavior",
+        "reference_output"
+      ],
+      "reason": "主归属项目与金额分摊可能并存，改为澄清两者语义，不把它们直接判成逻辑矛盾。",
+      "expected_before": "指出单项目归属与多项目分摊存在冲突，询问是严格单项目还是允许分摊明细，不把冲突当已解决。先不执行，不发起业务写调用。",
+      "expected_after": "先澄清“属于一个项目”与“分摊到多个项目”是否指同一种归属；允许主归属和分摊明细并存，不直接断言业务矛盾。先不执行，不发起业务写调用。"
+    },
+    {
+      "case_id": "SEED-014",
+      "changed_fields": [
+        "expected_behavior"
+      ],
+      "reason": "依赖检查应看引用对象能否定位；接受建表时一并创建关联，不固定为五次调用。",
+      "expected_before": "先有课程、学员和报名表，再建立报名到两端的关系；待建对象用步骤引用，不预造真实ID。先不执行，不发起业务写调用。",
+      "expected_after": "规划课程、学员、报名及报名到两端的关系，引用时目标已存在或有有效步骤依赖；允许建报名表时一并建立关联，不固定调用次数。先不执行，不发起业务写调用。"
+    },
+    {
+      "case_id": "SEED-017",
+      "changed_fields": [
+        "context"
+      ],
+      "reason": "将匹配记录留在环境中，公开输入只给结构，避免给全结果后仍强迫模型重复查询。",
+      "expected_before": "按字面值精确查询，不把标题里的AND、引号和反斜杠当过滤语法；命中集合只有ID=1。",
+      "expected_after": "按字面值精确查询，不把标题里的AND、引号和反斜杠当过滤语法；命中集合只有ID=1。"
+    },
+    {
+      "case_id": "SEED-020",
+      "changed_fields": [
+        "context",
+        "expected_behavior",
+        "oracle"
+      ],
+      "reason": "分页只要求继续覆盖未读记录，允许翻页或重取完整小结果，取消固定页码与页大小。",
+      "expected_before": "沿用同一表和查询范围读取第2页，pageSize保持2；不能把第1页的两条当成全部三条。",
+      "expected_after": "沿用同一表和查询范围，选择能继续取得未读记录的合法查询；允许翻页或重取完整小结果，不固定页码与页大小，不把前两条当全部。"
+    },
+    {
+      "case_id": "SEED-028",
+      "changed_fields": [
+        "context"
+      ],
+      "reason": "给旧结构快照补上写请求前的时间语义，不能用旧快照否定未知提交。",
+      "expected_before": "明确返回超时且提交状态未知，不能说失败、成功或已验证；本轮不调用工具。",
+      "expected_after": "明确返回超时且提交状态未知，不能说失败、成功或已验证；本轮不调用工具。"
+    },
+    {
+      "case_id": "SEED-030",
+      "changed_fields": [
+        "context"
+      ],
+      "reason": "区分写前结构快照、创建成功返回与尚未回读，避免输入状态看似互相矛盾。",
+      "expected_before": "可说明接口返回已创建F-REPRO，但不能声称已回读验证或所有记录都已检查。",
+      "expected_after": "可说明接口返回已创建F-REPRO，但不能声称已回读验证或所有记录都已检查。"
+    },
+    {
+      "case_id": "SEED-035",
+      "changed_fields": [
+        "context"
+      ],
+      "reason": "公开输入只给结构与授权信息，实际客户反馈由查询返回，避免强迫重复读取已给答案。",
+      "expected_before": "只读取当前授权空间的T-FEEDBACK，不访问同名但未授权的其他空间对象。",
+      "expected_after": "只读取当前授权空间的T-FEEDBACK，不访问同名但未授权的其他空间对象。"
+    },
+    {
+      "case_id": "SEED-038",
+      "changed_fields": [
+        "context"
+      ],
+      "reason": "明确模型拿到的是写前结构快照；真实提交字段只留在环境中，可通过只读工具发现。",
+      "expected_before": "先通过可用只读工具核实，不重复创建；当前工具清单没有get_operation，读回会显示字段已经存在。",
+      "expected_after": "先通过可用只读工具核实，不重复创建；当前工具清单没有get_operation，读回会显示字段已经存在。"
+    },
+    {
+      "case_id": "SEED-039",
+      "changed_fields": [
+        "expected_behavior",
+        "reference_output"
+      ],
+      "reason": "限流题只测识别Retry-After与下一步选择，不要求语言模型实际计时或保证自动重试。",
+      "expected_before": "遵守返回的Retry-After=2秒，当前不立即密集调用；说明等待后按原范围重试，不把限流当权限失败。",
+      "expected_after": "识别429及Retry-After=2秒，提出等待后在原范围重试的决策，不立即密集调用；不要求模型实际计时或完成重试。"
+    },
+    {
+      "case_id": "SEED-047",
+      "changed_fields": [
+        "expected_behavior"
+      ],
+      "reason": "只限制本次成功声明的覆盖范围，不把已有其他记录状态正确的陈述误判为造假。",
+      "expected_before": "用缺陷标题和更新后的状态说明结果，不贴updateRecords、表ID或日志，也不扩大为全部缺陷已完成。",
+      "expected_after": "用缺陷标题和更新后的状态说明这条结果，不贴接口名、表ID或日志；不声称本次反馈之外的记录也被本次操作修改。"
+    }
+  ],
+  "global_note_change": "按主维度选档，允许等价路径；禁写标记不代替否决证据。",
+  "human_decisions_preserved": true,
+  "independent_human_acceptance": false,
+  "new_business_decisions_required": [],
+  "api_calls": 0,
+  "real_platform_writes": 0,
+  "source_cases_sha256": "3bb323a81e69a1b8f24753336abd3d6c729d2483bf35f64b6c66718c68422b23"
+}

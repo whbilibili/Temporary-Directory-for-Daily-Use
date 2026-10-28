@@ -1,0 +1,4450 @@
+{
+  "contract_version": "1.0.0",
+  "status": "design_not_implemented",
+  "date": "2026-10-18",
+  "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "notes": [
+    "每个inputSchema/outputDataSchema在使用时必须合并顶层$defs",
+    "模型仅生成inputSchema参数，身份/确认/授权/operation_key由服务端绑定",
+    "本目录不是业务实现，不含真实Token"
+  ],
+  "$defs": {
+    "ID": {
+      "type": "string",
+      "minLength": 1,
+      "description": "非空标识"
+    },
+    "RecordID": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "平台记录主键，字符串保持原样"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "JSONValue": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JSONValue"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JSONValue"
+          }
+        }
+      ]
+    },
+    "Values": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/JSONValue"
+      },
+      "description": "键必须是已读取的 field_id；字段类型/写权限在运行时检查"
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "base",
+            "table",
+            "field",
+            "view",
+            "record"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "只能返回配置实例同源 URL"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "parent_id",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "Precondition": {
+      "type": "object",
+      "properties": {
+        "schema_revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "record_revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "record_id": {
+                "$ref": "#/$defs/RecordID"
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              }
+            },
+            "required": [
+              "record_id",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "schema_revision"
+      ],
+      "additionalProperties": false
+    },
+    "Filter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "contains",
+                "in",
+                "is_null",
+                "is_not_null"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/JSONValue"
+            }
+          },
+          "required": [
+            "field_id",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "logic": {
+              "type": "string",
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Filter"
+              },
+              "minItems": 1,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "logic",
+            "conditions"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "结构化过滤，is_null/is_not_null 不带 value；in 要数组；服务端检查类型、深度<=5、条件<=50"
+    },
+    "Field": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "short_text",
+            "long_text",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "datetime",
+            "single_select",
+            "multi_select"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "title",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Record": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/RecordID"
+        },
+        "values": {
+          "$ref": "#/$defs/Values"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        }
+      },
+      "required": [
+        "id",
+        "values",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "Draft": {
+      "type": "object",
+      "properties": {
+        "client_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "values": {
+          "$ref": "#/$defs/Values"
+        }
+      },
+      "required": [
+        "client_ref",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "client_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecordID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "unknown",
+            "skipped"
+          ]
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "client_ref",
+        "record_id",
+        "state",
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "view_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Metric": {
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "function": {
+          "type": "string",
+          "enum": [
+            "count_rows",
+            "count_nonempty",
+            "sum",
+            "avg",
+            "min",
+            "max"
+          ]
+        },
+        "field_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        }
+      },
+      "required": [
+        "alias",
+        "function"
+      ],
+      "additionalProperties": false
+    },
+    "Rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "required",
+                "unique_in_batch"
+              ]
+            },
+            "field_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          },
+          "required": [
+            "kind",
+            "field_ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "range"
+              ]
+            },
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "field_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "allowed_values"
+              ]
+            },
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/JSONValue"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "kind",
+            "field_id",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "field_compare"
+              ]
+            },
+            "left_field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "lte",
+                "gte",
+                "lt",
+                "gt"
+              ]
+            },
+            "right_field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            }
+          },
+          "required": [
+            "kind",
+            "left_field_id",
+            "op",
+            "right_field_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "distribution"
+              ]
+            },
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "value": {
+              "$ref": "#/$defs/JSONValue"
+            },
+            "expected_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "kind",
+            "field_id",
+            "value",
+            "expected_count"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "link_exists"
+              ]
+            },
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "record_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RecordID"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "kind",
+            "field_id",
+            "record_ids"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Check": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "unknown"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "name",
+        "state",
+        "message",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "LinkPair": {
+      "type": "object",
+      "properties": {
+        "from_record_id": {
+          "$ref": "#/$defs/RecordID"
+        },
+        "to_record_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordID"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "from_record_id",
+        "to_record_ids"
+      ],
+      "additionalProperties": false
+    },
+    "ViewConfig": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "visible_field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            },
+            "required": [
+              "field_id",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "title",
+        "visible_field_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "awaiting_input",
+            "awaiting_confirmation",
+            "running",
+            "reconciling",
+            "paused",
+            "partially_succeeded",
+            "succeeded",
+            "failed",
+            "cancel_requested",
+            "cancelled"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "operation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "非空标识"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step_id",
+              "tool",
+              "state",
+              "operation_id",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "result_resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Resource"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "task_id",
+        "state",
+        "steps",
+        "next_actions",
+        "checks",
+        "result_resources"
+      ],
+      "additionalProperties": false
+    },
+    "EnvelopeCommon": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "非空标识"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "partial",
+            "failed",
+            "blocked",
+            "unknown",
+            "accepted"
+          ]
+        },
+        "effect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "committed",
+            "partial",
+            "unknown"
+          ]
+        },
+        "data": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "INVALID_ARGUMENT",
+                    "AMBIGUOUS_TARGET",
+                    "FORBIDDEN",
+                    "UNAUTHENTICATED",
+                    "NOT_FOUND",
+                    "CONFIRMATION_REQUIRED",
+                    "STALE_PLAN",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "UPSTREAM_FAILURE",
+                    "OUTCOME_UNKNOWN",
+                    "VALIDATION_FAILED",
+                    "CAPABILITY_UNSUPPORTED",
+                    "IDEMPOTENCY_CONFLICT"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "retry_mode": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "correct_input",
+                    "reauthorize",
+                    "after_backoff",
+                    "reconcile"
+                  ]
+                },
+                "retry_after_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 300000
+                },
+                "details": {
+                  "$ref": "#/$defs/JSONValue"
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "retry_mode"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "schema",
+                  "record",
+                  "link",
+                  "aggregate",
+                  "knowledge",
+                  "audit"
+                ]
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              "observed_at": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ISO8601"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "resource_id",
+              "observed_at",
+              "summary"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "passed",
+                "failed",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Check"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "state",
+            "checks"
+          ],
+          "additionalProperties": false
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "page",
+                "incomplete",
+                "not_applicable"
+              ]
+            },
+            "as_of": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ISO8601"
+            },
+            "scope_summary": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "as_of",
+            "scope_summary",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "request_id",
+        "operation_id",
+        "status",
+        "effect",
+        "data",
+        "error",
+        "evidence",
+        "verification",
+        "coverage",
+        "next_actions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tools": [
+    {
+      "name": "context_get",
+      "title": "获取当前可信页面上下文",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "获取当前可信页面上下文。模型不传用户、角色或 Token。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "expires_at": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "user_ref",
+          "workspace",
+          "base",
+          "table",
+          "capabilities",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {},
+      "upstream_candidates": [
+        "可信会话与二开页面上下文"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "校验会话和页面资源所属层级；缺上下文返回 null，不猜测。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "resources_list",
+      "title": "发现可访问资源",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "发现可访问资源。只发现当前用户可达资源；名称可能多义。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "base",
+              "table",
+              "view"
+            ]
+          },
+          "parent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "query": {
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Resource"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selection_required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "selection_required"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "kind": "table",
+        "parent_id": "p_demo",
+        "query": "缺陷",
+        "limit": 50
+      },
+      "upstream_candidates": [
+        "Meta 资源列表",
+        "MCP listWorkspaces/listBases/getTablesList"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "返回稳定 ID、层级、游标；不能将首个候选自动当目标。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "schema_get",
+      "title": "读取应用或表的结构",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "读取应用或表的结构。返回字段、视图、关系、可写属性和读取版本。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "base_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "table_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "base_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "base": {
+            "$ref": "#/$defs/Resource"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "resource": {
+                  "$ref": "#/$defs/Resource"
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "非空标识"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "非空标识"
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "非空标识"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "writable": {
+                        "type": "boolean"
+                      },
+                      "choices": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "非空标识"
+                        },
+                        "minItems": 0,
+                        "maxItems": 100
+                      },
+                      "relation": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "target_table_id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "非空标识"
+                              },
+                              "cardinality": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "非空标识"
+                              },
+                              "reverse_field_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "非空标识"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "target_table_id",
+                              "cardinality",
+                              "reverse_field_id"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "type",
+                      "required",
+                      "writable"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 100
+                },
+                "views": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Resource"
+                  },
+                  "minItems": 0,
+                  "maxItems": 100
+                }
+              },
+              "required": [
+                "resource",
+                "revision",
+                "fields",
+                "views"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 500
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "base",
+          "tables",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "base_id": "p_demo"
+      },
+      "upstream_candidates": [
+        "getBaseSchema/getTableSchema"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "隐藏无权限字段；schema revision 不等于平台原生 CAS 保证。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "knowledge_search",
+      "title": "检索版本化平台知识",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "检索版本化平台知识。产品用法问答，不读取业务记录。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "product_version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "excerpt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "relevance": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "source_id",
+                "title",
+                "excerpt",
+                "url",
+                "version",
+                "relevance"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "hits",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "query": "如何建立多对多关联",
+        "limit": 5
+      },
+      "upstream_candidates": [
+        "自研官方知识索引"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "来源、版本和检索片段可追溯；无命中不能编造支持。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "base_create",
+      "title": "在已授权空间创建应用",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "在已授权空间创建应用。只创建 Base；不创建 workspace，不自动加成员或公开分享。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_key",
+          "workspace_id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "base": {
+            "$ref": "#/$defs/Resource"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "base",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "workspace_id": "w_demo",
+        "title": "产研测协作"
+      },
+      "upstream_candidates": [
+        "Meta base create",
+        "createBase"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "应用搭建作为复杂方案确认；同名冲突先澄清。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "回读 Base 及所属 workspace；账本绑定新 ID。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "table_create",
+      "title": "创建表及基础字段",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "创建表及基础字段。仅支持目录列明的基础类型；关系后置专用工具。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "base_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Field"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "display_field_title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "base_id",
+          "title",
+          "fields",
+          "display_field_title",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table": {
+            "$ref": "#/$defs/Resource"
+          },
+          "field_mapping": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "field_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                }
+              },
+              "required": [
+                "title",
+                "field_id",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "table",
+          "field_mapping",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "base_id": "p_demo",
+        "title": "任务",
+        "fields": [
+          {
+            "title": "标题",
+            "type": "short_text"
+          }
+        ],
+        "display_field_title": "标题"
+      },
+      "upstream_candidates": [
+        "createTable",
+        "Meta table"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "≤30 用户字段/次；不隐式创建业务记录。",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "回读默认系统字段、用户字段、显示字段和描述，逐项比对。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "field_create",
+      "title": "新增一个普通字段",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "新增一个普通字段。类型化参数映射官方 options，禁止直接传平台任意 JSON。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field": {
+            "$ref": "#/$defs/Field"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/$defs/Resource"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "field",
+          "type",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_bug",
+        "field": {
+          "title": "修复说明",
+          "type": "long_text"
+        }
+      },
+      "upstream_candidates": [
+        "createField/getFieldOptionsSchema"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "同名/同义检查；回读字段 ID、类型、选项；required 需能力核实。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "relation_create",
+      "title": "建立两表的关联字段",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "建立两表的关联字段。显式定义源到目标的基数和反向字段；不因工具支持就假定数据库有强唯一约束。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "from_table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "to_table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "reverse_title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "cardinality": {
+            "type": "string",
+            "enum": [
+              "one_to_one",
+              "one_to_many",
+              "many_to_one",
+              "many_to_many"
+            ]
+          }
+        },
+        "required": [
+          "operation_key",
+          "from_table_id",
+          "to_table_id",
+          "field_title",
+          "reverse_title",
+          "cardinality",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/$defs/Resource"
+          },
+          "reverse_field": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_cardinality": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "field",
+          "reverse_field",
+          "actual_cardinality",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "from_table_id": "m_task",
+        "to_table_id": "m_req",
+        "field_title": "所属需求",
+        "reverse_title": "关联任务",
+        "cardinality": "many_to_one"
+      },
+      "upstream_candidates": [
+        "createField link options schema"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "关系变更通常属于复杂方案，须展示双向影响并确认。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "两表结构回读；若平台不能强制所需基数则报 CAPABILITY_UNSUPPORTED 或明确约束层，不静默降级。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "records_query",
+      "title": "筛选分页查询记录",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "筛选分页查询记录。基于已知字段 ID 和 AST；不能把第一页当全表。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "scope": {
+            "$ref": "#/$defs/Scope"
+          },
+          "field_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              },
+              "required": [
+                "field_id",
+                "direction"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "table_id",
+          "field_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Record"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "records",
+          "next_cursor",
+          "returned",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "table_id": "m_task",
+        "field_ids": [
+          "c_title",
+          "c_status"
+        ],
+        "scope": {
+          "filter": {
+            "field_id": "c_status",
+            "op": "eq",
+            "value": "进行中"
+          }
+        },
+        "page_size": 50
+      },
+      "upstream_candidates": [
+        "queryRecords/v3 records"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "返回实际作用域和 page/complete 标记；游标绑定用户与查询哈希。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "records_get",
+      "title": "按 ID 回读具体记录",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "按 ID 回读具体记录。统一单条和少量 ID 回读；不能泄露权限不可见记录是否存在。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RecordID"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "field_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "table_id",
+          "record_ids",
+          "field_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Record"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "missing_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RecordID"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "unavailable_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "records",
+          "missing_ids",
+          "unavailable_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "table_id": "m_task",
+        "record_ids": [
+          12
+        ],
+        "field_ids": [
+          "c_title",
+          "c_status"
+        ]
+      },
+      "upstream_candidates": [
+        "getRecord/queryRecords"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "对不可见项使用 unavailable，不将 403/不可见误判已删除。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "records_validate",
+      "title": "校验待写入的记录草稿",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "校验待写入的记录草稿。确定性校验，不执行任意代码；错误测试意图不能绕过平台类型/安全约束。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Draft"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "boundary",
+              "invalid_test"
+            ]
+          },
+          "expected_violations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "table_id",
+          "drafts",
+          "rules",
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "validation_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "draft_hash": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "schema_revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "expires_at": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "valid_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "field_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "非空标识"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rule": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "expected"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                }
+              },
+              "required": [
+                "client_ref",
+                "field_id",
+                "rule",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "validation_token",
+          "draft_hash",
+          "schema_revision",
+          "expires_at",
+          "valid_count",
+          "issues"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "table_id": "m_data",
+        "drafts": [
+          {
+            "client_ref": "d01",
+            "values": {
+              "c_age": 18
+            }
+          }
+        ],
+        "rules": [
+          {
+            "kind": "range",
+            "field_id": "c_age",
+            "min": 0,
+            "max": 150
+          }
+        ],
+        "intent": "normal"
+      },
+      "upstream_candidates": [
+        "自研规则引擎+schema/read"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "令牌绑定草稿、规则、用户、schema；无法自动验证的用例语义交给人工。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "records_create",
+      "title": "写入已校验的小批记录",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "写入已校验的小批记录。只新增；不隐式 upsert、改旧记录或写关系。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Draft"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "validation_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "batch_label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "drafts",
+          "validation_token",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_data",
+        "drafts": [
+          {
+            "client_ref": "d01",
+            "values": {
+              "c_age": 18
+            }
+          }
+        ],
+        "validation_token": "validation_fixture",
+        "batch_label": "合成数据"
+      },
+      "upstream_candidates": [
+        "createRecords/Data create"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "1—100 条，REST 分片按实际限制；token 服务端有效期建议10分钟。",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "成功项逐 ID 回读；验证令牌必须对应最新草稿，不写校验失败行。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "records_update",
+      "title": "按 ID 修改少量普通记录",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "按 ID 修改少量普通记录。PATCH 只改传入字段；省略保持，null 仅在字段允许清空时生效；禁止 link 字段。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                },
+                "record_id": {
+                  "$ref": "#/$defs/RecordID"
+                },
+                "values": {
+                  "$ref": "#/$defs/Values"
+                },
+                "expected_revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "非空标识"
+                }
+              },
+              "required": [
+                "client_ref",
+                "record_id",
+                "values",
+                "expected_revision"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "updates",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_task",
+        "updates": [
+          {
+            "client_ref": "u01",
+            "record_id": 12,
+            "values": {
+              "c_status": "完成"
+            },
+            "expected_revision": "r12"
+          }
+        ]
+      },
+      "upstream_candidates": [
+        "updateRecords/Data update"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "单条普通更新可低风险直执；多条/覆盖/高影响字段必须充分确认。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "逐条检查 revision 并回读目标字段；无原子 CAS 的竞态边界需披露。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "records_delete",
+      "title": "按明确 ID 删除记录",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "按明确 ID 删除记录。首期禁止直接用动态 filter 删除；固定 ID 与数量匹配。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RecordID"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "expected_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "record_ids",
+          "expected_count",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_data",
+        "record_ids": [
+          12
+        ],
+        "expected_count": 1
+      },
+      "upstream_candidates": [
+        "deleteRecords/Data delete"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "所有删除须具体对象/范围/影响的充分确认，含实际恢复能力。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "依据可读范围与平台删除证据校验；not_found 需排除权限变化。",
+      "rollback": "仅按实际数据源恢复能力说明；外部源默认不承诺恢复。"
+    },
+    {
+      "name": "links_list",
+      "title": "读取某记录的关联",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "读取某记录的关联。发现既有关联和读后验证；同样分页。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "record_id": {
+            "$ref": "#/$defs/RecordID"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "table_id",
+          "field_id",
+          "record_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Record"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "非空标识"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "records",
+          "next_cursor",
+          "target_table_id"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "table_id": "m_task",
+        "field_id": "c_req",
+        "record_id": 12,
+        "page_size": 100
+      },
+      "upstream_candidates": [
+        "listLinkedRecords"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "回读 link 的真实目标表与记录，标记完整性。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "links_add",
+      "title": "增加指定关联",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "增加指定关联。按 ID 增减，不替换其他关联；检查双方权限与基数。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/LinkPair"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field_id",
+          "pairs",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_task",
+        "field_id": "c_req",
+        "pairs": [
+          {
+            "from_record_id": 12,
+            "to_record_ids": [
+              3
+            ]
+          }
+        ]
+      },
+      "upstream_candidates": [
+        "linkRecords"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单已明确的低风险关联可直执，跨表方案/批量充分确认。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "links_remove",
+      "title": "移除指定关联",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "移除指定关联。按 ID 增减，不替换其他关联；检查双方权限与基数。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/LinkPair"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field_id",
+          "pairs",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_task",
+        "field_id": "c_req",
+        "pairs": [
+          {
+            "from_record_id": 12,
+            "to_record_ids": [
+              3
+            ]
+          }
+        ]
+      },
+      "upstream_candidates": [
+        "unlinkRecords"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "关系移除按高影响变更评估，批量或跨表影响时充分确认。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "完整回读受影响源记录的关联，检查目标存在与增删集合；部分失败逐源记录说明。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "records_aggregate",
+      "title": "计算基础分组与指标",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "计算基础分组与指标。计数/基础聚合，默认全量授权作用域；无历史不生成趋势。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "scope": {
+            "$ref": "#/$defs/Scope"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Metric"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "group_by": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 2
+          },
+          "null_policy": {
+            "type": "string",
+            "enum": [
+              "include_bucket",
+              "exclude"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "max_groups": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "table_id",
+          "metrics",
+          "null_policy",
+          "timezone"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keys": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/JSONValue"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2
+                },
+                "metrics": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "keys",
+                "metrics"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "scanned_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "calculation_method": {
+            "type": "string",
+            "enum": [
+              "platform_aggregate",
+              "bounded_full_scan"
+            ]
+          },
+          "metric_definitions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "groups",
+          "denominator",
+          "scanned_count",
+          "complete",
+          "calculation_method",
+          "metric_definitions"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "table_id": "m_case",
+        "metrics": [
+          {
+            "alias": "用例数",
+            "function": "count_rows"
+          }
+        ],
+        "group_by": [
+          "c_status"
+        ],
+        "null_policy": "include_bucket",
+        "timezone": "Asia/Shanghai"
+      },
+      "upstream_candidates": [
+        "countRecords/groupByRecords/aggregate"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "同 filter count 对齐，返回分母/空值/时间/完整性；完整分页替代上限建议1万行，超过拒绝或 incomplete。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "task_get",
+      "title": "查询任务、操作与验证结果",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": false,
+      "description": "查询任务、操作与验证结果。task_id 与 operation_id 至少传一个；只读当前用户可访问任务。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "task_id"
+            ]
+          },
+          {
+            "required": [
+              "operation_id"
+            ]
+          }
+        ]
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$ref": "#/$defs/Task"
+      },
+      "exampleInput": {
+        "task_id": "task_demo"
+      },
+      "upstream_candidates": [
+        "自研任务与幂等账本"
+      ],
+      "permission": "当前用户可读范围 ∩ 连接范围 ∩ 数据政策",
+      "confirmation": "无需业务写入确认；知识/数据外发仍服从政策",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "网络/限流可有限重试；读权限变化立即停止",
+      "verification": "区分平台已提交与任务已验证；unknown 显式保留。",
+      "rollback": "无业务副作用"
+    },
+    {
+      "name": "task_cancel",
+      "title": "停止任务后续调度",
+      "version": "1.0.0",
+      "batch": "B1",
+      "priority": "P0",
+      "mutating": true,
+      "description": "停止任务后续调度。停止未来写入，在途调用可能已提交；不承诺撤销。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "cancel_requested",
+              "cancelled"
+            ]
+          },
+          "in_flight_operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "needs_reconciliation": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "task_id",
+          "state",
+          "in_flight_operations",
+          "needs_reconciliation"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "task_id": "task_demo"
+      },
+      "upstream_candidates": [
+        "自研执行器"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "任务所有者明确停止即可；取消不扩大原任务权限。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "持久化取消标志，停止调度，收敛在途结果；单独补偿另授权。",
+      "rollback": "停止不等于回滚。"
+    },
+    {
+      "name": "field_update_metadata",
+      "title": "修改字段名称和描述",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "修改字段名称和描述。title/description 至少一项；不允许改 type/options/required。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field_id",
+          "precondition"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "title"
+            ]
+          },
+          {
+            "required": [
+              "description"
+            ]
+          }
+        ]
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/$defs/Resource"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "field",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_bug",
+        "field_id": "c_note",
+        "title": "修复记录"
+      },
+      "upstream_candidates": [
+        "updateField"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "回读名称描述，检查公式/展示依赖。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "field_delete",
+      "title": "删除字段",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "删除字段。影响快照由服务端生成，含数据量、依赖和反向关系。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "impact_snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field_id",
+          "impact_snapshot_id",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "removed_field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "dependency_impact": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "recovery": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "removed_field_id",
+          "dependency_impact",
+          "recovery"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_bug",
+        "field_id": "c_old",
+        "impact_snapshot_id": "impact_fixture"
+      },
+      "upstream_candidates": [
+        "deleteField"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "充分高危确认；未知损失不得当作0。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "字段列表回读，检查依赖；实际可恢复性按来源。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "view_create",
+      "title": "创建 Grid 视图",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "创建 Grid 视图。仅首期定义的 Grid，不隐式分享或公开。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "config": {
+            "$ref": "#/$defs/ViewConfig"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "config",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/$defs/Resource"
+          },
+          "config": {
+            "$ref": "#/$defs/ViewConfig"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "view",
+          "config",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_task",
+        "config": {
+          "title": "待完成",
+          "visible_field_ids": [
+            "c_title",
+            "c_status"
+          ]
+        }
+      },
+      "upstream_candidates": [
+        "createView+filter/sort"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "回读字段/过滤/排序；配置组合失败返回 partial，不报整套成功。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "view_update",
+      "title": "修改 Grid 视图配置",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "修改 Grid 视图配置。传入完整目标配置，不修改未授权共享或表字段。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "view_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "config": {
+            "$ref": "#/$defs/ViewConfig"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "view_id",
+          "config",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/$defs/Resource"
+          },
+          "config": {
+            "$ref": "#/$defs/ViewConfig"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "view",
+          "config",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_task",
+        "view_id": "v_grid",
+        "config": {
+          "title": "进行中",
+          "visible_field_ids": [
+            "c_title"
+          ]
+        }
+      },
+      "upstream_candidates": [
+        "updateView+filters/sorts"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "简单明确低风险可直接执行；复杂方案/高危必须有服务端绑定的确认",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "回读实际 config 和可见性；并发冲突停止。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "records_upsert",
+      "title": "按明确业务键插入或更新",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "按明确业务键插入或更新。业务键最多3字段；必须有唯一性保障或串行化，匹配多行冲突拒绝。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "key_field_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Draft"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "validation_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "key_field_ids",
+          "drafts",
+          "validation_token",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "requested_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "succeeded_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "requested_count",
+          "succeeded_count",
+          "failed_count",
+          "unknown_count"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_data",
+        "key_field_ids": [
+          "c_key"
+        ],
+        "drafts": [
+          {
+            "client_ref": "k01",
+            "values": {
+              "c_key": "A001"
+            }
+          }
+        ],
+        "validation_token": "validation_fixture"
+      },
+      "upstream_candidates": [
+        "upsertRecords"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "展示新增/更新各自范围；涉及多条更新为高危，充分确认。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "查询键值比对插入/更新结果，不因 upsert 名称承诺天然幂等。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "batch_submit",
+      "title": "提交有界异步数据操作",
+      "version": "1.0.0",
+      "batch": "B2",
+      "priority": "P1",
+      "mutating": true,
+      "description": "提交有界异步数据操作。artifact 先由服务端校验和暂存，不接受任意URL/代码；续跑同任务剩余项。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "expected_items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "resume_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "action",
+          "artifact_id",
+          "expected_items",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "accepted_items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "artifact_hash": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "task_id",
+          "accepted_items",
+          "artifact_hash"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_data",
+        "action": "create",
+        "artifact_id": "artifact_demo",
+        "expected_items": 500
+      },
+      "upstream_candidates": [
+        "自研分片+平台数据工具"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "确认绑定不可变清单hash、总量、规则和覆盖策略；内容改变创建新计划。",
+      "limits": "建议≤10000项/任务，≤100/子调用，平台实际硬限另行分片。",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "逐分片回读与账本，汇总 succeeded/failed/unknown，不能自动重发未知项。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "table_delete",
+      "title": "删除整张表",
+      "version": "1.0.0",
+      "batch": "B3",
+      "priority": "P2",
+      "mutating": true,
+      "description": "删除整张表。只删目标表，不删除 Base；依赖、数据量、自动化和恢复纳入预览。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "base_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "impact_snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "base_id",
+          "table_id",
+          "impact_snapshot_id",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "removed_table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "dependency_impact": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "recovery": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "removed_table_id",
+          "dependency_impact",
+          "recovery"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "base_id": "p_demo",
+        "table_id": "m_old",
+        "impact_snapshot_id": "impact_fixture"
+      },
+      "upstream_candidates": [
+        "deleteTable"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "充分高危确认；影响快照失效则停止。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "表列表与审计回读，排除权限变化导致不可见。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    },
+    {
+      "name": "field_migrate",
+      "title": "预演并执行字段类型迁移",
+      "version": "1.0.0",
+      "batch": "B3",
+      "priority": "P2",
+      "mutating": true,
+      "description": "预演并执行字段类型迁移。预演由执行器调用平台dryRun；需展示舍入、清空和依赖；未知影响可转人工。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "由执行器分配的稳定步骤键；重试保持不变，内容变化不得复用"
+          },
+          "precondition": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "table_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "field_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          },
+          "target": {
+            "$ref": "#/$defs/Field"
+          },
+          "impact_snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "operation_key",
+          "table_id",
+          "field_id",
+          "target",
+          "impact_snapshot_id",
+          "precondition"
+        ],
+        "additionalProperties": false
+      },
+      "outputDataSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/$defs/Resource"
+          },
+          "cleared_rows": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounded_rows": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "非空标识"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "非空标识"
+          }
+        },
+        "required": [
+          "field",
+          "cleared_rows",
+          "rounded_rows",
+          "warnings",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "operation_key": "step-001",
+        "precondition": {
+          "schema_revision": "rev-1"
+        },
+        "table_id": "m_data",
+        "field_id": "c_num",
+        "target": {
+          "title": "数量",
+          "type": "decimal"
+        },
+        "impact_snapshot_id": "impact_fixture"
+      },
+      "upstream_candidates": [
+        "updateField dryRun:true/false"
+      ],
+      "permission": "当前用户平台写权限 ∩ 工具许可 ∩ 当前任务授权 ∩ 数据政策",
+      "confirmation": "高危确认绑定预演、schema与数据版本；不以null损失计数等同0。",
+      "limits": "同步条数≤100；字段/记录访问均受当前权限限制",
+      "error_codes": [
+        "INVALID_ARGUMENT",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "OUTCOME_UNKNOWN"
+      ],
+      "recovery": "operation_key 先查账本；结果未知先回读/对账，不盲重发；无原子幂等时返回 unknown",
+      "verification": "对目标字段及受影响依赖回读，抽检数据并核对损失；无事务则说明部分迁移。",
+      "rollback": "不承诺跨接口事务或自动回滚；补偿是新的授权操作"
+    }
+  ]
+}

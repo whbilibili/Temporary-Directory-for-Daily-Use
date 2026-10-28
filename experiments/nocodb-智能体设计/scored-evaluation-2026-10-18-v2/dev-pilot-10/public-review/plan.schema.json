@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NocoDB model-selection controlled plan v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "plan_id",
+    "plan_version",
+    "status",
+    "summary",
+    "questions",
+    "target",
+    "operations",
+    "validation",
+    "evidence"
+  ],
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "clarify",
+        "await_confirmation",
+        "ready",
+        "executing",
+        "partial",
+        "unknown",
+        "completed",
+        "blocked"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      }
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op_id",
+          "kind",
+          "args",
+          "depends_on",
+          "risk",
+          "state"
+        ],
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "create_table",
+              "add_field",
+              "change_field",
+              "create_link",
+              "insert_records",
+              "update_records",
+              "delete_records",
+              "create_view",
+              "create_dashboard",
+              "create_workflow",
+              "create_widget"
+            ]
+          },
+          "args": {
+            "$ref": "#/$defs/args"
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "high"
+            ]
+          },
+          "state": {
+            "enum": [
+              "planned",
+              "committed",
+              "failed",
+              "unknown",
+              "skipped"
+            ]
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspace_id",
+        "base_id",
+        "table_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "type": "string"
+        },
+        "base_id": {
+          "type": "string"
+        },
+        "table_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "args": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "long_text",
+            "number",
+            "date",
+            "single_select",
+            "checkbox",
+            "url",
+            "link"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": [
+            "null",
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "table_id": {
+          "type": "string"
+        },
+        "table_ref": {
+          "type": "string"
+        },
+        "source_table_id": {
+          "type": "string"
+        },
+        "target_table_id": {
+          "type": "string"
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "target_ref": {
+          "type": "string"
+        },
+        "cardinality": {
+          "enum": [
+            "one_to_many",
+            "many_to_one",
+            "many_to_many",
+            "one_to_one"
+          ]
+        },
+        "reverse_name": {
+          "type": "string"
+        },
+        "field_id": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "object"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "values": {
+          "type": "object"
+        },
+        "batch_id": {
+          "type": "string"
+        },
+        "preserve_existing": {
+          "type": "boolean"
+        },
+        "configuration": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

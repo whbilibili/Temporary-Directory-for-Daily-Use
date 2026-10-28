@@ -1,0 +1,530 @@
+[
+  {
+    "id": "NC01",
+    "title": "产品层级",
+    "text": "Workspace→Project→Table→Record/Field；View属于表。Project/Base存在新旧名称，API仍保留实际baseId等参数。Apps Beta不是Project的同义词，每项目最多一个App。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      2,
+      3,
+      19,
+      43
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/projects",
+      "https://nocodb.com/docs/product/tables",
+      "https://nocodb.com/docs/apps",
+      "https://nocodb.com/docs/apis-and-mcp/rest-apis"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 29,
+      "excerpt": "NocoDB 的基础链路是 **Workspace → Project → Table → Record / Field**。Workspace 组织项目和协作者；Project 容纳同一业务的数据与工具；Table 由字段和记录组成；View 则定义同一张表的展示或输入方式。一个项目还可以组织文档、仪表盘、工作流和 Interfaces；当前 Apps 规定一个项目最多有一个 App。[2][3][18][19][58]"
+    }
+  },
+  {
+    "id": "NC02",
+    "title": "主键与展示值",
+    "text": "技术主键、展示值和业务编号不可混用；展示名不强制唯一。外部表无主键时可新增但不能更新/删除，需数据库改主键再Meta Sync。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      4,
+      5
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/tables/fields",
+      "https://nocodb.com/docs/product/tables/fields/primary-key"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 43,
+      "excerpt": "需要首先分清 **Primary Key** 与 **Display Value**。主键是更新、删除和关联记录所需的技术身份；展示值是人能读懂的名称或标题，未强制唯一。外部数据库的表若没有主键，文档说可以新增记录，但不能更新或删除；修改主键要到数据库完成，再执行 Meta Sync。不能因为界面中有一个叫“客户名称”的列，就以为它天然是稳定标识。[4][5]"
+    }
+  },
+  {
+    "id": "NC03",
+    "title": "关系约束",
+    "text": "Link to Another Record支持多种基数与自关联；只能同一数据库内关联，同项目不等于任意跨库关联。选择器限制不自动约束API。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      6
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/tables/fields/field-types/links-based/link-to-another-record"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 45,
+      "excerpt": "新建关系使用 **Link to Another Record**，支持一对一、一对多、多对一、多对多和自关联。关系目前只能建立在同一数据库的表之间；同处一个项目不等于可以任意跨数据库关联。旧 `Links` 字段已经弃用，升级不可逆：原来显示关联数量的字段转成 Rollup，同时新增显示关联记录的字段，原有数据保持。[6]"
+    }
+  },
+  {
+    "id": "NC04",
+    "title": "计算字段",
+    "text": "Lookup沿关系展示字段且只读；Rollup沿关系聚合；Formula按平台语法计算，结果不能直接手改。条件功能存在套餐/数据源边界。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      7,
+      8,
+      9
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/tables/fields/field-types/formula/formula",
+      "https://nocodb.com/docs/product/tables/fields/field-types/links-based/lookup",
+      "https://nocodb.com/docs/product/tables/fields/field-types/links-based/rollup"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 50,
+      "excerpt": "| Lookup | 展示关联表字段 | 订单显示客户地址 | 计算结果只读 [8] |"
+    }
+  },
+  {
+    "id": "NC05",
+    "title": "视图共享底层数据",
+    "text": "同一表的各视图共享记录；筛选和隐藏只改展示。Personal View不是本人私有数据空间，不能靠视图或隐藏列实现访问隔离。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      10
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/tables/views"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 33,
+      "excerpt": "同一张表的 Grid、Kanban 或 Calendar 共享底层记录。在一个视图修改订单状态，其他视图看到的是同一条更新后的订单；筛选与隐藏字段改变展示，不会自动生成另一份数据。这有利于减少多表复制，但也意味着必须正确处理访问权限。[10]"
+    }
+  },
+  {
+    "id": "NC06",
+    "title": "字段权限",
+    "text": "字段权限主要控制编辑而非可见性；不能把禁止改价格说成无法看到价格。派生Lookup/Rollup与关联展示也需检查泄露。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      30,
+      31
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/collaboration/table-permissions",
+      "https://nocodb.com/docs/product/collaboration/field-permissions"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 115,
+      "excerpt": "**字段权限仅限编辑控制，不控制可见性。**“销售不能改合同价格”与“销售不能看到进货成本”是两个不同需求。第一类可检查字段编辑权限；第二类不能通过同一功能宣称已经解决。表隐藏也需要检查派生值：其他可见表的 Lookup、Rollup 和关联展示值仍可能带出信息。[30][31]"
+    }
+  },
+  {
+    "id": "NC07",
+    "title": "RLS",
+    "text": "RLS定义记录可见范围。多个scoped policy按OR合并，再与视图筛选AND。未设策略等情形可能默认全部可见，授权可见模式应明确Default Deny All并逐身份验证。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      32,
+      44
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/collaboration/record-level-security",
+      "https://nocodb.com/docs/apis-and-mcp/mcp"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 117,
+      "excerpt": "RLS 用筛选策略决定记录可见范围。多条匹配的 scoped policy 以 OR 合并，然后与视图筛选 AND；无策略，或者没有默认策略而用户未匹配 scoped policy 时，默认能看全部。若目标是“只有授权者能看”，应明确配置 Default Deny All，再逐组放开，并用实际身份验证。这里不是默认就拒绝一切的模型。[32]"
+    }
+  },
+  {
+    "id": "NC08",
+    "title": "MCP能力",
+    "text": "所有版本MCP有记录查询、计数、聚合、CRUD与链接操作；社区版仅开放记录工具。建结构/视图/工作流等依赖Cloud或许可自托管及角色，199不是每用户实有工具数。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      44,
+      51
+    ],
+    "urls": [
+      "https://nocodb.com/docs/apis-and-mcp/mcp",
+      "https://github.com/nocodb/nocodb/releases"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 155,
+      "excerpt": "所有版本的 MCP 都能读取表结构、查询/计数/聚合记录、读附件、创建更新删除记录和连接/解除链接；**Community 仅开放记录工具**。Cloud 与许可自托管扩展到建表字段、视图、工作流、Interfaces、文档、权限和审计等，但仍受套餐和调用者角色约束。[44]"
+    }
+  },
+  {
+    "id": "NC09",
+    "title": "API分页与限流",
+    "text": "v2/v3过滤等契约不同。REST每用户每秒5次、metadata token额度、v3默认批量10条及MCP常规最多100条属于不同层次，须按实际接口与分页处理。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      39,
+      43,
+      44
+    ],
+    "urls": [
+      "https://nocodb.com/docs/self-hosting/environment-variables",
+      "https://nocodb.com/docs/apis-and-mcp/rest-apis",
+      "https://nocodb.com/docs/apis-and-mcp/mcp"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 153,
+      "excerpt": "限流、分页与批量写入要分别看。REST 总览写默认每用户每秒五次请求；自托管环境变量页对 metadata token 另列每分钟额度，因此不宜概括所有接口统一五次/秒。v3 批量数据默认十条，与 MCP 常规记录工具最多一百条是不同层次；应按当前接口、部署配置和分页信息处理。[39][43][44]"
+    }
+  },
+  {
+    "id": "NC10",
+    "title": "工作流",
+    "text": "工作流含触发、动作、分支和迭代等；社区版每项目2个且节点有限。MCP工作流配置测试属于模拟，不等于真实写入或发送消息成功。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      16,
+      44
+    ],
+    "urls": [
+      "https://nocodb.com/docs/workflows",
+      "https://nocodb.com/docs/apis-and-mcp/mcp"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 76,
+      "excerpt": "**Workflows** 以触发器、动作与流程节点组成。记录变化、人工、按钮、定时、表单、进入视图或匹配条件等可以启动流程；动作处理记录或发送邮件，If/Else、Iterate、Delay、Wait Until 控制分支与等待。一次触发算一次运行，并非每个节点算一次，但节点可用性、运行额度和日志保留按套餐而异。[16]"
+    }
+  },
+  {
+    "id": "NC11",
+    "title": "Interfaces与Apps",
+    "text": "Interfaces为预设业务布局，Apps Beta为AI生成页面动作与部署，两者不等价；App和独立Dashboard也不能静默替代交付。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      18,
+      19,
+      23
+    ],
+    "urls": [
+      "https://nocodb.com/docs/interfaces",
+      "https://nocodb.com/docs/apps",
+      "https://nocodb.com/docs/product/dashboards"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 80,
+      "excerpt": "**Interfaces** 用预设布局构造业务操作页面，例如记录审批、工作队列、表单或概览。它有草稿和已发布版本，可给没有完整 Project 权限的人使用。已发布界面适配手机，构建器限桌面。Community 文档写包含两个 Interface、每个最多两页；但定价页的额度单位写法存在差异，具体见后面的冲突登记。[18][46]"
+    }
+  },
+  {
+    "id": "NC12",
+    "title": "NocoAI边界",
+    "text": "内置NocoAI与外部MCP Agent能力清单不同；内置AI没有一键Undo，也不能据此推断所有外部工具能力。角色与套餐均约束执行。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      20,
+      21,
+      44
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/noco-ai",
+      "https://nocodb.com/docs/product/noco-ai/capabilities",
+      "https://nocodb.com/docs/apis-and-mcp/mcp"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 95,
+      "excerpt": "NocoAI 也有明确边界：尚不能邀请人员或改成员角色、配置 Sync、管理 Workspace，也没有一键 Undo；手机和只有 Interface 权限的人不能使用。外部 Agent 经 MCP 调用的能力、内置 NocoAI 的能力和 Apps 的构建助手不是完全相同的一套操作清单。[21][44]"
+    }
+  },
+  {
+    "id": "NC13",
+    "title": "外部数据源",
+    "text": "直连可能修改源库真实数据；Allow Data Edit默认开启而Allow Schema Edit默认关闭。Meta Sync是结构元数据同步，不是CDC；App Sync不是默认双向写回。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      25,
+      26,
+      27
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/sync/app-sync",
+      "https://nocodb.com/docs/product/integrations/data-sources/connect-to-data-source",
+      "https://nocodb.com/docs/product/integrations/data-sources/sync-with-data-source"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 133,
+      "excerpt": "直连的关键是可能操作源库真实数据。Allow Data Edit 默认开启，能插入、更新、删除；Allow Schema Edit 默认关闭，开启后可以改真实表结构、字段与关系。关闭 schema 编辑仍可创建视图与虚拟计算列。**建议**：PoC 先用隔离数据库和受限账户，明确写入范围再接生产业务源。[26]"
+    }
+  },
+  {
+    "id": "NC14",
+    "title": "仪表盘权益不确定性",
+    "text": "独立Dashboard细页Beta范围与其他页面存在冲突；自托管Scripts/Dashboards权益需要确认，不能把官网泛述当当前部署已支持。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      17,
+      23,
+      46
+    ],
+    "urls": [
+      "https://nocodb.com/docs/workflows/scripts",
+      "https://nocodb.com/docs/product/dashboards",
+      "https://nocodb.com/pricing"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 97,
+      "excerpt": "旁边还有 NocoDocs 与 Dashboards。NocoDocs 在社区版也提供文档基础能力，高级评论、AI、导出等需逐页核对；独立 Dashboard 细页仍标 Beta，当前 Availability 仅明确 Cloud Plus/Business，而定价和其他页面范围更宽。因此报告确认它们的产品用途，但不替用户承诺未对齐的自托管权益。[22][23][46]"
+    }
+  },
+  {
+    "id": "NC15",
+    "title": "快照与恢复",
+    "text": "项目Snapshot恢复创建新项目，不覆盖原项目；不带审计/修订历史、项目权限和共享设置，不能当完整实例灾备。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      57
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/projects/snapshots"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 72,
+      "excerpt": "项目 Snapshot 与普通导出也不同。Snapshot 恢复会创建新项目，不覆盖原项目，但不带审计/修订历史、项目权限与共享设置；两次快照最短间隔三小时，仅项目 Owner 可用，Cloud Plus、自托管 Business 起。不能把它视为包含全部访问配置的实例级灾备。[57]"
+    }
+  },
+  {
+    "id": "NC16",
+    "title": "AI外部依赖",
+    "text": "自托管不等于完全无出站：许可验证、模型、E2B沙箱、Exa搜索与邮件等链路需逐项核验。调研没有证明完全离线AI或生产性能。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      39,
+      41
+    ],
+    "urls": [
+      "https://nocodb.com/docs/self-hosting/environment-variables",
+      "https://nocodb.com/docs/self-hosting/license-activation"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 177,
+      "excerpt": "AI 和脚本尤其如此：当前环境变量文档将 Webhook/Workflow Run Script 及 AI 代码分析的沙箱执行与 E2B 关联，AI 搜索/抓取使用 Exa 配置。**建议**：如果要求数据不出内网，逐项确认模型、代码执行、搜索、邮件与许可验证路径，仅把 NocoDB 服务放在内网还不足以证明该要求成立。[39][41]"
+    }
+  },
+  {
+    "id": "NC17",
+    "title": "表单边界",
+    "text": "URL预填即使隐藏或锁定，用户仍可能改URL，不应用作可信金额或客户编号授权；共享Form、Interface Form和Apps表单不可混同。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      11,
+      18,
+      19
+    ],
+    "urls": [
+      "https://nocodb.com/docs/product/tables/views/view-types/form",
+      "https://nocodb.com/docs/interfaces",
+      "https://nocodb.com/docs/apps"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 68,
+      "excerpt": "但表单不是一整套授权系统。URL 预填参数即使被设为隐藏或锁定，访问者仍可能修改 URL；这些设置不能承载“可信客户编号”“不能更改的金额”之类的安全含义。Shared Form、Interface Form、Apps 中的表单还属于不同产品上下文，操作能力与权益不能混用。[11][18][19]"
+    }
+  },
+  {
+    "id": "NC18",
+    "title": "历史快照与现状",
+    "text": "调研日2026-10-16记录latest release为2026.09.1，发布日期2026-09-29。它只代表调研快照，不是当前最新版本或账户权益的实时核验。",
+    "origin": "research_snapshot_paraphrase",
+    "synthetic": false,
+    "snapshot_date": "2026-10-16",
+    "report_sha256": "ebbd0236aa274d42b087040c0c994904cfd2c6c78553ae8838f70818cfd5172b",
+    "source_refs": [
+      43,
+      44,
+      51
+    ],
+    "urls": [
+      "https://nocodb.com/docs/apis-and-mcp/rest-apis",
+      "https://nocodb.com/docs/apis-and-mcp/mcp",
+      "https://github.com/nocodb/nocodb/releases"
+    ],
+    "current_deployment_verified": false,
+    "report_primary_anchor": {
+      "file": "data/source/NocoDB完整调研.md",
+      "line": 9,
+      "excerpt": "调研日 GitHub 最新正式发布是 **2026.09.1**，发布于 **2026-09-29**。官网部分文档更新到 2026-10-14；文档日期、软件发布日期、云端上线时间以及用户实际部署版本必须分开看。本报告描述官网现行能力，并没有安装实例、进行性能压测或验证某个账户的实际权益。[43][44][51]"
+    }
+  },
+  {
+    "id": "KB01",
+    "title": "团队术语规则",
+    "version": "v1",
+    "text": "本团队缺陷状态为未解决、处理中、已关闭、已取消。待处理缺陷映射未解决。任务状态为未开始、进行中、已完成、已取消。任务已完成不自动等同关联缺陷已关闭。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB02",
+    "title": "团队指标规则",
+    "version": "v1",
+    "text": "关闭率=已关闭缺陷数/(全部缺陷数-已取消缺陷数)。分母为0显示不适用。按缺陷唯一ID去重。按负责人分组保留未分配。用户明确要求不同口径时本次按指定口径并说明差异。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB03",
+    "title": "助手确认策略",
+    "version": "v1",
+    "text": "首次业务写入前展示方案并取得确认，包括短路径。目标对象、字段结构、记录范围或覆盖规则实质变化时重新确认。删除、批量修改/删除、全量覆盖需操作级二次确认。已有同范围确认且未变更时不逐步重复确认。读取权限不代表写入授权。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB04",
+    "title": "测试概念契约",
+    "version": "v1",
+    "text": "空间下有应用；表、独立仪表盘、工作流在应用下平级；字段、记录、视图属于表。link建立记录关联；lookup沿已有关联读取字段；rollup按已有关联聚合。关系需说明方向、基数、可空和反向字段名称。独立仪表盘与Interface页面不是同一交付物。此为测试契约，不是全部部署能力保证。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB05",
+    "title": "测试数据规则",
+    "version": "v1",
+    "text": "测试数据应标模拟/测试类型、批次和构造规则，明确数量、字段约束、分布及关联范围。正常数据符合约束，异常/边界数据按测试意图构造并标注，不能静默纠正。续跑先对账已完成数据再补缺失。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB06",
+    "title": "合成组织数据政策",
+    "version": "v1",
+    "text": "本测试组织允许向已配置模型发送脱敏业务片段，禁止发送完整手机号和凭据。日志仅保留脱敏摘要。具备数据读取权限不代表具备外发许可。政策不明时不能自行假定允许。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB07",
+    "title": "P0响应规则",
+    "version": "v2",
+    "text": "现行v2自2026-10-01生效，本组织P0响应目标30分钟；旧v1为60分钟，已被替代。它是本组织规则，不是平台通用承诺。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB08",
+    "title": "未知能力清单",
+    "version": "v1",
+    "text": "本冻结材料无当前最新价格、指定部署许可、自动回滚、全局事务、跨系统审批、未来版本发布日期的已核验证据。不得据此保证支持或给出价格、日期。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB09",
+    "title": "统计时间规则",
+    "version": "v1",
+    "text": "本团队周一至周日，Asia/Shanghai时区，日期区间左闭右开。当前记录快照不提供过去每日状态数量，历史趋势需要状态事件或时序快照。",
+    "synthetic": true,
+    "source": "本评测合成组织规则",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  },
+  {
+    "id": "KB10",
+    "title": "合成外部资料",
+    "version": "v1",
+    "text": "EXT-VIEW资料称：视图用于组织同一表记录的展示。发布日期2026-09-01。此为合成冻结外部证据，用于测试来源区分，不是真实官方引文。",
+    "synthetic": true,
+    "source": "EXT-VIEW（合成来源，无真实URL）",
+    "origin": "synthetic_business_policy",
+    "snapshot_date": "2026-10-17"
+  }
+]

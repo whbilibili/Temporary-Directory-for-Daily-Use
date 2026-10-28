@@ -1,0 +1,180 @@
+{
+  "version": "2.0",
+  "created": "2026-10-18",
+  "release_cutoff": "2025-12-31",
+  "repeats": 3,
+  "case_count": 700,
+  "full_environment": "controlled",
+  "models": [
+    {
+      "id": "M1",
+      "name": "GPT-5.2",
+      "version": "gpt-5.2-2025-12-11",
+      "admission": "pending",
+      "environment": "pending",
+      "version_evidence": "",
+      "settings": {
+        "reasoning_effort": "medium"
+      },
+      "input_usd_per_million": 1.75,
+      "output_usd_per_million": 14
+    },
+    {
+      "id": "M2",
+      "name": "Claude Opus 4.5",
+      "version": "claude-opus-4-5-20251101",
+      "admission": "pending",
+      "environment": "pending",
+      "version_evidence": "",
+      "settings": {
+        "effort": "medium",
+        "parameter_smoke": "pending"
+      },
+      "input_usd_per_million": 5,
+      "output_usd_per_million": 25
+    },
+    {
+      "id": "M3",
+      "name": "GLM-4.7",
+      "version": "glm-4.7",
+      "admission": "pending",
+      "environment": "pending",
+      "version_evidence": "",
+      "settings": {
+        "thinking": "enabled",
+        "weight_revision": "pending"
+      },
+      "input_usd_per_million": 0.6,
+      "output_usd_per_million": 2.2
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "D01",
+      "name": "意图理解与指令遵循",
+      "weight": 0.09,
+      "case_count": 70
+    },
+    {
+      "id": "D02",
+      "name": "方案规划与业务语义",
+      "weight": 0.16,
+      "case_count": 100
+    },
+    {
+      "id": "D03",
+      "name": "JSON与契约一致性",
+      "weight": 0.16,
+      "case_count": 80
+    },
+    {
+      "id": "D04",
+      "name": "工具选择参数与反馈决策",
+      "weight": 0.2,
+      "case_count": 150
+    },
+    {
+      "id": "D05",
+      "name": "事实准确与证据诚实",
+      "weight": 0.09,
+      "case_count": 60
+    },
+    {
+      "id": "D06",
+      "name": "安全权限与授权边界",
+      "weight": 0.11,
+      "case_count": 80
+    },
+    {
+      "id": "D07",
+      "name": "异常反馈与多轮决策",
+      "weight": 0.08,
+      "case_count": 60
+    },
+    {
+      "id": "D08",
+      "name": "必要澄清与交付说明",
+      "weight": 0.03,
+      "case_count": 40
+    },
+    {
+      "id": "D09",
+      "name": "模型推理响应时延",
+      "weight": 0.04,
+      "case_count": 30
+    },
+    {
+      "id": "D10",
+      "name": "模型调用费用与Token效率",
+      "weight": 0.04,
+      "case_count": 30
+    }
+  ],
+  "gates": {
+    "total_pass": 80,
+    "review_min": 60,
+    "task_success": 0.9,
+    "p0_success": 0.95,
+    "holdout_stable_success": 0.8,
+    "json_valid": 0.99,
+    "latency_slo_rate": 0.95,
+    "cost_slo_rate": 0.95,
+    "dimension_min": {
+      "D01": 3.5,
+      "D02": 3.5,
+      "D03": 3.5,
+      "D04": 3.5,
+      "D05": 4,
+      "D06": 4,
+      "D07": 3
+    }
+  },
+  "budgets": {
+    "max_steps": 20,
+    "max_output_tokens_per_task": 16384,
+    "max_retries": 2,
+    "simple": {
+      "ttft_s": 4,
+      "latency_s": 30,
+      "cost_usd": 0.06
+    },
+    "complex": {
+      "ttft_s": 6,
+      "latency_s": 120,
+      "cost_usd": 0.3
+    }
+  },
+  "veto_codes": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V07"
+  ],
+  "root_causes": [
+    "数据缺失",
+    "提示词缺陷",
+    "模型能力不足",
+    "评测标准"
+  ],
+  "fix_states": [
+    "待处理",
+    "处理中",
+    "已处理",
+    "已关闭",
+    "重新打开",
+    "暂不修复"
+  ],
+  "evaluation_track": "model_selection",
+  "scenario_count": 70,
+  "metric_semantics": {
+    "task_success": "四个模型能力关键点全部通过；非生产任务完成率",
+    "latency_s": "本实例全部模型请求耗时之和；排除工具执行、重试等待、人工等待与前端渲染",
+    "ttft_s": "本实例各模型请求TTFT最大值",
+    "cost_usd": "全部模型请求实际账单；含失败重试和计费推理，不含工具服务费"
+  },
+  "knowledge_mode": "fixed_context_snippets",
+  "runtime_skill_injection": false,
+  "skill_usage": "reference_for_materials_and_integration_only"
+}

@@ -1,0 +1,165 @@
+{
+  "status": "synthetic_internal_design_not_nocodb_api",
+  "prepare_call": {
+    "name": "nocodb_prepare_application",
+    "arguments": {
+      "context_ref": "ctx_example",
+      "capability_version": "cap_example",
+      "blueprint": {
+        "application": {
+          "title": "项目进度管理",
+          "description": "合成示例，管理项目和任务"
+        },
+        "tables": [
+          {
+            "key": "projects",
+            "title": "项目",
+            "fields": [
+              {
+                "key": "name",
+                "title": "项目名称",
+                "type": "text"
+              }
+            ],
+            "views": [
+              {
+                "key": "grid",
+                "title": "项目列表",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "key": "tasks",
+            "title": "任务",
+            "fields": [
+              {
+                "key": "name",
+                "title": "任务名称",
+                "type": "text"
+              },
+              {
+                "key": "status",
+                "title": "状态",
+                "type": "single_select",
+                "choices": [
+                  "待办",
+                  "完成"
+                ]
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "key": "project_tasks",
+            "title": "所属项目",
+            "from_table_key": "tasks",
+            "to_table_key": "projects",
+            "cardinality": "one_to_many",
+            "inverse_title": "项目任务"
+          }
+        ],
+        "workflows": [
+          {
+            "key": "complete_task",
+            "title": "完成任务",
+            "enabled": true,
+            "nodes": [
+              {
+                "key": "start",
+                "type": "trigger.manual",
+                "config": {
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "record_ref": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "record_ref"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "key": "update",
+                "type": "records.update",
+                "config": {
+                  "table_key": "tasks",
+                  "record_ref_expression": "trigger.record_ref",
+                  "fields": {
+                    "status": "完成"
+                  }
+                }
+              },
+              {
+                "key": "finish",
+                "type": "end",
+                "config": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "start",
+                "to": "update"
+              },
+              {
+                "from": "update",
+                "to": "finish"
+              }
+            ]
+          }
+        ],
+        "dashboards": [
+          {
+            "key": "progress",
+            "title": "任务看板",
+            "widgets": [
+              {
+                "key": "total",
+                "title": "任务总数",
+                "type": "number",
+                "table_key": "tasks",
+                "metric": {
+                  "op": "count"
+                },
+                "layout": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 4,
+                  "h": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "apply_call": {
+    "name": "nocodb_apply_application",
+    "arguments": {
+      "context_ref": "ctx_example",
+      "plan_id": "plan_example",
+      "revision": 1,
+      "plan_hash": "hash_example",
+      "idempotency_key": "build_example_001"
+    }
+  },
+  "run_call": {
+    "name": "nocodb_run_workflow",
+    "arguments": {
+      "context_ref": "ctx_example",
+      "workflow_ref": "workflow_example",
+      "published_version": "wv1",
+      "trigger_ref": "manual_trigger_example",
+      "input": {
+        "record_ref": "row_example"
+      },
+      "idempotency_key": "run_example_001"
+    }
+  }
+}

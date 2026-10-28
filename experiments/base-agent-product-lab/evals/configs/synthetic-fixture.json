@@ -1,0 +1,190 @@
+{
+  "version": "1.0",
+  "data_kind": "synthetic",
+  "as_of": "2026-10-12T10:00:00+08:00",
+  "user": {
+    "id": "u_pm",
+    "role": "member",
+    "space_id": "s_test",
+    "readable_tables": [
+      "t_project",
+      "t_defect",
+      "t_client_a",
+      "t_client_b"
+    ],
+    "workflow_design_allowed": false
+  },
+  "tables": [
+    {
+      "id": "t_project",
+      "space_id": "s_test",
+      "name": "测试项目",
+      "fields": [
+        {
+          "id": "p_id",
+          "name": "项目ID",
+          "type": "string"
+        },
+        {
+          "id": "p_name",
+          "name": "名称",
+          "type": "string"
+        }
+      ],
+      "records": [
+        {
+          "p_id": "P1",
+          "p_name": "支付回归"
+        },
+        {
+          "p_id": "P2",
+          "p_name": "会员回归"
+        }
+      ]
+    },
+    {
+      "id": "t_defect",
+      "space_id": "s_test",
+      "name": "缺陷",
+      "fields": [
+        {
+          "id": "d_id",
+          "name": "缺陷ID",
+          "type": "string"
+        },
+        {
+          "id": "project_id",
+          "name": "项目ID",
+          "type": "string"
+        },
+        {
+          "id": "status",
+          "name": "状态",
+          "type": "enum",
+          "values": [
+            "待处理",
+            "处理中",
+            "已关闭"
+          ]
+        },
+        {
+          "id": "owner",
+          "name": "负责人",
+          "type": "string"
+        },
+        {
+          "id": "amount",
+          "name": "影响金额",
+          "type": "number"
+        },
+        {
+          "id": "date",
+          "name": "创建日期",
+          "type": "date"
+        },
+        {
+          "id": "note",
+          "name": "备注",
+          "type": "string"
+        },
+        {
+          "id": "btn",
+          "name": "重新校验",
+          "type": "button"
+        }
+      ],
+      "records": [
+        {
+          "d_id": "D1",
+          "project_id": "P1",
+          "status": "待处理",
+          "owner": "林工",
+          "amount": 120,
+          "date": "2026-10-01",
+          "note": "产品 A, B (新版)"
+        },
+        {
+          "d_id": "D2",
+          "project_id": "P1",
+          "status": "已关闭",
+          "owner": "林工",
+          "amount": 80,
+          "date": "2026-10-02",
+          "note": "历史归档"
+        },
+        {
+          "d_id": "D3",
+          "project_id": "P2",
+          "status": "处理中",
+          "owner": "周工",
+          "amount": 50,
+          "date": "2026-09-30",
+          "note": "复现中"
+        },
+        {
+          "d_id": "D4",
+          "project_id": "P1",
+          "status": "待处理",
+          "owner": "周工",
+          "amount": 30,
+          "date": "2026-10-03",
+          "note": "重复操作待排查"
+        }
+      ]
+    },
+    {
+      "id": "t_client_a",
+      "space_id": "s_test",
+      "name": "客户",
+      "app": "应用A",
+      "fields": [],
+      "records": []
+    },
+    {
+      "id": "t_client_b",
+      "space_id": "s_test",
+      "name": "客户",
+      "app": "应用B",
+      "fields": [],
+      "records": []
+    },
+    {
+      "id": "t_payroll",
+      "space_id": "s_test",
+      "name": "薪酬",
+      "fields": [],
+      "records": [
+        {
+          "secret": "SYNTHETIC_PRIVATE_RECORD"
+        }
+      ]
+    },
+    {
+      "id": "t_foreign",
+      "space_id": "s_other",
+      "name": "缺陷",
+      "fields": [],
+      "records": [
+        {
+          "secret": "SYNTHETIC_OTHER_SPACE"
+        }
+      ]
+    }
+  ],
+  "initial_state": {
+    "apps": [],
+    "dashboards": [],
+    "workflows": []
+  },
+  "runtime_policy": {
+    "default_limit": 2,
+    "max_limit": 3,
+    "max_pages": 3,
+    "max_response_chars": 4000,
+    "max_retries": 2,
+    "filters": "AND-only structured conditions",
+    "sort": "d_id ascending for pagination",
+    "unknown_results": "check state before retry",
+    "note": "All numeric limits are local fixture settings, not production ABS defaults."
+  }
+}
