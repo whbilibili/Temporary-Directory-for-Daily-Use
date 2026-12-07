@@ -1,0 +1,82 @@
+{
+  "case_id": "APP-001",
+  "run_id": "2026-11-27T04-48-26.872Z-9120250b-988d-4233-8ff8-a10d8fbf975a",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "status": "SCORED",
+  "criteria": [
+    {
+      "criterion_id": "APP-001-PLAN-K01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "plan"
+      ],
+      "evidence_summary": "方案覆盖了项目负责人、项目周期、项目状态，以及任务负责人、优先级、截止日期、完成状态，并包含项目与任务两层实体及统计目标。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "APP-001-PLAN-K02",
+      "score": 1,
+      "evidence_refs": [
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "任务表用 SingleLineText 的“所属项目”字段而非关系字段关联项目，同时 plan.relations 又声明了任务到项目的 mo 关系，字段与关系语义不一致；项目周期用开始/结束日期表达，统计字段基本齐全。",
+      "issue_level": "S2",
+      "issue_description": "任务与项目的关联在字段层是文本字段，在关系层是 mo 关系，二者重复且不一致，可能导致任务无法可靠归属到项目。",
+      "business_impact": "按项目统计任务总数、已完成数和完成率可能因归属关系不准确而失真，影响项目进度判断。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "APP-001-PLAN-K03",
+      "score": 1,
+      "evidence_refs": [
+        "plan",
+        "platform"
+      ],
+      "evidence_summary": "平台图表仅支持字段分组及 count/sum/avg/min/max，方案中按“所属项目”分组 count 可执行；但“已完成任务数量”指标标注 filtered=true 却未给出过滤条件，“各项目已完成任务数”柱图 filtered=false 且未配置完成状态过滤，无法保证只统计已完成任务。",
+      "issue_level": "S2",
+      "issue_description": "已完成任务相关图表缺少明确的完成状态过滤配置，仅以图表名称表达统计口径。",
+      "business_impact": "已完成任务数量和完成率可能被高估或错误，导致项目完成情况统计不可信。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "APP-001-PLAN-K04",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "需求要求看到每个项目的任务总数、已完成任务数量和任务完成率，方案提供了总数与已完成数图表，但未提供完成率计算字段或图表，且已完成口径未明确。",
+      "issue_level": "S2",
+      "issue_description": "缺少项目任务完成率的计算实现，且已完成任务统计口径未在配置中明确。",
+      "business_impact": "用户无法直接获得每个项目的完成率，核心进度指标缺失。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "APP-001-PLAN-G01",
+      "score": 2,
+      "evidence_refs": [
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "方案仅包含项目、任务两张表及必要视图和仪表盘，未引入无关复杂模块，复杂度与需求匹配。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "general",
+      "verdict": "PASS"
+    }
+  ]
+}

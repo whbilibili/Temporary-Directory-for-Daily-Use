@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #2563eb;
+  --color-secondary: #3b82f6;
+  --color-bg-container: #f8fafc;
+  --color-surface: #fff;
+  --color-text: #1e293b;
+  --color-error: #b91c1c;
+  --color-success: #166534;
+  --color-warning: #9a3412;
+  --color-muted: #475569;
+  --color-line: #dbe3ef;
+}
+
+body {
+  background: var(--color-bg-container);
+  color: var(--color-text);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  min-width: 0;
+}
+
+h1, h2 { font-weight: 700; }
+h1 { font-size: clamp(1.5rem, 4vw, 1.875rem); line-height: 1.25; letter-spacing: -.02em; }
+h2 { font-size: 1.125rem; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding-inline: clamp(16px, 5vw, 56px);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+.brand-mark, .access-symbol {
+  display: inline-grid; place-items: center; border-radius: 10px;
+}
+.brand-mark { width: 36px; height: 36px; background: var(--color-primary); color: white; }
+.panel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; }
+.access-panel {
+  width: min(440px, calc(100% - 32px));
+  margin: clamp(40px, 14vh, 128px) auto 48px;
+  padding: clamp(24px, 6vw, 36px);
+  box-shadow: 0 12px 32px rgb(30 41 59 / 5%);
+}
+.access-symbol { width: 48px; height: 48px; margin-bottom: 24px; background: #eff6ff; color: #1d4ed8; }
+.access-panel > p { margin-block: 12px 24px; color: var(--color-muted); }
+.access-form { display: grid; gap: 12px; }
+.access-form label { font-size: .9375rem; font-weight: 650; }
+.access-form input { min-width: 0; min-height: 44px; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px 12px; }
+.primary-button, .secondary-button {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.primary-button { margin-top: 4px; background: var(--color-primary); color: white; }
+.primary-button:hover { background: #1d4ed8; }
+.primary-button:disabled { cursor: wait; opacity: .75; }
+.secondary-button { border: 1px solid var(--color-line); }
+:where(button, input, a):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.access-panel .error-text { color: var(--color-error); }
+.workspace { max-width: 1440px; margin-inline: auto; padding: clamp(16px, 5vw, 48px); }
+.workspace-heading { margin-bottom: 24px; }
+.status-list, .status-list span { display: flex; align-items: center; gap: 8px; }
+.status-list { flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; color: var(--color-muted); }
+.target-status summary { cursor: pointer; }
+.target-status summary svg { display: inline; vertical-align: -.15em; }
+.target-status-details { padding-block: 8px; font-size: .9375rem; }
+.target-status-details button { margin-top: 8px; }
+.workbench-grid { display: grid; gap: 16px; }
+.workspace-switch { display: flex; gap: 8px; margin-bottom: 16px; }
+.workspace-switch [aria-pressed="true"] { color: #1d4ed8; background: #eff6ff; }
+.pane-inactive { display: none; }
+.conversation-panel { min-height: 220px; padding: 24px; }
+.pane-heading, .inline-button { display: flex; gap: 8px; align-items: center; }
+.pane-heading { flex-wrap: wrap; justify-content: space-between; margin-bottom: 16px; }
+.pane-empty, .message > span { color: var(--color-muted); }
+.message-list { display: grid; gap: 12px; }
+.message { padding: 12px; background: var(--color-bg-container); border-radius: 8px; }
+.message > span { font-size: .875rem; }
+.message > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-compose { display: grid; gap: 8px; margin-top: 16px; }
+.message-compose textarea { width: 100%; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px 12px; }
+.conversation-panel .error-text { color: var(--color-error); margin-bottom: 12px; }
+.plan-panel { min-height: 220px; padding: 24px; }
+.plan-panel h2, .plan-content li { display: flex; align-items: center; gap: 8px; }
+.plan-panel h2 svg { color: var(--color-primary); }
+.plan-content { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.plan-content h3 { font-weight: 700; font-size: 1.25rem; }
+.plan-content details { border: 1px solid var(--color-line); border-radius: 8px; padding: 12px; }
+.plan-content summary { cursor: pointer; font-weight: 650; }
+.plan-content ul { display: grid; gap: 6px; }
+.plan-content li { flex-wrap: wrap; }
+.plan-content li span { color: var(--color-muted); font-size: .875rem; }
+.version-picker select { border: 1px solid var(--color-line); border-radius: 8px; padding: 8px; }
+.markdown-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; margin: 8px 0; }
+.confirm-dialog { margin: auto; width: min(460px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--color-line); border-radius: 16px; }
+.confirm-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.confirm-dialog p { margin-top: 12px; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; align-items: center; margin-top: 20px; }
+.run-progress { display: grid; gap: 12px; margin-top: 24px; padding: 24px; }
+.run-progress a { color: var(--color-primary); text-decoration: underline; }
+.run-target, .run-resources code { overflow-wrap: anywhere; }
+.run-resources > summary { cursor: pointer; }
+.run-resources > p { margin-block: 8px; }
+.run-progress .primary-button { justify-self: start; }
+.run-steps { display: grid; gap: 8px; }
+.run-steps li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--color-line); }
+.run-steps small { flex-basis: 100%; color: var(--color-muted); }
+@media (min-width: 1024px) {
+  .workspace-switch { display: none; }
+  .conversation-panel.pane-inactive { display: block; }
+  .plan-panel.pane-inactive { display: block; }
+  .workbench-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+  .plan-panel, .conversation-panel { min-height: 460px; padding: 32px; }
+}

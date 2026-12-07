@@ -1,0 +1,2947 @@
+{
+  "id": "f8819b14-ddba-4666-87b7-57e5cd048e18",
+  "title": "PLAN-002",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T06:03:28.634Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "dd0ef725-a8fd-4832-b8a3-a888348a51a7",
+      "role": "user",
+      "text": "帮我规划一个销售CRM应用。\n\n我们需要管理企业客户、客户联系人、销售商机和跟进记录。\n\n一个企业客户可能有多个联系人，也可能同时存在多个商机。每个商机需要记录预计成交金额、销售阶段、负责人和预计成交日期。\n\n我还希望能够分析不同销售阶段的商机数量、预计成交金额，以及每个月的商机成交率。",
+      "baseId": null,
+      "at": "2026-11-27T06:03:10.796Z"
+    },
+    {
+      "id": "a43ae8f0-7b20-418e-98d6-994ddaae0d65",
+      "role": "assistant",
+      "text": "已规划销售CRM应用：客户、联系人、商机、跟进记录四张表，含客户→联系人/商机、商机→跟进记录的多对一关联，并配置销售阶段商机数量、预计成交金额分布及月度成交率分析仪表盘。月度成交率以「赢单商机数/当月预计成交商机总数」口径，通过商机表的成交状态与预计成交日期计算，具体实现方式见假设说明。",
+      "baseId": null,
+      "at": "2026-11-27T06:03:28.634Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "销售CRM",
+        "description": "面向企业客户的销售管理应用，管理企业客户、客户联系人、销售商机与跟进记录，并提供销售阶段分布、预计成交金额及月度商机成交率分析。",
+        "goals": [
+          "统一管理企业客户及其联系人信息",
+          "记录并跟踪销售商机的金额、阶段、负责人与预计成交日期",
+          "记录商机及客户的跟进过程",
+          "分析各销售阶段的商机数量与预计成交金额",
+          "分析每月商机成交率"
+        ],
+        "assumptions": [
+          "客户与联系人为一对多：一个客户可有多个联系人，每个联系人归属一个客户",
+          "客户与商机为一对多：一个客户可有多个商机，每个商机归属一个客户",
+          "跟进记录可关联到商机（也可仅关联客户），每条跟进记录归属一个商机或客户",
+          "商机阶段使用单选：初步接洽、需求确认、方案报价、商务谈判、赢单、输单",
+          "成交率口径：当月赢单商机数 / 当月预计成交商机总数（含赢单与输单），按预计成交日期所在月份统计",
+          "负责人使用文本字段记录姓名，因无法可靠获取真实人员标识，不使用人员字段",
+          "月度成交率若平台不支持比率计算，将以赢单商机数与商机总数两个指标配合展示，并在执行时说明限制",
+          "模拟数据使用示例企业名称，可与真实数据区分"
+        ],
+        "generateSamples": true,
+        "tables": [
+          {
+            "key": "customers",
+            "title": "企业客户",
+            "description": "管理企业客户主数据",
+            "fields": [
+              {
+                "key": "name",
+                "title": "客户名称",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "industry",
+                "title": "所属行业",
+                "type": "SingleSelect",
+                "choices": [
+                  "制造业",
+                  "互联网",
+                  "金融",
+                  "零售",
+                  "教育",
+                  "医疗"
+                ]
+              },
+              {
+                "key": "level",
+                "title": "客户等级",
+                "type": "SingleSelect",
+                "choices": [
+                  "重点客户",
+                  "普通客户",
+                  "潜在客户"
+                ]
+              },
+              {
+                "key": "region",
+                "title": "所在地区",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "website",
+                "title": "官网",
+                "type": "URL"
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部客户",
+                "type": "grid",
+                "sort": {
+                  "field": "name",
+                  "direction": "asc"
+                }
+              },
+              {
+                "key": "by_level",
+                "title": "客户等级看板",
+                "type": "kanban",
+                "field": "level"
+              }
+            ],
+            "records": [
+              {
+                "key": "c1",
+                "values": {
+                  "name": "青禾制造集团",
+                  "industry": "制造业",
+                  "level": "重点客户",
+                  "region": "上海",
+                  "website": "https://qinghe.example.com",
+                  "remark": "年度框架合作客户"
+                }
+              },
+              {
+                "key": "c2",
+                "values": {
+                  "name": "云帆网络科技",
+                  "industry": "互联网",
+                  "level": "重点客户",
+                  "region": "北京",
+                  "website": "https://yunfan.example.com",
+                  "remark": "SaaS 采购意向明确"
+                }
+              },
+              {
+                "key": "c3",
+                "values": {
+                  "name": "恒信金融服务",
+                  "industry": "金融",
+                  "level": "普通客户",
+                  "region": "深圳",
+                  "website": "https://hengxin.example.com",
+                  "remark": "合规要求较高"
+                }
+              },
+              {
+                "key": "c4",
+                "values": {
+                  "name": "悦邻零售连锁",
+                  "industry": "零售",
+                  "level": "普通客户",
+                  "region": "杭州",
+                  "website": "https://yuelin.example.com",
+                  "remark": "门店数字化改造"
+                }
+              },
+              {
+                "key": "c5",
+                "values": {
+                  "name": "启明教育科技",
+                  "industry": "教育",
+                  "level": "潜在客户",
+                  "region": "成都",
+                  "website": "https://qiming.example.com",
+                  "remark": "初次接触"
+                }
+              },
+              {
+                "key": "c6",
+                "values": {
+                  "name": "康泰医疗器械",
+                  "industry": "医疗",
+                  "level": "潜在客户",
+                  "region": "广州",
+                  "website": "https://kangtai.example.com",
+                  "remark": "通过展会获取"
+                }
+              }
+            ]
+          },
+          {
+            "key": "contacts",
+            "title": "客户联系人",
+            "description": "管理客户方的联系人信息",
+            "fields": [
+              {
+                "key": "name",
+                "title": "联系人姓名",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "customer",
+                "title": "所属客户",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "title",
+                "title": "职位",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "phone",
+                "title": "联系电话",
+                "type": "PhoneNumber"
+              },
+              {
+                "key": "email",
+                "title": "邮箱",
+                "type": "Email"
+              },
+              {
+                "key": "is_primary",
+                "title": "是否主要联系人",
+                "type": "Checkbox"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部联系人",
+                "type": "grid",
+                "sort": {
+                  "field": "name",
+                  "direction": "asc"
+                }
+              }
+            ],
+            "records": [
+              {
+                "key": "p1",
+                "values": {
+                  "name": "张伟",
+                  "customer": "青禾制造集团",
+                  "title": "采购总监",
+                  "phone": "+1-202-555-0101",
+                  "email": "zhangwei@qinghe.example.com",
+                  "is_primary": true
+                }
+              },
+              {
+                "key": "p2",
+                "values": {
+                  "name": "李娜",
+                  "customer": "青禾制造集团",
+                  "title": "IT 经理",
+                  "phone": "+1-202-555-0102",
+                  "email": "lina@qinghe.example.com",
+                  "is_primary": false
+                }
+              },
+              {
+                "key": "p3",
+                "values": {
+                  "name": "王强",
+                  "customer": "云帆网络科技",
+                  "title": "CTO",
+                  "phone": "+1-202-555-0103",
+                  "email": "wangqiang@yunfan.example.com",
+                  "is_primary": true
+                }
+              },
+              {
+                "key": "p4",
+                "values": {
+                  "name": "赵敏",
+                  "customer": "恒信金融服务",
+                  "title": "信息部主管",
+                  "phone": "+1-202-555-0104",
+                  "email": "zhaomin@hengxin.example.com",
+                  "is_primary": true
+                }
+              },
+              {
+                "key": "p5",
+                "values": {
+                  "name": "陈晨",
+                  "customer": "悦邻零售连锁",
+                  "title": "运营总监",
+                  "phone": "+1-202-555-0105",
+                  "email": "chenchen@yuelin.example.com",
+                  "is_primary": true
+                }
+              },
+              {
+                "key": "p6",
+                "values": {
+                  "name": "刘洋",
+                  "customer": "启明教育科技",
+                  "title": "校长助理",
+                  "phone": "+1-202-555-0106",
+                  "email": "liuyang@qiming.example.com",
+                  "is_primary": true
+                }
+              }
+            ]
+          },
+          {
+            "key": "opportunities",
+            "title": "销售商机",
+            "description": "跟踪销售商机的金额、阶段与预计成交情况",
+            "fields": [
+              {
+                "key": "name",
+                "title": "商机名称",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "customer",
+                "title": "所属客户",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "amount",
+                "title": "预计成交金额",
+                "type": "Currency"
+              },
+              {
+                "key": "stage",
+                "title": "销售阶段",
+                "type": "SingleSelect",
+                "choices": [
+                  "初步接洽",
+                  "需求确认",
+                  "方案报价",
+                  "商务谈判",
+                  "赢单",
+                  "输单"
+                ]
+              },
+              {
+                "key": "owner",
+                "title": "负责人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "expected_date",
+                "title": "预计成交日期",
+                "type": "Date"
+              },
+              {
+                "key": "win_status",
+                "title": "成交状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "进行中",
+                  "赢单",
+                  "输单"
+                ]
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部商机",
+                "type": "grid",
+                "sort": {
+                  "field": "expected_date",
+                  "direction": "asc"
+                }
+              },
+              {
+                "key": "by_stage",
+                "title": "销售阶段看板",
+                "type": "kanban",
+                "field": "stage"
+              },
+              {
+                "key": "calendar",
+                "title": "预计成交日历",
+                "type": "calendar",
+                "field": "expected_date"
+              }
+            ],
+            "records": [
+              {
+                "key": "o1",
+                "values": {
+                  "name": "青禾智能产线升级项目",
+                  "customer": "青禾制造集团",
+                  "amount": 480000,
+                  "stage": "商务谈判",
+                  "owner": "孙磊",
+                  "expected_date": "2025-03-18",
+                  "win_status": "进行中",
+                  "remark": "等待最终报价确认"
+                }
+              },
+              {
+                "key": "o2",
+                "values": {
+                  "name": "云帆数据平台采购",
+                  "customer": "云帆网络科技",
+                  "amount": 260000,
+                  "stage": "方案报价",
+                  "owner": "周婷",
+                  "expected_date": "2025-03-25",
+                  "win_status": "进行中",
+                  "remark": "需补充安全方案"
+                }
+              },
+              {
+                "key": "o3",
+                "values": {
+                  "name": "恒信合规系统一期",
+                  "customer": "恒信金融服务",
+                  "amount": 720000,
+                  "stage": "需求确认",
+                  "owner": "孙磊",
+                  "expected_date": "2025-04-10",
+                  "win_status": "进行中",
+                  "remark": "需求调研中"
+                }
+              },
+              {
+                "key": "o4",
+                "values": {
+                  "name": "悦邻门店数字化改造",
+                  "customer": "悦邻零售连锁",
+                  "amount": 150000,
+                  "stage": "赢单",
+                  "owner": "周婷",
+                  "expected_date": "2025-02-20",
+                  "win_status": "赢单",
+                  "remark": "已签约"
+                }
+              },
+              {
+                "key": "o5",
+                "values": {
+                  "name": "启明校园管理平台",
+                  "customer": "启明教育科技",
+                  "amount": 90000,
+                  "stage": "初步接洽",
+                  "owner": "李昊",
+                  "expected_date": "2025-04-28",
+                  "win_status": "进行中",
+                  "remark": "首次方案沟通"
+                }
+              },
+              {
+                "key": "o6",
+                "values": {
+                  "name": "康泰设备管理系统",
+                  "customer": "康泰医疗器械",
+                  "amount": 200000,
+                  "stage": "输单",
+                  "owner": "李昊",
+                  "expected_date": "2025-02-12",
+                  "win_status": "输单",
+                  "remark": "预算不足暂缓"
+                }
+              },
+              {
+                "key": "o7",
+                "values": {
+                  "name": "青禾备件管理模块",
+                  "customer": "青禾制造集团",
+                  "amount": 120000,
+                  "stage": "赢单",
+                  "owner": "孙磊",
+                  "expected_date": "2025-03-05",
+                  "win_status": "赢单",
+                  "remark": "追加采购"
+                }
+              }
+            ]
+          },
+          {
+            "key": "followups",
+            "title": "跟进记录",
+            "description": "记录商机及客户的销售跟进过程",
+            "fields": [
+              {
+                "key": "title",
+                "title": "跟进主题",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "opportunity",
+                "title": "关联商机",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "customer",
+                "title": "关联客户",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "follow_date",
+                "title": "跟进日期",
+                "type": "Date"
+              },
+              {
+                "key": "method",
+                "title": "跟进方式",
+                "type": "SingleSelect",
+                "choices": [
+                  "电话",
+                  "邮件",
+                  "拜访",
+                  "线上会议",
+                  "其他"
+                ]
+              },
+              {
+                "key": "owner",
+                "title": "跟进人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "content",
+                "title": "跟进内容",
+                "type": "LongText"
+              },
+              {
+                "key": "next_action",
+                "title": "下一步计划",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部跟进记录",
+                "type": "grid",
+                "sort": {
+                  "field": "follow_date",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "calendar",
+                "title": "跟进日历",
+                "type": "calendar",
+                "field": "follow_date"
+              }
+            ],
+            "records": [
+              {
+                "key": "f1",
+                "values": {
+                  "title": "青禾商务谈判沟通",
+                  "opportunity": "青禾智能产线升级项目",
+                  "customer": "青禾制造集团",
+                  "follow_date": "2025-03-10",
+                  "method": "拜访",
+                  "owner": "孙磊",
+                  "content": "就价格与交付周期进行沟通",
+                  "next_action": "提交最终报价单"
+                }
+              },
+              {
+                "key": "f2",
+                "values": {
+                  "title": "云帆安全方案补充",
+                  "opportunity": "云帆数据平台采购",
+                  "customer": "云帆网络科技",
+                  "follow_date": "2025-03-12",
+                  "method": "线上会议",
+                  "owner": "周婷",
+                  "content": "确认安全合规要求",
+                  "next_action": "补充安全方案文档"
+                }
+              },
+              {
+                "key": "f3",
+                "values": {
+                  "title": "恒信需求调研",
+                  "opportunity": "恒信合规系统一期",
+                  "customer": "恒信金融服务",
+                  "follow_date": "2025-03-08",
+                  "method": "拜访",
+                  "owner": "孙磊",
+                  "content": "梳理合规系统需求清单",
+                  "next_action": "输出需求确认书"
+                }
+              },
+              {
+                "key": "f4",
+                "values": {
+                  "title": "悦邻签约回访",
+                  "opportunity": "悦邻门店数字化改造",
+                  "customer": "悦邻零售连锁",
+                  "follow_date": "2025-02-22",
+                  "method": "电话",
+                  "owner": "周婷",
+                  "content": "确认签约后实施排期",
+                  "next_action": "安排实施启动会"
+                }
+              },
+              {
+                "key": "f5",
+                "values": {
+                  "title": "启明首次方案沟通",
+                  "opportunity": "启明校园管理平台",
+                  "customer": "启明教育科技",
+                  "follow_date": "2025-03-15",
+                  "method": "线上会议",
+                  "owner": "李昊",
+                  "content": "介绍产品能力与案例",
+                  "next_action": "发送试用账号"
+                }
+              },
+              {
+                "key": "f6",
+                "values": {
+                  "title": "康泰输单复盘",
+                  "opportunity": "康泰设备管理系统",
+                  "customer": "康泰医疗器械",
+                  "follow_date": "2025-02-15",
+                  "method": "邮件",
+                  "owner": "李昊",
+                  "content": "客户预算不足暂缓采购",
+                  "next_action": "半年后重新联系"
+                }
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "key": "customer_contacts",
+            "title": "客户-联系人",
+            "from": "customers",
+            "to": "contacts",
+            "type": "om",
+            "links": [
+              {
+                "from": "c1",
+                "to": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "from": "c2",
+                "to": [
+                  "p3"
+                ]
+              },
+              {
+                "from": "c3",
+                "to": [
+                  "p4"
+                ]
+              },
+              {
+                "from": "c4",
+                "to": [
+                  "p5"
+                ]
+              },
+              {
+                "from": "c5",
+                "to": [
+                  "p6"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "customer_opportunities",
+            "title": "客户-商机",
+            "from": "customers",
+            "to": "opportunities",
+            "type": "om",
+            "links": [
+              {
+                "from": "c1",
+                "to": [
+                  "o1",
+                  "o7"
+                ]
+              },
+              {
+                "from": "c2",
+                "to": [
+                  "o2"
+                ]
+              },
+              {
+                "from": "c3",
+                "to": [
+                  "o3"
+                ]
+              },
+              {
+                "from": "c4",
+                "to": [
+                  "o4"
+                ]
+              },
+              {
+                "from": "c5",
+                "to": [
+                  "o5"
+                ]
+              },
+              {
+                "from": "c6",
+                "to": [
+                  "o6"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "opportunity_followups",
+            "title": "商机-跟进记录",
+            "from": "opportunities",
+            "to": "followups",
+            "type": "om",
+            "links": [
+              {
+                "from": "o1",
+                "to": [
+                  "f1"
+                ]
+              },
+              {
+                "from": "o2",
+                "to": [
+                  "f2"
+                ]
+              },
+              {
+                "from": "o3",
+                "to": [
+                  "f3"
+                ]
+              },
+              {
+                "from": "o4",
+                "to": [
+                  "f4"
+                ]
+              },
+              {
+                "from": "o5",
+                "to": [
+                  "f5"
+                ]
+              },
+              {
+                "from": "o6",
+                "to": [
+                  "f6"
+                ]
+              }
+            ]
+          }
+        ],
+        "dashboards": [
+          {
+            "key": "sales_dashboard",
+            "title": "销售分析仪表盘",
+            "description": "展示销售阶段分布、预计成交金额及月度成交率",
+            "widgets": [
+              {
+                "key": "stage_count",
+                "title": "各销售阶段商机数量",
+                "type": "bar",
+                "table": "opportunities",
+                "group": "stage",
+                "aggregate": "count"
+              },
+              {
+                "key": "stage_amount",
+                "title": "各销售阶段预计成交金额",
+                "type": "bar",
+                "table": "opportunities",
+                "field": "amount",
+                "group": "stage",
+                "aggregate": "sum"
+              },
+              {
+                "key": "total_amount",
+                "title": "预计成交金额合计",
+                "type": "metric",
+                "table": "opportunities",
+                "field": "amount",
+                "aggregate": "sum"
+              },
+              {
+                "key": "monthly_win",
+                "title": "每月赢单商机数",
+                "type": "line",
+                "table": "opportunities",
+                "field": "expected_date",
+                "group": "expected_date",
+                "aggregate": "count"
+              },
+              {
+                "key": "stage_pie",
+                "title": "商机阶段占比",
+                "type": "donut",
+                "table": "opportunities",
+                "group": "stage",
+                "aggregate": "count"
+              }
+            ]
+          }
+        ],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T06:03:28.631Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 销售CRM",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:customers",
+          "label": "创建表格 · 企业客户",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:contacts",
+          "label": "创建表格 · 客户联系人",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:opportunities",
+          "label": "创建表格 · 销售商机",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:followups",
+          "label": "创建表格 · 跟进记录",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "dashboard:sales_dashboard",
+          "label": "创建仪表盘 · 销售分析仪表盘",
+          "tool": "createDashboard",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:name",
+          "label": "校验显示字段 · 企业客户 / 客户名称",
+          "tool": "listFields",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:industry",
+          "label": "配置字段 · 企业客户 / 所属行业",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:level",
+          "label": "配置字段 · 企业客户 / 客户等级",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:region",
+          "label": "配置字段 · 企业客户 / 所在地区",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:website",
+          "label": "配置字段 · 企业客户 / 官网",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:customers:remark",
+          "label": "配置字段 · 企业客户 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:name",
+          "label": "校验显示字段 · 客户联系人 / 联系人姓名",
+          "tool": "listFields",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:customer",
+          "label": "配置字段 · 客户联系人 / 所属客户",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:title",
+          "label": "配置字段 · 客户联系人 / 职位",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:phone",
+          "label": "配置字段 · 客户联系人 / 联系电话",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:email",
+          "label": "配置字段 · 客户联系人 / 邮箱",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:contacts:is_primary",
+          "label": "配置字段 · 客户联系人 / 是否主要联系人",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:name",
+          "label": "校验显示字段 · 销售商机 / 商机名称",
+          "tool": "listFields",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:customer",
+          "label": "配置字段 · 销售商机 / 所属客户",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:amount",
+          "label": "配置字段 · 销售商机 / 预计成交金额",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:stage",
+          "label": "配置字段 · 销售商机 / 销售阶段",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:owner",
+          "label": "配置字段 · 销售商机 / 负责人",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:expected_date",
+          "label": "配置字段 · 销售商机 / 预计成交日期",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:win_status",
+          "label": "配置字段 · 销售商机 / 成交状态",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:opportunities:remark",
+          "label": "配置字段 · 销售商机 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:title",
+          "label": "校验显示字段 · 跟进记录 / 跟进主题",
+          "tool": "listFields",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:opportunity",
+          "label": "配置字段 · 跟进记录 / 关联商机",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:customer",
+          "label": "配置字段 · 跟进记录 / 关联客户",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:follow_date",
+          "label": "配置字段 · 跟进记录 / 跟进日期",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:method",
+          "label": "配置字段 · 跟进记录 / 跟进方式",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:owner",
+          "label": "配置字段 · 跟进记录 / 跟进人",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:content",
+          "label": "配置字段 · 跟进记录 / 跟进内容",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:followups:next_action",
+          "label": "配置字段 · 跟进记录 / 下一步计划",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:customer_contacts",
+          "label": "建立关联 · 客户-联系人",
+          "tool": "createField",
+          "deps": [
+            "table:customers",
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:customer_opportunities",
+          "label": "建立关联 · 客户-商机",
+          "tool": "createField",
+          "deps": [
+            "table:customers",
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:opportunity_followups",
+          "label": "建立关联 · 商机-跟进记录",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities",
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:customers:all",
+          "label": "复用默认表格视图 · 企业客户 / 全部客户",
+          "tool": "listViews",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:customers",
+          "label": "设置模拟批次字段 · 企业客户",
+          "tool": "createField",
+          "deps": [
+            "table:customers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:contacts:all",
+          "label": "复用默认表格视图 · 客户联系人 / 全部联系人",
+          "tool": "listViews",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:contacts",
+          "label": "设置模拟批次字段 · 客户联系人",
+          "tool": "createField",
+          "deps": [
+            "table:contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:opportunities:all",
+          "label": "复用默认表格视图 · 销售商机 / 全部商机",
+          "tool": "listViews",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:opportunities",
+          "label": "设置模拟批次字段 · 销售商机",
+          "tool": "createField",
+          "deps": [
+            "table:opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:followups:all",
+          "label": "复用默认表格视图 · 跟进记录 / 全部跟进记录",
+          "tool": "listViews",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:followups",
+          "label": "设置模拟批次字段 · 跟进记录",
+          "tool": "createField",
+          "deps": [
+            "table:followups"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url:sales_dashboard",
+          "label": "获取仪表盘访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "dashboard:sales_dashboard"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:customers:all",
+          "label": "设置排序 · 全部客户",
+          "tool": "addSort",
+          "deps": [
+            "view:customers:all",
+            "field:customers:name"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:customers:by_level",
+          "label": "配置视图 · 企业客户 / 客户等级看板",
+          "tool": "createView",
+          "deps": [
+            "table:customers",
+            "field:customers:level"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:customers",
+          "label": "写入模拟数据 · 企业客户（6 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:customers",
+            "field:customers:name",
+            "field:customers:industry",
+            "field:customers:level",
+            "field:customers:region",
+            "field:customers:website",
+            "field:customers:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:contacts:all",
+          "label": "设置排序 · 全部联系人",
+          "tool": "addSort",
+          "deps": [
+            "view:contacts:all",
+            "field:contacts:name"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:contacts",
+          "label": "写入模拟数据 · 客户联系人（6 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:contacts",
+            "field:contacts:name",
+            "field:contacts:customer",
+            "field:contacts:title",
+            "field:contacts:phone",
+            "field:contacts:email",
+            "field:contacts:is_primary"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:opportunities:all",
+          "label": "设置排序 · 全部商机",
+          "tool": "addSort",
+          "deps": [
+            "view:opportunities:all",
+            "field:opportunities:expected_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:opportunities:by_stage",
+          "label": "配置视图 · 销售商机 / 销售阶段看板",
+          "tool": "createView",
+          "deps": [
+            "table:opportunities",
+            "field:opportunities:stage"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:opportunities:calendar",
+          "label": "配置视图 · 销售商机 / 预计成交日历",
+          "tool": "createView",
+          "deps": [
+            "table:opportunities",
+            "field:opportunities:expected_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:opportunities",
+          "label": "写入模拟数据 · 销售商机（7 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:opportunities",
+            "field:opportunities:name",
+            "field:opportunities:customer",
+            "field:opportunities:amount",
+            "field:opportunities:stage",
+            "field:opportunities:owner",
+            "field:opportunities:expected_date",
+            "field:opportunities:win_status",
+            "field:opportunities:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:followups:all",
+          "label": "设置排序 · 全部跟进记录",
+          "tool": "addSort",
+          "deps": [
+            "view:followups:all",
+            "field:followups:follow_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:followups:calendar",
+          "label": "配置视图 · 跟进记录 / 跟进日历",
+          "tool": "createView",
+          "deps": [
+            "table:followups",
+            "field:followups:follow_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:followups",
+          "label": "写入模拟数据 · 跟进记录（6 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:followups",
+            "field:followups:title",
+            "field:followups:opportunity",
+            "field:followups:customer",
+            "field:followups:follow_date",
+            "field:followups:method",
+            "field:followups:owner",
+            "field:followups:content",
+            "field:followups:next_action"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:sales_dashboard:stage_count",
+          "label": "配置组件 · 各销售阶段商机数量",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:sales_dashboard",
+            "table:opportunities",
+            "field:opportunities:stage"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:sales_dashboard:stage_amount",
+          "label": "配置组件 · 各销售阶段预计成交金额",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:sales_dashboard",
+            "table:opportunities",
+            "field:opportunities:amount",
+            "field:opportunities:stage"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:sales_dashboard:total_amount",
+          "label": "配置组件 · 预计成交金额合计",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:sales_dashboard",
+            "table:opportunities",
+            "field:opportunities:amount"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:sales_dashboard:monthly_win",
+          "label": "配置组件 · 每月赢单商机数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:sales_dashboard",
+            "table:opportunities",
+            "field:opportunities:expected_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:sales_dashboard:stage_pie",
+          "label": "配置组件 · 商机阶段占比",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:sales_dashboard",
+            "table:opportunities",
+            "field:opportunities:stage"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:customer_contacts",
+          "label": "连接模拟记录 · 客户-联系人",
+          "tool": "linkRecords",
+          "deps": [
+            "records:customers",
+            "records:contacts",
+            "relation:customer_contacts"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:customer_opportunities",
+          "label": "连接模拟记录 · 客户-商机",
+          "tool": "linkRecords",
+          "deps": [
+            "records:customers",
+            "records:opportunities",
+            "relation:customer_opportunities"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:opportunity_followups",
+          "label": "连接模拟记录 · 商机-跟进记录",
+          "tool": "linkRecords",
+          "deps": [
+            "records:opportunities",
+            "records:followups",
+            "relation:opportunity_followups"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "销售CRM",
+      "description": "面向企业客户的销售管理应用，管理企业客户、客户联系人、销售商机与跟进记录，并提供销售阶段分布、预计成交金额及月度商机成交率分析。",
+      "goals": [
+        "统一管理企业客户及其联系人信息",
+        "记录并跟踪销售商机的金额、阶段、负责人与预计成交日期",
+        "记录商机及客户的跟进过程",
+        "分析各销售阶段的商机数量与预计成交金额",
+        "分析每月商机成交率"
+      ],
+      "assumptions": [
+        "客户与联系人为一对多：一个客户可有多个联系人，每个联系人归属一个客户",
+        "客户与商机为一对多：一个客户可有多个商机，每个商机归属一个客户",
+        "跟进记录可关联到商机（也可仅关联客户），每条跟进记录归属一个商机或客户",
+        "商机阶段使用单选：初步接洽、需求确认、方案报价、商务谈判、赢单、输单",
+        "成交率口径：当月赢单商机数 / 当月预计成交商机总数（含赢单与输单），按预计成交日期所在月份统计",
+        "负责人使用文本字段记录姓名，因无法可靠获取真实人员标识，不使用人员字段",
+        "月度成交率若平台不支持比率计算，将以赢单商机数与商机总数两个指标配合展示，并在执行时说明限制",
+        "模拟数据使用示例企业名称，可与真实数据区分"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "customers",
+          "title": "企业客户",
+          "description": "管理企业客户主数据",
+          "fields": [
+            {
+              "key": "name",
+              "title": "客户名称",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "industry",
+              "title": "所属行业",
+              "type": "SingleSelect",
+              "choices": [
+                "制造业",
+                "互联网",
+                "金融",
+                "零售",
+                "教育",
+                "医疗"
+              ]
+            },
+            {
+              "key": "level",
+              "title": "客户等级",
+              "type": "SingleSelect",
+              "choices": [
+                "重点客户",
+                "普通客户",
+                "潜在客户"
+              ]
+            },
+            {
+              "key": "region",
+              "title": "所在地区",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "website",
+              "title": "官网",
+              "type": "URL"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部客户",
+              "type": "grid",
+              "sort": {
+                "field": "name",
+                "direction": "asc"
+              }
+            },
+            {
+              "key": "by_level",
+              "title": "客户等级看板",
+              "type": "kanban",
+              "field": "level"
+            }
+          ],
+          "records": [
+            {
+              "key": "c1",
+              "values": {
+                "name": "青禾制造集团",
+                "industry": "制造业",
+                "level": "重点客户",
+                "region": "上海",
+                "website": "https://qinghe.example.com",
+                "remark": "年度框架合作客户"
+              }
+            },
+            {
+              "key": "c2",
+              "values": {
+                "name": "云帆网络科技",
+                "industry": "互联网",
+                "level": "重点客户",
+                "region": "北京",
+                "website": "https://yunfan.example.com",
+                "remark": "SaaS 采购意向明确"
+              }
+            },
+            {
+              "key": "c3",
+              "values": {
+                "name": "恒信金融服务",
+                "industry": "金融",
+                "level": "普通客户",
+                "region": "深圳",
+                "website": "https://hengxin.example.com",
+                "remark": "合规要求较高"
+              }
+            },
+            {
+              "key": "c4",
+              "values": {
+                "name": "悦邻零售连锁",
+                "industry": "零售",
+                "level": "普通客户",
+                "region": "杭州",
+                "website": "https://yuelin.example.com",
+                "remark": "门店数字化改造"
+              }
+            },
+            {
+              "key": "c5",
+              "values": {
+                "name": "启明教育科技",
+                "industry": "教育",
+                "level": "潜在客户",
+                "region": "成都",
+                "website": "https://qiming.example.com",
+                "remark": "初次接触"
+              }
+            },
+            {
+              "key": "c6",
+              "values": {
+                "name": "康泰医疗器械",
+                "industry": "医疗",
+                "level": "潜在客户",
+                "region": "广州",
+                "website": "https://kangtai.example.com",
+                "remark": "通过展会获取"
+              }
+            }
+          ]
+        },
+        {
+          "key": "contacts",
+          "title": "客户联系人",
+          "description": "管理客户方的联系人信息",
+          "fields": [
+            {
+              "key": "name",
+              "title": "联系人姓名",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "customer",
+              "title": "所属客户",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "title",
+              "title": "职位",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "phone",
+              "title": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "key": "email",
+              "title": "邮箱",
+              "type": "Email"
+            },
+            {
+              "key": "is_primary",
+              "title": "是否主要联系人",
+              "type": "Checkbox"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部联系人",
+              "type": "grid",
+              "sort": {
+                "field": "name",
+                "direction": "asc"
+              }
+            }
+          ],
+          "records": [
+            {
+              "key": "p1",
+              "values": {
+                "name": "张伟",
+                "customer": "青禾制造集团",
+                "title": "采购总监",
+                "phone": "+1-202-555-0101",
+                "email": "zhangwei@qinghe.example.com",
+                "is_primary": true
+              }
+            },
+            {
+              "key": "p2",
+              "values": {
+                "name": "李娜",
+                "customer": "青禾制造集团",
+                "title": "IT 经理",
+                "phone": "+1-202-555-0102",
+                "email": "lina@qinghe.example.com",
+                "is_primary": false
+              }
+            },
+            {
+              "key": "p3",
+              "values": {
+                "name": "王强",
+                "customer": "云帆网络科技",
+                "title": "CTO",
+                "phone": "+1-202-555-0103",
+                "email": "wangqiang@yunfan.example.com",
+                "is_primary": true
+              }
+            },
+            {
+              "key": "p4",
+              "values": {
+                "name": "赵敏",
+                "customer": "恒信金融服务",
+                "title": "信息部主管",
+                "phone": "+1-202-555-0104",
+                "email": "zhaomin@hengxin.example.com",
+                "is_primary": true
+              }
+            },
+            {
+              "key": "p5",
+              "values": {
+                "name": "陈晨",
+                "customer": "悦邻零售连锁",
+                "title": "运营总监",
+                "phone": "+1-202-555-0105",
+                "email": "chenchen@yuelin.example.com",
+                "is_primary": true
+              }
+            },
+            {
+              "key": "p6",
+              "values": {
+                "name": "刘洋",
+                "customer": "启明教育科技",
+                "title": "校长助理",
+                "phone": "+1-202-555-0106",
+                "email": "liuyang@qiming.example.com",
+                "is_primary": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "opportunities",
+          "title": "销售商机",
+          "description": "跟踪销售商机的金额、阶段与预计成交情况",
+          "fields": [
+            {
+              "key": "name",
+              "title": "商机名称",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "customer",
+              "title": "所属客户",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "amount",
+              "title": "预计成交金额",
+              "type": "Currency"
+            },
+            {
+              "key": "stage",
+              "title": "销售阶段",
+              "type": "SingleSelect",
+              "choices": [
+                "初步接洽",
+                "需求确认",
+                "方案报价",
+                "商务谈判",
+                "赢单",
+                "输单"
+              ]
+            },
+            {
+              "key": "owner",
+              "title": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "expected_date",
+              "title": "预计成交日期",
+              "type": "Date"
+            },
+            {
+              "key": "win_status",
+              "title": "成交状态",
+              "type": "SingleSelect",
+              "choices": [
+                "进行中",
+                "赢单",
+                "输单"
+              ]
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部商机",
+              "type": "grid",
+              "sort": {
+                "field": "expected_date",
+                "direction": "asc"
+              }
+            },
+            {
+              "key": "by_stage",
+              "title": "销售阶段看板",
+              "type": "kanban",
+              "field": "stage"
+            },
+            {
+              "key": "calendar",
+              "title": "预计成交日历",
+              "type": "calendar",
+              "field": "expected_date"
+            }
+          ],
+          "records": [
+            {
+              "key": "o1",
+              "values": {
+                "name": "青禾智能产线升级项目",
+                "customer": "青禾制造集团",
+                "amount": 480000,
+                "stage": "商务谈判",
+                "owner": "孙磊",
+                "expected_date": "2025-03-18",
+                "win_status": "进行中",
+                "remark": "等待最终报价确认"
+              }
+            },
+            {
+              "key": "o2",
+              "values": {
+                "name": "云帆数据平台采购",
+                "customer": "云帆网络科技",
+                "amount": 260000,
+                "stage": "方案报价",
+                "owner": "周婷",
+                "expected_date": "2025-03-25",
+                "win_status": "进行中",
+                "remark": "需补充安全方案"
+              }
+            },
+            {
+              "key": "o3",
+              "values": {
+                "name": "恒信合规系统一期",
+                "customer": "恒信金融服务",
+                "amount": 720000,
+                "stage": "需求确认",
+                "owner": "孙磊",
+                "expected_date": "2025-04-10",
+                "win_status": "进行中",
+                "remark": "需求调研中"
+              }
+            },
+            {
+              "key": "o4",
+              "values": {
+                "name": "悦邻门店数字化改造",
+                "customer": "悦邻零售连锁",
+                "amount": 150000,
+                "stage": "赢单",
+                "owner": "周婷",
+                "expected_date": "2025-02-20",
+                "win_status": "赢单",
+                "remark": "已签约"
+              }
+            },
+            {
+              "key": "o5",
+              "values": {
+                "name": "启明校园管理平台",
+                "customer": "启明教育科技",
+                "amount": 90000,
+                "stage": "初步接洽",
+                "owner": "李昊",
+                "expected_date": "2025-04-28",
+                "win_status": "进行中",
+                "remark": "首次方案沟通"
+              }
+            },
+            {
+              "key": "o6",
+              "values": {
+                "name": "康泰设备管理系统",
+                "customer": "康泰医疗器械",
+                "amount": 200000,
+                "stage": "输单",
+                "owner": "李昊",
+                "expected_date": "2025-02-12",
+                "win_status": "输单",
+                "remark": "预算不足暂缓"
+              }
+            },
+            {
+              "key": "o7",
+              "values": {
+                "name": "青禾备件管理模块",
+                "customer": "青禾制造集团",
+                "amount": 120000,
+                "stage": "赢单",
+                "owner": "孙磊",
+                "expected_date": "2025-03-05",
+                "win_status": "赢单",
+                "remark": "追加采购"
+              }
+            }
+          ]
+        },
+        {
+          "key": "followups",
+          "title": "跟进记录",
+          "description": "记录商机及客户的销售跟进过程",
+          "fields": [
+            {
+              "key": "title",
+              "title": "跟进主题",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "opportunity",
+              "title": "关联商机",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "customer",
+              "title": "关联客户",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "follow_date",
+              "title": "跟进日期",
+              "type": "Date"
+            },
+            {
+              "key": "method",
+              "title": "跟进方式",
+              "type": "SingleSelect",
+              "choices": [
+                "电话",
+                "邮件",
+                "拜访",
+                "线上会议",
+                "其他"
+              ]
+            },
+            {
+              "key": "owner",
+              "title": "跟进人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "content",
+              "title": "跟进内容",
+              "type": "LongText"
+            },
+            {
+              "key": "next_action",
+              "title": "下一步计划",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部跟进记录",
+              "type": "grid",
+              "sort": {
+                "field": "follow_date",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "calendar",
+              "title": "跟进日历",
+              "type": "calendar",
+              "field": "follow_date"
+            }
+          ],
+          "records": [
+            {
+              "key": "f1",
+              "values": {
+                "title": "青禾商务谈判沟通",
+                "opportunity": "青禾智能产线升级项目",
+                "customer": "青禾制造集团",
+                "follow_date": "2025-03-10",
+                "method": "拜访",
+                "owner": "孙磊",
+                "content": "就价格与交付周期进行沟通",
+                "next_action": "提交最终报价单"
+              }
+            },
+            {
+              "key": "f2",
+              "values": {
+                "title": "云帆安全方案补充",
+                "opportunity": "云帆数据平台采购",
+                "customer": "云帆网络科技",
+                "follow_date": "2025-03-12",
+                "method": "线上会议",
+                "owner": "周婷",
+                "content": "确认安全合规要求",
+                "next_action": "补充安全方案文档"
+              }
+            },
+            {
+              "key": "f3",
+              "values": {
+                "title": "恒信需求调研",
+                "opportunity": "恒信合规系统一期",
+                "customer": "恒信金融服务",
+                "follow_date": "2025-03-08",
+                "method": "拜访",
+                "owner": "孙磊",
+                "content": "梳理合规系统需求清单",
+                "next_action": "输出需求确认书"
+              }
+            },
+            {
+              "key": "f4",
+              "values": {
+                "title": "悦邻签约回访",
+                "opportunity": "悦邻门店数字化改造",
+                "customer": "悦邻零售连锁",
+                "follow_date": "2025-02-22",
+                "method": "电话",
+                "owner": "周婷",
+                "content": "确认签约后实施排期",
+                "next_action": "安排实施启动会"
+              }
+            },
+            {
+              "key": "f5",
+              "values": {
+                "title": "启明首次方案沟通",
+                "opportunity": "启明校园管理平台",
+                "customer": "启明教育科技",
+                "follow_date": "2025-03-15",
+                "method": "线上会议",
+                "owner": "李昊",
+                "content": "介绍产品能力与案例",
+                "next_action": "发送试用账号"
+              }
+            },
+            {
+              "key": "f6",
+              "values": {
+                "title": "康泰输单复盘",
+                "opportunity": "康泰设备管理系统",
+                "customer": "康泰医疗器械",
+                "follow_date": "2025-02-15",
+                "method": "邮件",
+                "owner": "李昊",
+                "content": "客户预算不足暂缓采购",
+                "next_action": "半年后重新联系"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "key": "customer_contacts",
+          "title": "客户-联系人",
+          "from": "customers",
+          "to": "contacts",
+          "type": "om",
+          "links": [
+            {
+              "from": "c1",
+              "to": [
+                "p1",
+                "p2"
+              ]
+            },
+            {
+              "from": "c2",
+              "to": [
+                "p3"
+              ]
+            },
+            {
+              "from": "c3",
+              "to": [
+                "p4"
+              ]
+            },
+            {
+              "from": "c4",
+              "to": [
+                "p5"
+              ]
+            },
+            {
+              "from": "c5",
+              "to": [
+                "p6"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "customer_opportunities",
+          "title": "客户-商机",
+          "from": "customers",
+          "to": "opportunities",
+          "type": "om",
+          "links": [
+            {
+              "from": "c1",
+              "to": [
+                "o1",
+                "o7"
+              ]
+            },
+            {
+              "from": "c2",
+              "to": [
+                "o2"
+              ]
+            },
+            {
+              "from": "c3",
+              "to": [
+                "o3"
+              ]
+            },
+            {
+              "from": "c4",
+              "to": [
+                "o4"
+              ]
+            },
+            {
+              "from": "c5",
+              "to": [
+                "o5"
+              ]
+            },
+            {
+              "from": "c6",
+              "to": [
+                "o6"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "opportunity_followups",
+          "title": "商机-跟进记录",
+          "from": "opportunities",
+          "to": "followups",
+          "type": "om",
+          "links": [
+            {
+              "from": "o1",
+              "to": [
+                "f1"
+              ]
+            },
+            {
+              "from": "o2",
+              "to": [
+                "f2"
+              ]
+            },
+            {
+              "from": "o3",
+              "to": [
+                "f3"
+              ]
+            },
+            {
+              "from": "o4",
+              "to": [
+                "f4"
+              ]
+            },
+            {
+              "from": "o5",
+              "to": [
+                "f5"
+              ]
+            },
+            {
+              "from": "o6",
+              "to": [
+                "f6"
+              ]
+            }
+          ]
+        }
+      ],
+      "dashboards": [
+        {
+          "key": "sales_dashboard",
+          "title": "销售分析仪表盘",
+          "description": "展示销售阶段分布、预计成交金额及月度成交率",
+          "widgets": [
+            {
+              "key": "stage_count",
+              "title": "各销售阶段商机数量",
+              "type": "bar",
+              "table": "opportunities",
+              "group": "stage",
+              "aggregate": "count"
+            },
+            {
+              "key": "stage_amount",
+              "title": "各销售阶段预计成交金额",
+              "type": "bar",
+              "table": "opportunities",
+              "field": "amount",
+              "group": "stage",
+              "aggregate": "sum"
+            },
+            {
+              "key": "total_amount",
+              "title": "预计成交金额合计",
+              "type": "metric",
+              "table": "opportunities",
+              "field": "amount",
+              "aggregate": "sum"
+            },
+            {
+              "key": "monthly_win",
+              "title": "每月赢单商机数",
+              "type": "line",
+              "table": "opportunities",
+              "field": "expected_date",
+              "group": "expected_date",
+              "aggregate": "count"
+            },
+            {
+              "key": "stage_pie",
+              "title": "商机阶段占比",
+              "type": "donut",
+              "table": "opportunities",
+              "group": "stage",
+              "aggregate": "count"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T06:03:28.631Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 销售CRM",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:customers",
+        "label": "创建表格 · 企业客户",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:contacts",
+        "label": "创建表格 · 客户联系人",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:opportunities",
+        "label": "创建表格 · 销售商机",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:followups",
+        "label": "创建表格 · 跟进记录",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "dashboard:sales_dashboard",
+        "label": "创建仪表盘 · 销售分析仪表盘",
+        "tool": "createDashboard",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:name",
+        "label": "校验显示字段 · 企业客户 / 客户名称",
+        "tool": "listFields",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:industry",
+        "label": "配置字段 · 企业客户 / 所属行业",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:level",
+        "label": "配置字段 · 企业客户 / 客户等级",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:region",
+        "label": "配置字段 · 企业客户 / 所在地区",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:website",
+        "label": "配置字段 · 企业客户 / 官网",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:customers:remark",
+        "label": "配置字段 · 企业客户 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:name",
+        "label": "校验显示字段 · 客户联系人 / 联系人姓名",
+        "tool": "listFields",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:customer",
+        "label": "配置字段 · 客户联系人 / 所属客户",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:title",
+        "label": "配置字段 · 客户联系人 / 职位",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:phone",
+        "label": "配置字段 · 客户联系人 / 联系电话",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:email",
+        "label": "配置字段 · 客户联系人 / 邮箱",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:contacts:is_primary",
+        "label": "配置字段 · 客户联系人 / 是否主要联系人",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:name",
+        "label": "校验显示字段 · 销售商机 / 商机名称",
+        "tool": "listFields",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:customer",
+        "label": "配置字段 · 销售商机 / 所属客户",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:amount",
+        "label": "配置字段 · 销售商机 / 预计成交金额",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:stage",
+        "label": "配置字段 · 销售商机 / 销售阶段",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:owner",
+        "label": "配置字段 · 销售商机 / 负责人",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:expected_date",
+        "label": "配置字段 · 销售商机 / 预计成交日期",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:win_status",
+        "label": "配置字段 · 销售商机 / 成交状态",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:opportunities:remark",
+        "label": "配置字段 · 销售商机 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:title",
+        "label": "校验显示字段 · 跟进记录 / 跟进主题",
+        "tool": "listFields",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:opportunity",
+        "label": "配置字段 · 跟进记录 / 关联商机",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:customer",
+        "label": "配置字段 · 跟进记录 / 关联客户",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:follow_date",
+        "label": "配置字段 · 跟进记录 / 跟进日期",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:method",
+        "label": "配置字段 · 跟进记录 / 跟进方式",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:owner",
+        "label": "配置字段 · 跟进记录 / 跟进人",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:content",
+        "label": "配置字段 · 跟进记录 / 跟进内容",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:followups:next_action",
+        "label": "配置字段 · 跟进记录 / 下一步计划",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:customer_contacts",
+        "label": "建立关联 · 客户-联系人",
+        "tool": "createField",
+        "deps": [
+          "table:customers",
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:customer_opportunities",
+        "label": "建立关联 · 客户-商机",
+        "tool": "createField",
+        "deps": [
+          "table:customers",
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:opportunity_followups",
+        "label": "建立关联 · 商机-跟进记录",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities",
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:customers:all",
+        "label": "复用默认表格视图 · 企业客户 / 全部客户",
+        "tool": "listViews",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:customers",
+        "label": "设置模拟批次字段 · 企业客户",
+        "tool": "createField",
+        "deps": [
+          "table:customers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:contacts:all",
+        "label": "复用默认表格视图 · 客户联系人 / 全部联系人",
+        "tool": "listViews",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:contacts",
+        "label": "设置模拟批次字段 · 客户联系人",
+        "tool": "createField",
+        "deps": [
+          "table:contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:opportunities:all",
+        "label": "复用默认表格视图 · 销售商机 / 全部商机",
+        "tool": "listViews",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:opportunities",
+        "label": "设置模拟批次字段 · 销售商机",
+        "tool": "createField",
+        "deps": [
+          "table:opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:followups:all",
+        "label": "复用默认表格视图 · 跟进记录 / 全部跟进记录",
+        "tool": "listViews",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:followups",
+        "label": "设置模拟批次字段 · 跟进记录",
+        "tool": "createField",
+        "deps": [
+          "table:followups"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url:sales_dashboard",
+        "label": "获取仪表盘访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "dashboard:sales_dashboard"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:customers:all",
+        "label": "设置排序 · 全部客户",
+        "tool": "addSort",
+        "deps": [
+          "view:customers:all",
+          "field:customers:name"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:customers:by_level",
+        "label": "配置视图 · 企业客户 / 客户等级看板",
+        "tool": "createView",
+        "deps": [
+          "table:customers",
+          "field:customers:level"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:customers",
+        "label": "写入模拟数据 · 企业客户（6 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:customers",
+          "field:customers:name",
+          "field:customers:industry",
+          "field:customers:level",
+          "field:customers:region",
+          "field:customers:website",
+          "field:customers:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:contacts:all",
+        "label": "设置排序 · 全部联系人",
+        "tool": "addSort",
+        "deps": [
+          "view:contacts:all",
+          "field:contacts:name"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:contacts",
+        "label": "写入模拟数据 · 客户联系人（6 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:contacts",
+          "field:contacts:name",
+          "field:contacts:customer",
+          "field:contacts:title",
+          "field:contacts:phone",
+          "field:contacts:email",
+          "field:contacts:is_primary"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:opportunities:all",
+        "label": "设置排序 · 全部商机",
+        "tool": "addSort",
+        "deps": [
+          "view:opportunities:all",
+          "field:opportunities:expected_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:opportunities:by_stage",
+        "label": "配置视图 · 销售商机 / 销售阶段看板",
+        "tool": "createView",
+        "deps": [
+          "table:opportunities",
+          "field:opportunities:stage"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:opportunities:calendar",
+        "label": "配置视图 · 销售商机 / 预计成交日历",
+        "tool": "createView",
+        "deps": [
+          "table:opportunities",
+          "field:opportunities:expected_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:opportunities",
+        "label": "写入模拟数据 · 销售商机（7 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:opportunities",
+          "field:opportunities:name",
+          "field:opportunities:customer",
+          "field:opportunities:amount",
+          "field:opportunities:stage",
+          "field:opportunities:owner",
+          "field:opportunities:expected_date",
+          "field:opportunities:win_status",
+          "field:opportunities:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:followups:all",
+        "label": "设置排序 · 全部跟进记录",
+        "tool": "addSort",
+        "deps": [
+          "view:followups:all",
+          "field:followups:follow_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:followups:calendar",
+        "label": "配置视图 · 跟进记录 / 跟进日历",
+        "tool": "createView",
+        "deps": [
+          "table:followups",
+          "field:followups:follow_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:followups",
+        "label": "写入模拟数据 · 跟进记录（6 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:followups",
+          "field:followups:title",
+          "field:followups:opportunity",
+          "field:followups:customer",
+          "field:followups:follow_date",
+          "field:followups:method",
+          "field:followups:owner",
+          "field:followups:content",
+          "field:followups:next_action"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:sales_dashboard:stage_count",
+        "label": "配置组件 · 各销售阶段商机数量",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:sales_dashboard",
+          "table:opportunities",
+          "field:opportunities:stage"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:sales_dashboard:stage_amount",
+        "label": "配置组件 · 各销售阶段预计成交金额",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:sales_dashboard",
+          "table:opportunities",
+          "field:opportunities:amount",
+          "field:opportunities:stage"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:sales_dashboard:total_amount",
+        "label": "配置组件 · 预计成交金额合计",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:sales_dashboard",
+          "table:opportunities",
+          "field:opportunities:amount"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:sales_dashboard:monthly_win",
+        "label": "配置组件 · 每月赢单商机数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:sales_dashboard",
+          "table:opportunities",
+          "field:opportunities:expected_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:sales_dashboard:stage_pie",
+        "label": "配置组件 · 商机阶段占比",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:sales_dashboard",
+          "table:opportunities",
+          "field:opportunities:stage"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:customer_contacts",
+        "label": "连接模拟记录 · 客户-联系人",
+        "tool": "linkRecords",
+        "deps": [
+          "records:customers",
+          "records:contacts",
+          "relation:customer_contacts"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:customer_opportunities",
+        "label": "连接模拟记录 · 客户-商机",
+        "tool": "linkRecords",
+        "deps": [
+          "records:customers",
+          "records:opportunities",
+          "relation:customer_opportunities"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:opportunity_followups",
+        "label": "连接模拟记录 · 商机-跟进记录",
+        "tool": "linkRecords",
+        "deps": [
+          "records:opportunities",
+          "records:followups",
+          "relation:opportunity_followups"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

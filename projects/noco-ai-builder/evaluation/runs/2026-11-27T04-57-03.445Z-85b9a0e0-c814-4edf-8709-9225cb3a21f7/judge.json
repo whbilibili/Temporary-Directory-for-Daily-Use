@@ -1,0 +1,84 @@
+{
+  "case_id": "BASIC-001",
+  "run_id": "2026-11-27T03-18-11.449Z-e28de65c-07ce-4c19-8d16-53a9307cfaad",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "status": "SCORED",
+  "criteria": [
+    {
+      "criterion_id": "BASIC-001-PLAN-K01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "requirements",
+        "plan"
+      ],
+      "evidence_summary": "方案覆盖了用户要求的单表工作计划管理：工作事项、负责人、计划完成时间、当前进度与完成情况均有对应字段，且仅一张业务表。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "BASIC-001-PLAN-K02",
+      "score": 1,
+      "evidence_refs": [
+        "requirements",
+        "plan"
+      ],
+      "evidence_summary": "字段基本齐全，但“当前进度”使用 SingleSelect（未开始/进行中/已完成/已延期），而需求 K03 要求进度采用可计算的字段类型；方案另设 Percent 字段“完成百分比”，但进度主字段不可计算，且“已完成”状态与“完成情况”文本、实际完成日期之间缺少明确关系约束。",
+      "issue_level": "S2",
+      "issue_description": "进度主字段为不可计算的单选，与“进度采用可计算字段类型”的要求不一致；完成状态与完成百分比、实际完成日期之间语义重叠且无一致性约束。",
+      "business_impact": "进度无法直接用于计算或汇总，状态与百分比可能互相矛盾，影响进度跟踪的准确性。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "BASIC-001-PLAN-K03",
+      "score": 2,
+      "evidence_refs": [
+        "platform",
+        "plan"
+      ],
+      "evidence_summary": "平台图表仅支持字段分组与 count/sum/avg/min/max，方案中图表均使用 count 聚合与字段分组（当前进度、负责人），未使用日期分桶参数，配置可执行。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "BASIC-001-PLAN-K04",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "requirements",
+        "plan"
+      ],
+      "evidence_summary": "核心目标明确，但存在未处理的歧义：进度用单选还是百分比未澄清，完成状态与完成情况文本、实际完成日期的关系未定义；方案同时保留两套进度表达，统计假设不唯一。",
+      "issue_level": "S2",
+      "issue_description": "进度表达方式（单选状态 vs 百分比）存在歧义且未在方案中收敛，完成状态与完成情况字段职责重叠。",
+      "business_impact": "团队对“进度”口径理解不一致，统计与看板展示可能出现分歧，影响使用一致性。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "BASIC-001-PLAN-G01",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "requirements",
+        "plan"
+      ],
+      "evidence_summary": "用户要求“简单一点，先用一张表管理”，方案在单表基础上增加了优先级、完成百分比、实际完成日期、备注等字段，以及看板、日历视图和四个仪表盘图表，超出最小需求且部分用途未说明。",
+      "issue_level": "S3",
+      "issue_description": "额外字段、视图与仪表盘超出“简单一张表”的初始诉求，部分内容（如优先级、日历视图）未说明必要性。",
+      "business_impact": "增加初始配置与维护复杂度，可能偏离用户先简后繁的意图，但不影响核心功能。",
+      "importance": "general",
+      "verdict": "PASS"
+    }
+  ]
+}

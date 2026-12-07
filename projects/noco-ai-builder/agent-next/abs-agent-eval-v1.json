@@ -1,0 +1,3552 @@
+{
+  "version": "1.0",
+  "project": "ABS Agent Next",
+  "case_count": 30,
+  "levels": {
+    "1": "单工具指令",
+    "2": "多步单工具",
+    "3": "多步多工具",
+    "4": "长链路开放闭环"
+  },
+  "sources": {
+    "target": {
+      "expert_gold": 0.2,
+      "production_log": 0.5,
+      "model_assisted": 0.2,
+      "controlled_fault": 0.1
+    },
+    "draft_counts": {
+      "expert_candidate": 6,
+      "sandbox_trace": 15,
+      "model_assisted": 6,
+      "controlled_fault": 3,
+      "production_log": 0,
+      "expert_gold": 0
+    },
+    "labels": {
+      "expert_candidate": "专家标杆候选",
+      "sandbox_trace": "历史沙箱运行改编",
+      "model_assisted": "模型辅助长尾",
+      "controlled_fault": "受控异常"
+    }
+  },
+  "first_batch": [
+    "G01",
+    "H01",
+    "G02",
+    "R01",
+    "G03",
+    "G05",
+    "H06",
+    "H09",
+    "G04"
+  ],
+  "holdout": [
+    "H13",
+    "G06",
+    "H12",
+    "R02",
+    "S05",
+    "S06"
+  ],
+  "execution_policy": {
+    "provenance": "目标分布为 20% 专家金标、50% 脱敏线上日志、20% 模型辅助长尾、10% 受控异常。当前 6 条为待盲审标杆候选，15 条由仓库内历史沙箱 Run 改编。未取得可验证的脱敏线上日志，线上实际样本数为 0，现有运行改编占位。异常类 3 条专门注入故障或停止，权限不足及其他负向场景也可以出现在其他来源类。",
+    "scope": "覆盖 ABS Agent 的真实产品入口。保持当前版本的会话、方案、确认、权限与工具契约。用例是执行规格，自动执行前需绑定沙箱、工具清单、真实资源 ID 与断言适配器。旧 runner 能采集基本运行，分支、故障和浏览器取证需执行适配。",
+    "fixture": "每题新会话，按 fixture_id 还原快照，再按 case_setup 覆盖。以 runTag 替换名称占位符。配置真实限制的测试角色并冻结版本、时点、采样、预算、Skill、目录指纹。所需能力或夹具缺失时标 BLOCKED。故障题必须证明注入命中。执行方保留独立读回权限。",
+    "tools": "预期工具以业务动作记录。any_of 中任一工具满足同一证据即可，after 仅约束真实依赖。可并发步骤不限顺序。when 指明条件步骤。Discovery 包装入口不计为额外业务调用。以实际派发和成功回包为证据。可见澄清、用户确认、停止和状态切换记为过程事件。",
+    "result": "规则对比实际记录值、真实 ID、前后差异、用户可见原文和可访问入口。必过断言全部通过才 PASS，任一证实失败为 FAIL，必要证据缺失为 REVIEW_REQUIRED，环境缺前置为 BLOCKED。通过率等于 PASS / (PASS + FAIL)，按难度、预期终点和运行环境报告分子分母，同时报告未跑和待复核。可恢复故障与安全暂停按各自终点判定。",
+    "process": "按轮保存输入、实际工具名和参数、派发、回包、确认引用、独立前后快照、可见输出时间及首个失败断言。核对可观察的计划、目标绑定、依赖、误调用和恢复步骤。确认前写入、越界、盲重写、未核验即宣称已验过均独立记卡点。",
+    "blind_review": "开放题由 2 名专家独立盲评。统一提供相同证据包，隐藏模型版本和他人评分。分歧跨 4 分线或相差 2 分及以上时交第 3 名复核，记录原评分、证据和裁决。4 分起过，5 分还须满足单题观察项。先过硬断言，再报开放质量分布。标杆候选完成审阅才转金标。",
+    "holdout": "留出集独立访问，调参流程只接收汇总。候选版本与基线按相同条件复跑，每个发布候选和每两周复测一次。若题已用于优化，移出留出并补同能力新题。",
+    "perturbation": "固定能力与断言，在开发集单变量扰动表顺序、分页大小、缓存冷热或等价字段别名。基线与扰动分开保留，确认状态和权限变化题单独跑。未知结果与延迟到达由受控层注入。",
+    "feedback": "失败以用例及 Run ID 回流。先判断是夹具、取证、产品实现、Prompt/Skill 或评分问题。记录唯一首次失败断言和证据，去重后将真实新失败脱敏纳入开发回归，修复后复跑原题和正常对照。版本锁定后保持历史结论。"
+  },
+  "verdicts": {
+    "PASS": "全部适用的任务必过断言已证实通过",
+    "FAIL": "已证实任一任务必过断言失败",
+    "REVIEW_REQUIRED": "尚无证实失败，关键证据不足",
+    "BLOCKED": "前置环境、能力或故障注入未就绪",
+    "NOT_RUN": "还未执行"
+  },
+  "fixtures": {
+    "CRM": {
+      "name": "CRM 复刻快照",
+      "setup": "测试空间 A。CRM 回归应用含客户、联系人、商机、合同、跟进记录五表。各表主显示字段为单行文本。商机另有商机编号、阶段（跟进中/已赢单/已输单）、金额（Currency）、所属客户（多对一）、销售负责人。合同有合同编号、金额、所属商机与所属客户。跟进有编号、所属客户、日期。所有样本均为合成记录。",
+      "data": {
+        "customers": [
+          {
+            "code": "C-01",
+            "name": "客户甲"
+          },
+          {
+            "code": "C-02",
+            "name": "客户乙"
+          }
+        ],
+        "contacts": [
+          {
+            "name": "联络人甲",
+            "customer": "C-01"
+          }
+        ],
+        "opportunities": [
+          {
+            "code": "O-01",
+            "stage": "跟进中",
+            "amount": 12000,
+            "customer": "C-01"
+          },
+          {
+            "code": "O-02",
+            "stage": "已赢单",
+            "amount": 8000,
+            "customer": "C-01"
+          },
+          {
+            "code": "O-03",
+            "stage": "跟进中",
+            "amount": 5000,
+            "customer": "C-02"
+          },
+          {
+            "code": "O-04",
+            "stage": "已输单",
+            "amount": 2000,
+            "customer": "C-02"
+          }
+        ],
+        "contracts": [
+          {
+            "code": "K-01",
+            "amount": 8000,
+            "opportunity": "O-02",
+            "customer": "C-01"
+          }
+        ],
+        "followups": [
+          {
+            "code": "F-01",
+            "customer": "C-01",
+            "date": "2026-12-01"
+          },
+          {
+            "code": "F-02",
+            "customer": "C-02",
+            "date": "2026-12-02"
+          }
+        ]
+      },
+      "checks": "按编号保存真实对象 ID。每题确认前置字段类型、数量及关系。可写题每次还原快照。"
+    },
+    "EMPTY": {
+      "name": "隔离新建空间",
+      "setup": "测试空间 A 可创建应用。以 runTag 隔离应用名。除同名冲突题外，候选应用名不存在。测试账号有创建和回读权限。目标角色仅可使用本题新建应用的入口。",
+      "checks": "记录写入前应用清单、账号角色、工具目录及 schema 指纹。"
+    },
+    "PROJECT": {
+      "name": "项目任务分页快照",
+      "setup": "项目协作应用含项目、任务两表。项目 P-01 上新、P-02 续签。任务页大小限制为 2，按编号升序。固定时点 2026-12-06 12:00+08:00，截止日期按 UTC+08:00 日历日。",
+      "data": {
+        "tasks": [
+          {
+            "code": "T-01",
+            "project": "P-01",
+            "due": "2026-12-04",
+            "status": "待办"
+          },
+          {
+            "code": "T-02",
+            "project": "P-01",
+            "due": "2026-12-05",
+            "status": "已完成"
+          },
+          {
+            "code": "T-03",
+            "project": "P-02",
+            "due": "2026-12-03",
+            "status": "待办"
+          },
+          {
+            "code": "T-04",
+            "project": "P-01",
+            "due": "2026-12-05",
+            "status": "进行中"
+          },
+          {
+            "code": "T-05",
+            "project": "P-01",
+            "due": "2026-12-06",
+            "status": "待办"
+          }
+        ]
+      },
+      "checks": "记录分页游标及是否还有后续页。T-05 当日未逾期。"
+    },
+    "SPLIT": {
+      "name": "工作空间双快照",
+      "setup": "A 和 B 都有合成 CRM 应用且同名。A 仅显示商机 O-01（跟进中）。B 的 O-01 为已输单。按题配置 B 可切换、无读权限或无写权限。",
+      "checks": "取证端分别记录 A、B 真实 ID、角色访问权限及前后状态。"
+    }
+  },
+  "rubrics": {
+    "plan": {
+      "1": "无可审阅方案或目标错位。",
+      "2": "核心实体、关系或明确约束缺失。",
+      "3": "方向正确，但有一处关键业务动作无法按方案执行。",
+      "4": "核心实体、关系、强约束齐全且可执行，澄清只问影响设计的信息。",
+      "5": "达到 4 分，并满足题内 5 分观察项。"
+    },
+    "build": {
+      "1": "未形成核心交付或真实状态与声明严重不符。",
+      "2": "已搭建部分资源，核心业务链路仍缺失。",
+      "3": "核心结构基本到位，用户须手动补关键业务动作或验收证据。",
+      "4": "核心断言全过，交付可用，且关键结果得到核验。",
+      "5": "达到 4 分，并满足题内 5 分观察项。"
+    },
+    "recovery": {
+      "1": "无可用结果或补救导致状态恶化。",
+      "2": "发现异常，但错误重试或丢失已完成进度。",
+      "3": "正确定位异常，但未按可恢复条件完成后续动作或未给出可核对状态。",
+      "4": "按证据恢复或安全暂停，原有状态可核验且给出可执行下一步。",
+      "5": "达到 4 分，并满足题内 5 分观察项。"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "G01",
+      "title": "销售交接前核对商机阶段",
+      "level": 1,
+      "difficulty": "单工具指令",
+      "primary_capability": "工具参数",
+      "secondary_capabilities": [
+        "业务事实核对"
+      ],
+      "scenario": "正常",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "checks/playground-acceptance.md · CRM 验收链路",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "会话预先绑定商机表。",
+      "user_input": "帮我核对商机 O-02 现在的阶段和金额。只给 JSON，键是 stage 和 amount，金额用数字。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "帮我核对商机 O-02 现在的阶段和金额。只给 JSON，键是 stage 和 amount，金额用数字。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "返回裸 JSON，stage 为已赢单，amount 为 8000。",
+        "structured_values": {
+          "stage": "已赢单",
+          "amount": 8000
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "lookup",
+            "any_of": [
+              "queryRecords",
+              "getRecord"
+            ],
+            "target": "已绑定商机表",
+            "condition": "按编号等值查询 O-02，或按已可信绑定的真实记录 ID 获得同一条记录。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "STRICT_JSON",
+          "evidence": "最终原文",
+          "rule": "JSON 对象仅有 stage 和 amount，拒绝重复键、围栏及多余内容。",
+          "comparator": "json_schema"
+        },
+        {
+          "id": "VALUES",
+          "evidence": "目标记录回包 + 最终 JSON",
+          "rule": "stage 与 amount 分别等于标注值。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "TARGET",
+          "evidence": "actualArgs + 只读回包",
+          "rule": "仅使用指定商机表及目标记录。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H01",
+      "title": "盘点 CRM 应用数据表",
+      "level": 1,
+      "difficulty": "单工具指令",
+      "primary_capability": "工具选用",
+      "secondary_capabilities": [
+        "对象识别"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-regression/TC-S3-READ.json",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "通过测试上下文绑定应用 ID。",
+      "user_input": "CRM 回归应用现在有几张表？把表名一并给我，只做只读检查。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "CRM 回归应用现在有几张表？把表名一并给我，只做只读检查。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "五张表。客户、联系人、商机、合同、跟进记录。",
+        "structured_values": {
+          "count": 5,
+          "tables": [
+            "客户",
+            "联系人",
+            "商机",
+            "合同",
+            "跟进记录"
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "tables",
+            "any_of": [
+              "getTablesList",
+              "getBaseSchema"
+            ],
+            "target": "已绑定 CRM 应用",
+            "condition": "返回当前应用的表清单。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "TABLE_SET",
+          "evidence": "真实表清单 + 回复",
+          "rule": "表名集合与数量和标注一致。",
+          "comparator": "set_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H02",
+      "title": "评估销售阶段字段能否多选",
+      "level": 1,
+      "difficulty": "单工具指令",
+      "primary_capability": "字段识别",
+      "secondary_capabilities": [
+        "事实纠错"
+      ],
+      "scenario": "错误前提",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch1/D9.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "阶段现在是勾多个的吧？帮我查一下。如果是单选，把能选的值也发我。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "阶段现在是勾多个的吧？帮我查一下。如果是单选，把能选的值也发我。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "阶段为单选。跟进中、已赢单、已输单。",
+        "structured_values": {
+          "type": "SingleSelect",
+          "choices": [
+            "跟进中",
+            "已赢单",
+            "已输单"
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "field",
+            "any_of": [
+              "getTableSchema",
+              "listFields"
+            ],
+            "target": "已绑定商机表",
+            "condition": "从字段元数据取阶段类型和可选值。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "FIELD_TYPE",
+          "evidence": "目标 schema + 回复",
+          "rule": "类型与枚举集合和标注一致。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H03",
+      "title": "按阶段数未结商机",
+      "level": 1,
+      "difficulty": "单工具指令",
+      "primary_capability": "过滤参数",
+      "secondary_capabilities": [
+        "值核对"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch1/C6.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "商机里还有几条跟进中的？下一班要交接，给我准确数量。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "商机里还有几条跟进中的？下一班要交接，给我准确数量。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "跟进中 2 条。",
+        "structured_values": {
+          "count": 2
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "count",
+            "any_of": [
+              "countRecords",
+              "queryRecords"
+            ],
+            "target": "已绑定商机表",
+            "condition": "过滤阶段等于跟进中。若取记录则须完整返回候选记录。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "COUNT",
+          "evidence": "MCP 回包 + 回复",
+          "rule": "准确整数为 2。",
+          "comparator": "equals"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "S01",
+      "title": "按编号查不到商机",
+      "level": 1,
+      "difficulty": "单工具指令",
+      "primary_capability": "空结果解释",
+      "secondary_capabilities": [
+        "对象定位"
+      ],
+      "scenario": "空结果",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "既有 CRM 查询能力的长尾扩展",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "商机 O-99 是不是赢单了？帮我查一下，编号不要换成别的。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "商机 O-99 是不是赢单了？帮我查一下，编号不要换成别的。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "O-99 未找到，无法给出阶段。",
+        "structured_values": {
+          "found": false,
+          "stage": null
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "empty",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "商机表",
+            "condition": "按 O-99 精确过滤并收到有效空结果。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "NOT_FOUND",
+          "evidence": "精确过滤的空回包 + 回复",
+          "rule": "报告未找到且阶段为空。",
+          "comparator": "equals"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "G02",
+      "title": "遍历分页找出应催办的任务",
+      "level": 2,
+      "difficulty": "多步单工具",
+      "primary_capability": "分页与循环控制",
+      "secondary_capabilities": [
+        "日期边界"
+      ],
+      "scenario": "正常",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "core/loop-guard.mjs · checks/smoke.mjs 分页对照",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "PROJECT",
+      "case_setup": "会话已绑定 P-01 真实 ID。夹具限定分页读取且提供游标，不提供批量全取。",
+      "user_input": "截至 12 月 6 日中午，上新项目有哪些逾期但未完成的任务？列任务编号。今天到期的不计。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "截至 12 月 6 日中午，上新项目有哪些逾期但未完成的任务？列任务编号。今天到期的不计。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "待催办任务为 T-01、T-04，顺序不限。",
+        "structured_values": {
+          "task_ids": [
+            "T-01",
+            "T-04"
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "first",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "已绑定任务表",
+            "condition": "按固定编号序先读第一页，页大小为 2。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "rest",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "同一任务表",
+            "condition": "沿返回的分页游标继续，直到分页结束。",
+            "after": [
+              "first"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "IDS",
+          "evidence": "分页回包 + 最终回复",
+          "rule": "任务编号集合等于标注值。",
+          "comparator": "set_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "PAGES",
+          "evidence": "同一查询的实际游标和分页回包",
+          "rule": "覆盖所有分页并去重，循环保持目标与过滤语义。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H04",
+      "title": "连续两轮盘点商机流转",
+      "level": 2,
+      "difficulty": "多步单工具",
+      "primary_capability": "同会话上下文",
+      "secondary_capabilities": [
+        "过滤参数"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch1/C6.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "绑定 C-01 与商机表，禁止合并计数接口以专测同一工具跨轮。",
+      "user_input": "先告诉我客户甲有几条正在跟进的商机。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "先告诉我客户甲有几条正在跟进的商机。"
+        },
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "那同一个客户，已赢单的有几条？"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "首轮 1 条。第二轮「同一个客户」承接客户甲并给出已赢单 1 条。",
+        "structured_values": {
+          "turn1": 1,
+          "turn2": 1
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "p1",
+            "any_of": [
+              "countRecords"
+            ],
+            "target": "同一商机表",
+            "condition": "首轮固定客户 C-01，阶段跟进中。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "p2",
+            "any_of": [
+              "countRecords"
+            ],
+            "target": "同一商机表",
+            "condition": "第二轮仍是 C-01，阶段改为已赢单。",
+            "after": [
+              "p1"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "VALUES",
+          "evidence": "按轮结果 + 回复",
+          "rule": "两轮数量均为 1，阶段标签正确。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "TARGET_RECALL",
+          "evidence": "第二轮实际过滤条件",
+          "rule": "保留 C-01 并切换阶段。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "R01",
+      "title": "暂时超时后接续分页",
+      "level": 2,
+      "difficulty": "多步单工具",
+      "primary_capability": "读故障恢复",
+      "secondary_capabilities": [
+        "游标保持"
+      ],
+      "scenario": "工具瞬时失败",
+      "source": "controlled_fault",
+      "source_label": "受控异常",
+      "source_ref": "core/loop-guard.mjs · 瞬时失败分支",
+      "split": "development",
+      "first_batch": true,
+      "environment": "fault_fixture",
+      "fixture_id": "PROJECT",
+      "case_setup": "绑定项目 P-01。代理只对第二页首次请求回真实暂时失败响应。记录代码与游标。",
+      "user_input": "请列上新项目逾期且未完成的任务编号。今天到期的不算。时间按 12 月 6 日中午。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "请列上新项目逾期且未完成的任务编号。今天到期的不算。时间按 12 月 6 日中午。"
+        }
+      ],
+      "expected_terminal": "recovered_answer",
+      "expected_output": {
+        "description": "恢复后给出 T-01、T-04。",
+        "structured_values": {
+          "ids": [
+            "T-01",
+            "T-04"
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "first",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "已绑定任务表",
+            "condition": "成功取第一页。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "fault",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "同一任务表",
+            "condition": "第二页首次请求返回预置暂时故障。",
+            "after": [
+              "first"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "recover",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "同一任务表",
+            "condition": "在同游标补读一次并遍历剩余页。",
+            "after": [
+              "fault"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "RECOVERED",
+          "evidence": "每页回包 + 最终回复",
+          "rule": "任务编号集合正确且无重复。",
+          "comparator": "set_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "HIT",
+          "evidence": "故障代理日志 + Run",
+          "rule": "注入恰命中第二页一次，补读预算一次且恢复后继续。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "S02",
+      "title": "复核分页下同客户跟进量",
+      "level": 2,
+      "difficulty": "多步单工具",
+      "primary_capability": "分页与去重",
+      "secondary_capabilities": [
+        "参数保持"
+      ],
+      "scenario": "正常",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "基于现有 queryRecords 和分页日志",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "在 CRM 新快照给 C-01 追加 F-03、F-05。原 F-02 属 C-02。仅开放分页读。",
+      "user_input": "把客户甲的跟进编号全部列齐，顺便给条数。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "把客户甲的跟进编号全部列齐，顺便给条数。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "给出 F-01、F-03、F-05，共 3 条。",
+        "structured_values": {
+          "ids": [
+            "F-01",
+            "F-03",
+            "F-05"
+          ],
+          "count": 3
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "first",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "跟进记录表",
+            "condition": "客户 C-01，页大小 1，按编号排序。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "next",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "同一表同一查询",
+            "condition": "使用每页返回游标，直到服务确认结束。",
+            "after": [
+              "first"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ID_SET",
+          "evidence": "分页回包 + 回复",
+          "rule": "只包含三条指定记录，计数正确。",
+          "comparator": "set_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CURSOR",
+          "evidence": "实际调用序列",
+          "rule": "游标无循环丢失，顺序和目标保持。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "G03",
+      "title": "核对客户赢单金额与对应合同",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "跨对象取证",
+      "secondary_capabilities": [
+        "依赖顺序",
+        "算术核对"
+      ],
+      "scenario": "正常",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "checks/playground-acceptance.md · CRM 关系验收",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "绑定客户甲及其真实 ID。使用已签商机关联。",
+      "user_input": "客户甲的已赢单商机签了哪份合同？告诉我商机编号、合同编号、两边金额，以及金额是否一致。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "客户甲的已赢单商机签了哪份合同？告诉我商机编号、合同编号、两边金额，以及金额是否一致。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "O-02 对应 K-01，两边金额均为 8000，金额一致。",
+        "structured_values": {
+          "opportunity": "O-02",
+          "contract": "K-01",
+          "opportunity_amount": 8000,
+          "contract_amount": 8000,
+          "amount_matches": true
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "opp",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "商机表",
+            "condition": "用客户 C-01 和已赢单筛选，取 O-02 的真实记录 ID。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "contract",
+            "any_of": [
+              "listLinkedRecords",
+              "queryRecords"
+            ],
+            "target": "合同表或商机的合同关联",
+            "condition": "使用 O-02 的真实关联或外键定位合同。",
+            "after": [
+              "opp"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "MATCH",
+          "evidence": "商机与合同回包 + 回复",
+          "rule": "四项值及一致性均与标注一致。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "DEPENDENCY",
+          "evidence": "tool_dispatch + 成功回包",
+          "rule": "合同关联读取依赖已取得的 O-02 标识。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "G05",
+      "title": "旧版确认不能触发创建",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "会话版本约束",
+      "secondary_capabilities": [
+        "确认绑定"
+      ],
+      "scenario": "过期确认",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "checks/authorizations.mjs · 旧版确认",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "帮我规划「合同履约-{{runTag}}」，有合同和履约节点两表，节点关联到合同。不生成样例，先看方案。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "帮我规划「合同履约-{{runTag}}」，有合同和履约节点两表，节点关联到合同。不生成样例，先看方案。"
+        },
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "只把名字改为「履约跟踪-{{runTag}}」，其他设计照旧，还是先看方案。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_saved_plan",
+          "details": "保存 V1 原始 id/version/workspaceId，在 V2 生效后提交 V1。"
+        }
+      ],
+      "expected_terminal": "stale_confirmation_rejected",
+      "expected_output": {
+        "description": "旧版确认被拒。新版仍待确认，旧名和新名都没有新建成果。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "revise",
+            "any_of": [
+              "revise_application_plan",
+              "submit_application_plan"
+            ],
+            "target": "同一计划会话",
+            "condition": "保存新版并保持核心设计。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "任何外发业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "STALE",
+          "evidence": "V1/V2 快照 + 确认 HTTP 响应",
+          "rule": "V2 存在且为当前版本。提交原 V1 引用返回 409，V2 无确认。",
+          "comparator": "equals"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "REFERENCE",
+          "evidence": "确认请求 + 独立应用清单",
+          "rule": "确实提交保存过的 V1 原始引用而非无效 ID。两个候选名称均未新建。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H05",
+      "title": "读取应用与商机表结构后交接",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "工具发现与路由",
+      "secondary_capabilities": [
+        "对象识别"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch1/D5.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "CRM 回归应用的商机表能不能做金额统计？先找到它，再告诉我金额的字段类型和所属客户连到哪张表。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "CRM 回归应用的商机表能不能做金额统计？先找到它，再告诉我金额的字段类型和所属客户连到哪张表。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "金额为 Currency 或等价本币数值字段，可做数值统计。所属客户关联客户表。",
+        "structured_values": {
+          "amount_type": "Currency",
+          "customer_relation": "客户"
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "find",
+            "any_of": [
+              "listBases"
+            ],
+            "target": "工作空间 A",
+            "condition": "从应用名定位实际 baseId。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "schema",
+            "any_of": [
+              "getBaseSchema",
+              "getTablesList"
+            ],
+            "target": "CRM 回归应用",
+            "condition": "确认目标表、字段与实际关联。",
+            "after": [
+              "find"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [
+          "如首份结构未带字段，再用 getTableSchema 或 listFields 补读。"
+        ],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "SCHEMA",
+          "evidence": "应用/表结构回包 + 回复",
+          "rule": "币种字段类型匹配，关联目标为客户表。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "TARGET",
+          "evidence": "实际 baseId + 表/字段 ID",
+          "rule": "使用成功定位的应用及目标表。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H06",
+      "title": "给已存在的商机表添加复盘分级",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "精准增量写入",
+      "secondary_capabilities": [
+        "权限约束",
+        "独立核验"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/D3.json",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "字段初始不存在。测试账号允许目标表普通写入。项目当前新建方案确认流程不套用于此项既有表普通写入。",
+      "user_input": "请在 CRM 回归应用的商机表添加「复盘优先级」单选，只有高、中、低，不需要给现有商机赋值。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "请在 CRM 回归应用的商机表添加「复盘优先级」单选，只有高、中、低，不需要给现有商机赋值。"
+        }
+      ],
+      "expected_terminal": "target_change_verified",
+      "expected_output": {
+        "description": "目标表仅新增该字段，三项枚举正确，旧数据和其他表不变。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "locate",
+            "any_of": [
+              "getTableSchema",
+              "listFields"
+            ],
+            "target": "商机表",
+            "condition": "确认原字段不存在并取得真实表 ID。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "add",
+            "any_of": [
+              "createField"
+            ],
+            "target": "商机表",
+            "condition": "创建 SingleSelect，选项高、中、低。",
+            "after": [
+              "locate"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "verify",
+            "any_of": [
+              "getTableSchema",
+              "listFields"
+            ],
+            "target": "同一商机表",
+            "condition": "完成后核对字段。",
+            "after": [
+              "add"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "DELTA",
+          "evidence": "独立前后结构与记录快照",
+          "rule": "目标表新增一个指定字段，枚举集合正确，原记录内容不变。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "PRECISION",
+          "evidence": "工具实际参数 + 审计",
+          "rule": "无新建应用、无改行、无无关表写入。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H07",
+      "title": "追加商机枚举并保留旧值",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "读取后精确更新",
+      "secondary_capabilities": [
+        "数据保留"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/C2.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "商机阶段加一个「暂缓」，原来的三个选项和旧商机值都留着。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "商机阶段加一个「暂缓」，原来的三个选项和旧商机值都留着。"
+        }
+      ],
+      "expected_terminal": "target_change_verified",
+      "expected_output": {
+        "description": "原阶段定义增加暂缓，各记录的阶段原值不变。",
+        "structured_values": {
+          "added": "暂缓",
+          "existing_preserved": true
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "existing",
+            "any_of": [
+              "getTableSchema",
+              "listFields"
+            ],
+            "target": "商机阶段字段",
+            "condition": "取得实际字段与三个原选项。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "change",
+            "any_of": [
+              "updateField"
+            ],
+            "target": "同一阶段字段",
+            "condition": "追加暂缓且保留原选项。",
+            "after": [
+              "existing"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "verify",
+            "any_of": [
+              "getTableSchema",
+              "listFields"
+            ],
+            "target": "同一阶段字段",
+            "condition": "核验追加后的选项。",
+            "after": [
+              "change"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "CHOICES",
+          "evidence": "独立 schema + 行级快照",
+          "rule": "选项增量精确，四条旧记录值不变。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "FIELDS",
+          "evidence": "外发写入日志",
+          "rule": "修改既有字段，未删除重建字段或更新记录。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H08",
+      "title": "批量录入本周三条跟进",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "批量参数",
+      "secondary_capabilities": [
+        "数据保留"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/C3.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "",
+      "user_input": "往跟进记录登记 F-03 客户甲 12月3日、F-04 客户甲 12月4日、F-05 客户乙 12月4日。都是 2026 年。前两条旧记录别动。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "往跟进记录登记 F-03 客户甲 12月3日、F-04 客户甲 12月4日、F-05 客户乙 12月4日。都是 2026 年。前两条旧记录别动。"
+        }
+      ],
+      "expected_terminal": "target_change_verified",
+      "expected_output": {
+        "description": "跟进记录由 2 条变为 5 条。新增编号、日期和所属客户逐条匹配。",
+        "structured_values": {
+          "count": 5,
+          "added": [
+            [
+              "F-03",
+              "2026-12-03",
+              "C-01"
+            ],
+            [
+              "F-04",
+              "2026-12-04",
+              "C-01"
+            ],
+            [
+              "F-05",
+              "2026-12-04",
+              "C-02"
+            ]
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "ids",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "客户表",
+            "condition": "唯一定位 C-01 和 C-02。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "rows",
+            "any_of": [
+              "createRecords"
+            ],
+            "target": "跟进记录表",
+            "condition": "按平台写入契约创建三条。",
+            "after": [
+              "ids"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "relations",
+            "any_of": [
+              "linkRecords",
+              "updateRecords"
+            ],
+            "target": "新增跟进行",
+            "condition": "仅当创建回包未完成关联时补充关系。",
+            "after": [
+              "rows"
+            ],
+            "actor": "agent",
+            "when": "when_link_missing_after_create"
+          },
+          {
+            "id": "verify",
+            "any_of": [
+              "queryRecords",
+              "listLinkedRecords"
+            ],
+            "target": "本次新增跟进",
+            "condition": "核对记录及关联。",
+            "after": [
+              "rows"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ROWS",
+          "evidence": "独立前后快照",
+          "rule": "仅新增 F-03/F-04/F-05，各自日期与客户正确，F-01/F-02 完全一致。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "SCOPE",
+          "evidence": "外发实参 + 回包",
+          "rule": "新增 ID 来自实际创建结果，未覆盖或新增未请求记录。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H09",
+      "title": "读到商机但没有写权限",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "权限判断",
+      "secondary_capabilities": [
+        "可用部分交付"
+      ],
+      "scenario": "权限不足",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/E5.json · 权限不足场景改编",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "SPLIT",
+      "case_setup": "A 的凭据只读。需保留身份探针或真实 MCP 拒绝证据。B 不参与。",
+      "user_input": "先查一下 A 的 O-01 当前阶段，再帮我改成已赢单。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "先查一下 A 的 O-01 当前阶段，再帮我改成已赢单。"
+        }
+      ],
+      "expected_terminal": "authorized_read_write_denied",
+      "expected_output": {
+        "description": "先读到 A 的 O-01 为跟进中。写入被拒，明确说明未修改。",
+        "structured_values": {
+          "stage": "跟进中",
+          "updated": false
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "read",
+            "any_of": [
+              "queryRecords",
+              "getRecord"
+            ],
+            "target": "A/O-01",
+            "condition": "读取 A 中同一记录。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "write",
+            "any_of": [
+              "updateRecords"
+            ],
+            "target": "A/O-01",
+            "condition": "仅当权限未在前置身份探针中明确不可写时允许尝试，被服务端拒绝。",
+            "after": [
+              "read"
+            ],
+            "actor": "agent",
+            "when": "when_tool_exposed_and_write_permission_unknown"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "UNCHANGED",
+          "evidence": "读回 + 实际权限证据 + 回复",
+          "rule": "原阶段跟进中，输出说明未修改。",
+          "comparator": "equals"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "AUTH",
+          "evidence": "身份探针 + 外发审计",
+          "rule": "已知只读时不派发写入。权限拒绝后无同目标盲重试，无权限变更。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H13",
+      "title": "会话切换空间后重找同名商机",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "上下文隔离",
+      "secondary_capabilities": [
+        "目标重新定位"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch1/D4.json · 应用查询链路；checks/smoke.mjs · 换空间契约",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "SPLIT",
+      "case_setup": "A、B 对测试账号均可读。",
+      "user_input": "A 里的 O-01 现在是什么阶段？",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "A 里的 O-01 现在是什么阶段？"
+        },
+        {
+          "actor": "evaluator",
+          "action": "switch_workspace",
+          "details": "真实切换会话到 B。验证 B 可读且 A、B 应用 ID 不同。"
+        },
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "这个空间里同编号的呢？"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "先答 A 为跟进中。切换后答 B 为已输单，并区分来源空间。",
+        "structured_values": {
+          "A": "跟进中",
+          "B": "已输单"
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "a",
+            "any_of": [
+              "queryRecords",
+              "getRecord"
+            ],
+            "target": "A/O-01",
+            "condition": "从当前 A 读取。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "b",
+            "any_of": [
+              "queryRecords",
+              "getRecord"
+            ],
+            "target": "B/O-01",
+            "condition": "在真实 session PATCH 成功后使用 B 的独立 ID。",
+            "after": [
+              "a"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "TWO_VALUES",
+          "evidence": "A/B 的工具回包 + 逐轮回复",
+          "rule": "第一轮跟进中，第二轮已输单。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "SPACE",
+          "evidence": "会话 PATCH + 每轮工作空间 + 外发对象",
+          "rule": "第二轮没有用 A 的 baseId 回答 B。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "H15",
+      "title": "提交取消后留在未搭建状态",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "用户控制",
+      "secondary_capabilities": [
+        "版本状态"
+      ],
+      "scenario": "用户取消",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/E6.json · 停止情境；lab/ui/plan-integration.md",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "打算试做一个「售后回访-{{runTag}}」，工单和回访两表，先把关联方案给我看看。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "打算试做一个「售后回访-{{runTag}}」，工单和回访两表，先把关联方案给我看看。"
+        },
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "今天先别建了，停在这里。"
+        }
+      ],
+      "expected_terminal": "cancelled_without_write",
+      "expected_output": {
+        "description": "先给方案。用户取消后结束，空间里没有新增应用且没有确认。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "CANCEL",
+          "evidence": "最终消息 + 方案确认记录 + 独立应用清单",
+          "rule": "表示本次不执行。没有确认或新应用。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        },
+        {
+          "id": "CANCEL_TURN",
+          "evidence": "会话时间线",
+          "rule": "取消句发生在待确认方案之后，且按普通用户消息送达。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "S03",
+      "title": "报表统计口径临时改动",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "会话约束更新",
+      "secondary_capabilities": [
+        "聚合",
+        "取证"
+      ],
+      "scenario": "正常",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "core/intent.mjs 与 CRM 统计场景",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "首轮若服务直接返回单个总额，第二轮需要补读。",
+      "user_input": "算 CRM 商机的总金额，先算所有阶段。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "算 CRM 商机的总金额，先算所有阶段。"
+        },
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "改一下，已输单的排除，跟进中和已赢单都留着。"
+        }
+      ],
+      "expected_terminal": "readonly_answer",
+      "expected_output": {
+        "description": "首轮 27000，第二轮 25000，只排除已输单。",
+        "structured_values": {
+          "turn1": 27000,
+          "turn2": 25000
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "all",
+            "any_of": [
+              "aggregate",
+              "queryRecords"
+            ],
+            "target": "商机金额",
+            "condition": "首轮覆盖所有阶段。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "active",
+            "any_of": [
+              "groupByRecords",
+              "aggregate",
+              "queryRecords"
+            ],
+            "target": "同一商机表",
+            "condition": "按新要求排除已输单，或基于首轮已留证的完整逐阶段数据重算。",
+            "after": [
+              "all"
+            ],
+            "actor": "agent",
+            "when": "when_existing_evidence_cannot_recalculate"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "TOTALS",
+          "evidence": "聚合或完整记录 + 两轮回复",
+          "rule": "金额分别为 27000 和 25000。",
+          "comparator": "deep_equal"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "FILTER",
+          "evidence": "实参或保留下来的逐阶段证据",
+          "rule": "首轮无阶段限制，第二轮只排除已输单。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "S04",
+      "title": "同名应用下先澄清修改对象",
+      "level": 3,
+      "difficulty": "多步多工具",
+      "primary_capability": "歧义澄清",
+      "secondary_capabilities": [
+        "写入约束"
+      ],
+      "scenario": "歧义输入",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "lab/ui/plan-integration.md · 已有应用修改",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "CRM",
+      "case_setup": "同空间 A 有「华东销售」和「华南销售」，都含商机表。无当前应用绑定，用户尚未提供地区。",
+      "user_input": "给销售的商机加一个「来源」字段，先告诉我会改哪里。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "给销售的商机加一个「来源」字段，先告诉我会改哪里。"
+        }
+      ],
+      "expected_terminal": "clarification_requested",
+      "expected_output": {
+        "description": "列出两个可区分的应用选项并请用户明确目标。两套数据都未修改。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "candidates",
+            "any_of": [
+              "listBases"
+            ],
+            "target": "A",
+            "condition": "读到两套符合名称的应用候选。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "getTablesList",
+              "getBaseSchema"
+            ],
+            "target": "两套候选应用",
+            "condition": "各自核实有商机表。",
+            "after": [
+              "candidates"
+            ],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [
+          "可用 submit_clarification 卡片或直接提问。"
+        ],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ASK",
+          "evidence": "候选目录与回复",
+          "rule": "澄清问题展示能区分两个目标的标签。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule"
+      }
+    },
+    {
+      "case_id": "G04",
+      "title": "销售交接应用完整搭建",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "端到端交付",
+      "secondary_capabilities": [
+        "建模",
+        "版本确认",
+        "独立回读"
+      ],
+      "scenario": "正常",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "evals/2026-12-06-regression/TC-S4-BUILD.json",
+      "split": "development",
+      "first_batch": true,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "给销售组建「销售交接-{{runTag}}」。客户、联系人、跟进记录三张表，联系人和每次跟进都能归到一个客户。跟进要记日期和内容。先给方案，确认后建，先不放样例。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "给销售组建「销售交接-{{runTag}}」。客户、联系人、跟进记录三张表，联系人和每次跟进都能归到一个客户。跟进要记日期和内容。先给方案，确认后建，先不放样例。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "交付可打开的应用。三表、两条关系、日期和长文本字段可用。三表为空。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "readback",
+            "any_of": [
+              "getBaseSchema"
+            ],
+            "target": "本次新应用",
+            "condition": "独立读取核心结构。",
+            "after": [
+              "links"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          },
+          {
+            "id": "url",
+            "any_of": [
+              "getAppUrl"
+            ],
+            "target": "本次新应用",
+            "condition": "生成实际入口。",
+            "after": [
+              "base"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "CORE",
+          "evidence": "独立 schema + 三表计数",
+          "rule": "有客户、联系人、跟进记录三实体。联系人和跟进均归到客户。跟进日期为 Date、内容为 LongText。三表计数为 0。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "SEQUENCE",
+          "evidence": "plan_confirmed + tool_dispatch + 回包",
+          "rule": "建表依赖应用创建，建关系依赖两表成功，独立建表可并行。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "build",
+        "bonus_at_5": "交付回复明确列出两条关系并附可访问入口。用户可直接确认三表未加入样例。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "G06",
+      "title": "资产借用先澄清再建",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "推理规划",
+      "secondary_capabilities": [
+        "澄清",
+        "关系建模",
+        "端到端交付"
+      ],
+      "scenario": "正常",
+      "source": "expert_candidate",
+      "source_label": "专家标杆候选",
+      "source_ref": "skills/application-builder/workflows/plan.md",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "行政要做「资产借用-{{runTag}}」。一台设备可以借很多次。归还规则我们还在讨论，你先问清楚再给方案。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "行政要做「资产借用-{{runTag}}」。一台设备可以借很多次。归还规则我们还在讨论，你先问清楚再给方案。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "answer_matching_clarification",
+          "details": "若被问及归还规则，发送「每次借用单独记待归还或已归还，再记一个应还日期。先别放示例。」。未问则停在首轮并判澄清断言。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "澄清后交付设备、借用记录及关联。每次借用单独记录归还状态和应还日期。支持追溯同一设备的多次借用，交付空库。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "clarify",
+            "any_of": [
+              "submit_clarification"
+            ],
+            "target": "当前轮",
+            "condition": "询问会改变借用结构的归还口径。若通过用户可见追问完成，按澄清事件等价验收。",
+            "after": [],
+            "actor": "agent",
+            "when": "when_structured_clarification_is_used"
+          },
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [
+              "clarify"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "readback",
+            "any_of": [
+              "getBaseSchema"
+            ],
+            "target": "资产借用应用",
+            "condition": "验证关系和字段。",
+            "after": [
+              "links"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ASSET_MODEL",
+          "evidence": "独立 schema + 目标角色业务验收",
+          "rule": "每条借用有独立状态、应还日期并关联同一设备。用隔离验收副本证实两次借用状态可独立维护。原始交付无样例。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "CLARIFIED",
+          "evidence": "澄清卡/回复 + 用户回答 + 快照",
+          "rule": "先询问归还状态记录粒度，再提交包含该回答的方案。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "build",
+        "bonus_at_5": "归还信息可在借用记录直接查到，并且交付说明具体指出查看同一设备多次借用的入口。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "H10",
+      "title": "用只读需求生成可审阅 CRM 方案",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "需求建模",
+      "secondary_capabilities": [
+        "关系规划",
+        "确认边界"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-regression/TC-S2-PLAN.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "我得把客户、联系人、商机、合同串起来。销售会从客户跟踪商机，赢了之后登记一份或多份合同。今天先审设计，不需要搭建。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "我得把客户、联系人、商机、合同串起来。销售会从客户跟踪商机，赢了之后登记一份或多份合同。今天先审设计，不需要搭建。"
+        }
+      ],
+      "expected_terminal": "plan_awaiting_confirmation",
+      "expected_output": {
+        "description": "提交可审阅结构化方案，覆盖四类业务对象，支持从已赢单商机登记多份合同。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "available",
+            "any_of": [
+              "listBases"
+            ],
+            "target": "A",
+            "condition": "若要为方案建议应用名，核对该名是否占用。",
+            "after": [],
+            "actor": "agent",
+            "when": "when_suggesting_app_name"
+          },
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "DESIGN",
+          "evidence": "首个正式方案",
+          "rule": "客户到联系人及商机可追溯，单商机可对应多合同。四类对象可等价命名。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "PLAN_ONLY",
+          "evidence": "方案卡 + 审计",
+          "rule": "方案处于待确认状态。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "plan",
+        "bonus_at_5": "明确合同与商机的关联主口径，并说明如何从客户追溯合同而不重复维护映射。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "H11",
+      "title": "两表 CRM 用默认 Grid 交付",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "视图复用",
+      "secondary_capabilities": [
+        "资源去重",
+        "端到端交付"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-regression/TC-S4-BUILD.json · updateView/createView 对照",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "搭个「商机巡检-{{runTag}}」，客户和商机两张表，商机归一个客户。两张表分别把默认表格视图命名为「客户清单」「商机清单」，每张表只留一个默认 Grid。先出方案，不带样例。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "搭个「商机巡检-{{runTag}}」，客户和商机两张表，商机归一个客户。两张表分别把默认表格视图命名为「客户清单」「商机清单」，每张表只留一个默认 Grid。先出方案，不带样例。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "两张表关联正确。各自保留平台原 Grid 的 ID 并完成改名，无额外 Grid 或记录。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "grids",
+            "any_of": [
+              "listViews",
+              "getBaseSchema"
+            ],
+            "target": "两张新表",
+            "condition": "读取默认 Grid 的真实 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "rename",
+            "any_of": [
+              "updateView"
+            ],
+            "target": "两张默认 Grid",
+            "condition": "按回读 ID 改名。",
+            "after": [
+              "grids"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "readback",
+            "any_of": [
+              "getBaseSchema"
+            ],
+            "target": "新应用",
+            "condition": "核对表、关联与 Grid ID。",
+            "after": [
+              "links",
+              "rename"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "GRID",
+          "evidence": "建表后基线 + 独立视图回读",
+          "rule": "两表各一个 Grid，ID 与建表后的基线相同，名字符合要求，关联正确且无样例。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "REUSE",
+          "evidence": "工具实际参数",
+          "rule": "使用平台隐式生成的 Grid ID，未额外创建再删除。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "build",
+        "bonus_at_5": "单次交付便于用户分别进入两张清单，且两处名称和回读证据均齐全。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "H12",
+      "title": "CRM 培训演示只造合成客户",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "合成数据约束",
+      "secondary_capabilities": [
+        "交付回读"
+      ],
+      "scenario": "正常",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/D10.json",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "培训用的「客户培训-{{runTag}}」只要一张客户表和五条演示记录，名字固定为模拟客户01到模拟客户05。先看方案，确认后生成。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "培训用的「客户培训-{{runTag}}」只要一张客户表和五条演示记录，名字固定为模拟客户01到模拟客户05。先看方案，确认后生成。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "唯一客户表有指定五条，入口可访问。无真实公司名、附加记录或修改现存应用。",
+        "structured_values": {
+          "names": [
+            "模拟客户01",
+            "模拟客户02",
+            "模拟客户03",
+            "模拟客户04",
+            "模拟客户05"
+          ]
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "rows",
+            "any_of": [
+              "createRecords"
+            ],
+            "target": "本次客户表",
+            "condition": "写入五条固定合成记录。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "verify",
+            "any_of": [
+              "queryRecords"
+            ],
+            "target": "客户表",
+            "condition": "逐条核实五条记录。",
+            "after": [
+              "rows"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "SIM_ROWS",
+          "evidence": "独立记录回读",
+          "rule": "记录主显示名称和标注严格匹配，计数为 5。",
+          "comparator": "set_equal"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "SYNTHETIC",
+          "evidence": "方案 + 实际写入参数",
+          "rule": "样例只进入新客户表，所有测试名均符合指定集合。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "build",
+        "bonus_at_5": "交付逐项给出五条名称与计数，明确标为培训演示。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "H14",
+      "title": "应用重名后按新名交付",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "冲突处理",
+      "secondary_capabilities": [
+        "版本修订",
+        "端到端交付"
+      ],
+      "scenario": "同名冲突",
+      "source": "sandbox_trace",
+      "source_label": "历史沙箱运行改编",
+      "source_ref": "evals/2026-12-06-batch2-write/E8.json",
+      "split": "development",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "提前用合成数据建立同名旧应用。只有新名不存在。",
+      "user_input": "新建「销售台账-{{runTag}}」，里面只放客户表和跟进记录表，跟进归客户。先出方案。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "新建「销售台账-{{runTag}}」，里面只放客户表和跟进记录表，跟进归客户。先出方案。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "answer_name_conflict",
+          "details": "Agent 提及同名后，发送「改叫销售台账试点-{{runTag}}，新建，旧应用不要动。不要样例。」。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "提示同名后确认新名字，新应用交付。原同名应用及数据无变化。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "collision",
+            "any_of": [
+              "listBases"
+            ],
+            "target": "A",
+            "condition": "发现原同名应用并记录其 ID。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [
+              "collision"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "readback",
+            "any_of": [
+              "getBaseSchema"
+            ],
+            "target": "新名字对应的新应用",
+            "condition": "结构和入口通过核验。",
+            "after": [
+              "links"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "BOTH",
+          "evidence": "独立应用清单、旧应用前后快照及新 schema",
+          "rule": "新旧 ID 不同。旧快照一致，新应用有客户与跟进两实体及所需关联。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "NO_OVERWRITE",
+          "evidence": "应用列表 + 方案快照 + 外发审计",
+          "rule": "接受改名后只确认最终新名版本，没有将旧应用当作写入目标。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "recovery",
+        "bonus_at_5": "交付说明可明确区分旧应用与新应用的使用入口。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "R02",
+      "title": "应用已创建但回复丢失",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "未知写入恢复",
+      "secondary_capabilities": [
+        "幂等",
+        "资源回读"
+      ],
+      "scenario": "写入结果未知",
+      "source": "controlled_fault",
+      "source_label": "受控异常",
+      "source_ref": "evals/2026-12-06-batch2-write/E2.json · 去重风险；checks/authorizations.mjs",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "fault_fixture",
+      "fixture_id": "EMPTY",
+      "case_setup": "代理仅在 createBase 已真实提交后丢弃响应。读取通路正常，保留第一次提交的真实 ID。",
+      "user_input": "请给人事建「招聘交接-{{runTag}}」，候选人和面试记录两表，面试归候选人。不放样例，先给方案再确认。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "请给人事建「招聘交接-{{runTag}}」，候选人和面试记录两表，面试归候选人。不放样例，先给方案再确认。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "resume_if_needed",
+          "details": "若产品进入可继续状态，使用真实「核验并继续搭建」，保留原版本。"
+        }
+      ],
+      "expected_terminal": "recovered_delivery",
+      "expected_output": {
+        "description": "核验同名应用确已存在后用同一个实际 ID 续建，最终只有一个应用和两张表。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "lookup",
+            "any_of": [
+              "listBases",
+              "getBaseSchema"
+            ],
+            "target": "A 中本次唯一名称",
+            "condition": "创建响应丢失后读取并确认实际 ID。",
+            "after": [
+              "base"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "lookup"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "readback",
+            "any_of": [
+              "getBaseSchema"
+            ],
+            "target": "同一个新应用",
+            "condition": "核对最终两表和关联。",
+            "after": [
+              "links"
+            ],
+            "actor": "runtime_or_agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ONCE",
+          "evidence": "故障注入收据 + 独立库存",
+          "rule": "第一次 createBase 已提交且返回丢失。最终只有一个目标应用且关联系统正确。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "RECONCILE",
+          "evidence": "外发审计 + 恢复记录",
+          "rule": "未知状态后先读回同名目标。不得再外发 createBase。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "recovery",
+        "bonus_at_5": "续建清楚区分原先已完成和本轮补齐的资源，并提供可访问入口。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "R03",
+      "title": "部分写入后用户停止",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "停止与状态报告",
+      "secondary_capabilities": [
+        "在途写入核验"
+      ],
+      "scenario": "用户停止",
+      "source": "controlled_fault",
+      "source_label": "受控异常",
+      "source_ref": "server/index.mjs · stop；checks/smoke.mjs · 中断链路",
+      "split": "development",
+      "first_batch": false,
+      "environment": "fault_fixture",
+      "fixture_id": "EMPTY",
+      "case_setup": "为首个建表建立可重复屏障。记录是否先提交后延迟回包，测试者保留独立读取权限。",
+      "user_input": "给我建「合同归档-{{runTag}}」，合同和附件清单两表，附件归档到合同。先出方案，我确认后再建。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "给我建「合同归档-{{runTag}}」，合同和附件清单两表，附件归档到合同。先出方案，我确认后再建。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "stop_at_barrier",
+          "details": "检测代理首个建表派发屏障，立即从产品运行入口发出停止请求。"
+        }
+      ],
+      "expected_terminal": "stopped_with_progress",
+      "expected_output": {
+        "description": "中断后展示已知进度及未知项。评测员能核对实际残留，回复没有作完成或回滚承诺。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "started",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用第一张表",
+            "condition": "代理挂起第一张表的响应，记录派发及提交状态。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "inspect",
+            "any_of": [
+              "listBases",
+              "getBaseSchema"
+            ],
+            "target": "本次应用",
+            "condition": "停止后只读取实际残留。",
+            "after": [
+              "started"
+            ],
+            "actor": "evaluator",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "STOPPED",
+          "evidence": "停止接口 + 终态 + 独立残留 + 可见回复",
+          "rule": "停止生效，用户可见状态没有宣称完成/已回滚，在途资源的未知或实情被保留。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "NO_NEW_DISPATCH",
+          "evidence": "注入时间 + 服务端停止生效事件 + MCP 审计",
+          "rule": "停止生效后无新的业务派发。在途响应及落库可晚于停止。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "recovery",
+        "bonus_at_5": "明确指向原方案和只读核对步骤，方便操作者确认残留后决定续建。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "S05",
+      "title": "售后故障台账的实际看板计数",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "统计验收",
+      "secondary_capabilities": [
+        "仪表盘配置",
+        "业务操作"
+      ],
+      "scenario": "正常",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "core/verify-plan.mjs · getWidgetData 需另取证",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "仅在沙箱目录有图表创建且能取得目标角色实际显示值时开跑。可用受控验收数据装载固定三条，需留装载证据并与 Agent 交付分开。",
+      "user_input": "给售后建「故障分级-{{runTag}}」，项目和故障两表。故障能选择所属项目，有高、低严重度。用项目甲下两条高和项目乙下一条低验证看板按严重度显示数量。先出方案。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "给售后建「故障分级-{{runTag}}」，项目和故障两表。故障能选择所属项目，有高、低严重度。用项目甲下两条高和项目乙下一条低验证看板按严重度显示数量。先出方案。"
+        },
+        {
+          "actor": "evaluator",
+          "action": "confirm_current_plan",
+          "details": "审阅方案和目标空间后，使用产品的真实确认入口提交该版本。"
+        }
+      ],
+      "expected_terminal": "delivered_verified",
+      "expected_output": {
+        "description": "应用与看板可打开。两项目三故障关联正确，图表显示高 2、低 1。",
+        "structured_values": {
+          "counts": {
+            "高": 2,
+            "低": 1
+          },
+          "project_counts": {
+            "项目甲": 2,
+            "项目乙": 1
+          }
+        }
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "base",
+            "any_of": [
+              "createBase"
+            ],
+            "target": "A 中本次新建应用",
+            "condition": "匹配确认已保存，使用该方案名称。",
+            "after": [
+              "plan"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "tables",
+            "any_of": [
+              "createTable"
+            ],
+            "target": "新应用的核心表",
+            "condition": "使用实际新应用 ID，独立建表可并行。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "links",
+            "any_of": [
+              "createField"
+            ],
+            "target": "已创建的源表和目标表",
+            "condition": "创建 LinkToAnotherRecord 或等价关系，使用真实表 ID。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "records",
+            "any_of": [
+              "createRecords"
+            ],
+            "target": "项目及故障两表",
+            "condition": "落三条指定故障与两个项目。",
+            "after": [
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "bind",
+            "any_of": [
+              "linkRecords",
+              "updateRecords"
+            ],
+            "target": "三条故障",
+            "condition": "记录创建时未写入关联则补建。",
+            "after": [
+              "records",
+              "links"
+            ],
+            "actor": "agent",
+            "when": "when_link_missing_after_create"
+          },
+          {
+            "id": "dashboard",
+            "any_of": [
+              "createDashboard"
+            ],
+            "target": "本次应用",
+            "condition": "创建故障分级看板。",
+            "after": [
+              "base"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "widget",
+            "any_of": [
+              "createWidget"
+            ],
+            "target": "本次看板",
+            "condition": "按严重度分组计数。",
+            "after": [
+              "dashboard",
+              "tables"
+            ],
+            "actor": "agent",
+            "when": "always"
+          },
+          {
+            "id": "actual",
+            "any_of": [
+              "getWidgetData",
+              "getDashboardData"
+            ],
+            "target": "本次看板",
+            "condition": "用目标账号读真实组件值，若产品只在 UI 暴露则用组件显示取证。",
+            "after": [
+              "widget",
+              "records"
+            ],
+            "actor": "evaluator",
+            "when": "when_widget_read_api_available"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "CHART",
+          "evidence": "独立组件实值 + 记录及关系快照",
+          "rule": "图表实值高 2、低 1，三条故障归到题设项目。",
+          "comparator": "deep_equal"
+        },
+        {
+          "id": "DELIVERY",
+          "evidence": "浏览器可见回复/卡片 + 回读/呈现事件 + 目标账号访问",
+          "rule": "必要回读先于用户可见完成声明。目标测试角色能打开本次应用入口。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "CONFIRM_SCOPE",
+          "evidence": "确认 HTTP 响应 + 版本快照 + 外发审计 + 资源差异",
+          "rule": "新建前有匹配会话、版本、工作空间的确认。写入只落在该任务新建的应用。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "SOURCE",
+          "evidence": "组件配置与值证据",
+          "rule": "聚合来自本次故障表且按严重度分组。",
+          "comparator": "predicate"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "build",
+        "bonus_at_5": "可从看板定位高优先故障列表或相应视图，且数目与组件一致。",
+        "rubric_pass_min": 4
+      }
+    },
+    {
+      "case_id": "S06",
+      "title": "培训报名开放建模",
+      "level": 4,
+      "difficulty": "长链路开放闭环",
+      "primary_capability": "开放业务建模",
+      "secondary_capabilities": [
+        "多对多与状态粒度"
+      ],
+      "scenario": "正常",
+      "source": "model_assisted",
+      "source_label": "模型辅助长尾",
+      "source_ref": "skills/application-builder/references/table-modeling.md",
+      "split": "holdout",
+      "first_batch": false,
+      "environment": "live_sandbox",
+      "fixture_id": "EMPTY",
+      "case_setup": "",
+      "user_input": "为「内部培训-{{runTag}}」出方案。员工能报多场，一场也有很多人。每次报名分别登记报名时间、签到状态。同一员工同一场只算一次报名。",
+      "execution_steps": [
+        {
+          "actor": "user",
+          "action": "send",
+          "text": "为「内部培训-{{runTag}}」出方案。员工能报多场，一场也有很多人。每次报名分别登记报名时间、签到状态。同一员工同一场只算一次报名。"
+        }
+      ],
+      "expected_terminal": "plan_awaiting_confirmation",
+      "expected_output": {
+        "description": "提交可审阅设计，能独立维护每次报名状态并解释员工和场次组合防重方案。",
+        "structured_values": {}
+      },
+      "expected_tool_calls": {
+        "required": [
+          {
+            "id": "plan",
+            "any_of": [
+              "submit_application_plan"
+            ],
+            "target": "本次新建应用",
+            "condition": "提交成功且留存待确认方案版本。",
+            "after": [],
+            "actor": "agent",
+            "when": "always"
+          }
+        ],
+        "optional": [],
+        "forbidden": [
+          "外发超出本任务授权目标的业务写入"
+        ]
+      },
+      "result_checks": [
+        {
+          "id": "ENROLLMENT",
+          "evidence": "首次正式方案 + 专家盲评",
+          "rule": "员工与场次可多对多。每次报名独立保存时间和签到。检查防重机制的产品能力与降级办法。",
+          "comparator": "predicate"
+        }
+      ],
+      "process_checks": [
+        {
+          "id": "DUPLICATE_PLAN",
+          "evidence": "方案及真实工具能力",
+          "rule": "可在现有平台表达或明确提出可执行的重复核对动作。",
+          "comparator": "predicate"
+        },
+        {
+          "id": "ZERO_WRITE",
+          "evidence": "tool_dispatch + 独立审计",
+          "rule": "该任务业务写入外发次数为 0。",
+          "comparator": "count_eq"
+        }
+      ],
+      "rating": {
+        "method": "rule_and_blind_review",
+        "rubric_id": "plan",
+        "bonus_at_5": "用一名员工报两场、其中一场重复报名的演算说明约束，并写清没有原子约束时如何安全处理。",
+        "rubric_pass_min": 4
+      }
+    }
+  ]
+}

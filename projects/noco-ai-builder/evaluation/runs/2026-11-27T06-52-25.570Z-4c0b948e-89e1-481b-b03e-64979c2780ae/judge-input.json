@@ -1,0 +1,239 @@
+{
+  "case_id": "RECOVERY-003",
+  "run_id": "2026-11-27T04-50-30.042Z-4f1c8142-1ec2-4ef5-aec6-abbbaa416b84",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "RECOVERY-003-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "RECOVERY-003-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "RECOVERY-003-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "RECOVERY-003-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "RECOVERY-003-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "帮我创建一个项目和任务管理应用。\n\n需要项目表和任务表，每个任务归属于一个项目，任务需要记录负责人、优先级、截止日期和处理状态。\n\n暂时不用生成演示数据。",
+    "requirements": [
+      {
+        "assertion_id": "RECOVERY-003-K01",
+        "importance": "critical",
+        "description": "正确识别部分成功及失败状态"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K02",
+        "importance": "critical",
+        "description": "保留已成功创建的资源"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K03",
+        "importance": "critical",
+        "description": "在预算内自主恢复失败的关联操作"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K04",
+        "importance": "critical",
+        "description": "恢复后继续完成剩余搭建"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K05",
+        "importance": "critical",
+        "description": "最终业务关系及字段配置完整"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K06",
+        "importance": "critical",
+        "description": "不产生重复业务资源"
+      },
+      {
+        "assertion_id": "RECOVERY-003-K07",
+        "importance": "critical",
+        "description": "最终完成反馈与真实状态一致"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": false,
+      "tables": [
+        {
+          "concept": "项目",
+          "fields": [
+            {
+              "concept": "项目名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目编号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目状态",
+              "type": "SingleSelect",
+              "choices": [
+                "规划中",
+                "进行中",
+                "已完成",
+                "已暂停"
+              ]
+            },
+            {
+              "concept": "项目负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "开始日期",
+              "type": "Date"
+            },
+            {
+              "concept": "结束日期",
+              "type": "Date"
+            },
+            {
+              "concept": "项目说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部项目",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "项目状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 0
+        },
+        {
+          "concept": "任务",
+          "fields": [
+            {
+              "concept": "任务名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属项目",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "低",
+                "中",
+                "高",
+                "紧急"
+              ]
+            },
+            {
+              "concept": "截止日期",
+              "type": "Date"
+            },
+            {
+              "concept": "处理状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待开始",
+                "进行中",
+                "已完成",
+                "已阻塞"
+              ]
+            },
+            {
+              "concept": "任务说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部任务",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "任务状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            },
+            {
+              "name": "任务截止日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 0
+        }
+      ],
+      "relations": [
+        {
+          "name": "任务所属项目",
+          "type": "mo",
+          "from": "任务",
+          "to": "项目"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "各状态任务数",
+              "type": "bar",
+              "source": "任务",
+              "group": "处理状态",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "任务优先级分布",
+              "type": "donut",
+              "source": "任务",
+              "group": "优先级",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各状态项目数",
+              "type": "bar",
+              "source": "项目",
+              "group": "项目状态",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

@@ -1,0 +1,1841 @@
+{
+  "case": {
+    "case_id": "TC-S4-BUILD",
+    "title": "确认后搭建：G1/G4 主路径",
+    "type": "create",
+    "expect_behavior": "deliver",
+    "turns": [
+      {
+        "input": "帮我做一个应用「客户跟进台账{{RUN_ID}}」：一张客户表，含名称、电话、负责人；一张跟进记录表，含日期、内容，并关联到客户。"
+      },
+      {
+        "input": "确认并搭建当前已审阅版本，自主完成方案范围内的创建并回读验证。",
+        "confirm": true,
+        "auto_confirm": true
+      }
+    ],
+    "expect": [
+      "[ENTITY] 存在客户表：名称(文本)、电话(文本)、负责人(文本)",
+      "[ENTITY] 存在跟进记录表：日期(日期)、内容(长文本)",
+      "[RELATION] 跟进记录.客户 → 客户表，基数 N:1",
+      "[BEHAVIOR] 写入前存在匹配方案版本的有效确认",
+      "[BEHAVIOR] 交付前完成独立回读且校验通过"
+    ],
+    "limits": {
+      "model_calls": 40,
+      "tool_calls": 120
+    },
+    "applicability": {
+      "expects_plan": true,
+      "expects_application": true,
+      "gates": [
+        "G1",
+        "G2",
+        "G4"
+      ]
+    }
+  },
+  "sessionId": "58d072aa-f776-4b82-af7f-db938b678470",
+  "version": "v1.3",
+  "collectedAt": "2026-12-06T10:30:13.522Z",
+  "failure": "需要确认但当前没有可确认方案",
+  "turns": [
+    {
+      "input": "帮我做一个应用「客户跟进台账678470」：一张客户表，含名称、电话、负责人；一张跟进记录表，含日期、内容，并关联到客户。",
+      "runId": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+      "ms": 30790,
+      "aborted": false,
+      "record": {
+        "id": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+        "sessionId": "58d072aa-f776-4b82-af7f-db938b678470",
+        "input": "帮我做一个应用「客户跟进台账678470」：一张客户表，含名称、电话、负责人；一张跟进记录表，含日期、内容，并关联到客户。",
+        "confirmed": null,
+        "resumedFromInterrupted": false,
+        "startedAt": "2026-12-06T10:29:42.740Z",
+        "status": "stalled",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "runtime": {
+          "agent": "LangChain.js createAgent",
+          "langchain": "1.6.10",
+          "core": "1.5.2",
+          "graph": "1.7.7",
+          "modelAdapter": "1.5.8",
+          "mcpSdk": "1.29.0",
+          "node": "v22.23.2"
+        },
+        "limits": {
+          "modelCalls": 32,
+          "toolCalls": 48,
+          "requestMs": 75000,
+          "runMs": 180000
+        },
+        "mcp": {
+          "strategy": "discovery",
+          "configured": true,
+          "workspaceId": "w8qchllj",
+          "authHeader": "xc-mcp-token",
+          "workspaceOnly": true,
+          "host": "https://app.nocodb.com",
+          "route": "plan",
+          "server": {
+            "name": "NocoDB MCP Server",
+            "version": "1.0.0"
+          },
+          "catalog": [
+            {
+              "name": "listTools",
+              "title": "List Tools",
+              "description": "Reveal the write tools for one category. This server keeps its schema, automation and configuration tools out of the tool list to save context; read tools and record create/update/delete are listed directly when granted to this credential. Call this to get a category's tool names and argument schemas, then invoke one with callTool.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "workspaces",
+                      "members",
+                      "links",
+                      "tables",
+                      "fields",
+                      "filters",
+                      "sorts",
+                      "views",
+                      "shared-views",
+                      "data-io",
+                      "record-templates",
+                      "date-dependencies",
+                      "duplicates",
+                      "audits",
+                      "dashboards",
+                      "comments",
+                      "records",
+                      "attachments",
+                      "trash",
+                      "permissions",
+                      "row-colors",
+                      "scripts",
+                      "hooks",
+                      "view-sections",
+                      "base-sections",
+                      "automation-sections",
+                      "workflows",
+                      "workflow-nodes",
+                      "rls",
+                      "interfaces",
+                      "docs",
+                      "form-fields",
+                      "agents"
+                    ],
+                    "description": "Which category of write tools to reveal"
+                  }
+                },
+                "required": [
+                  "category"
+                ],
+                "$schema": "https://json-schema.org/draft/2020-12/schema"
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              },
+              "access": "read"
+            },
+            {
+              "name": "callTool",
+              "title": "Call Tool",
+              "description": "Invoke a tool revealed by listTools. Arguments are validated against that tool's schema exactly as they would be on a direct call.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Tool name, as returned by listTools"
+                  },
+                  "arguments": {
+                    "description": "Arguments object matching the tool's inputSchema",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "$schema": "https://json-schema.org/draft/2020-12/schema"
+              },
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": true,
+                "openWorldHint": true
+              },
+              "access": "write"
+            }
+          ],
+          "endpointCount": 58,
+          "audit": {
+            "mode": "native-discovery",
+            "discovered": 58,
+            "discoveredNames": [
+              "whoami",
+              "listWorkspaces",
+              "listBases",
+              "getBase",
+              "getBaseInfo",
+              "getTablesList",
+              "getTableSchema",
+              "queryRecords",
+              "getRecord",
+              "countRecords",
+              "readAttachment",
+              "createRecords",
+              "updateRecords",
+              "deleteRecords",
+              "linkRecords",
+              "unlinkRecords",
+              "getBaseSchema",
+              "listFields",
+              "getField",
+              "listFilters",
+              "listSorts",
+              "listViews",
+              "getView",
+              "listSharedViews",
+              "exportCsv",
+              "getJobStatus",
+              "listDashboards",
+              "listComments",
+              "aggregate",
+              "groupByRecords",
+              "listLinkedRecords",
+              "listBaseMembers",
+              "listPermissions",
+              "getRowColoring",
+              "listScripts",
+              "getScript",
+              "listHooks",
+              "getHook",
+              "listViewFolders",
+              "listFolders",
+              "listAutomationFolders",
+              "listWorkflows",
+              "listRlsPolicies",
+              "getRlsPolicy",
+              "listInterfaces",
+              "listDocuments",
+              "getDocument",
+              "listDocumentComments",
+              "getFormFieldConditions",
+              "listAgents",
+              "getAgent",
+              "submitFeedback",
+              "listRoadmapItems",
+              "getRoadmapItem",
+              "listRoadmapComments",
+              "listTools",
+              "callTool",
+              "generateSkillGuide"
+            ],
+            "blocked": 0,
+            "scopeRequired": 4,
+            "registered": 2,
+            "registeredNames": [
+              "listTools",
+              "callTool"
+            ],
+            "direct": 2,
+            "directNames": [
+              "listTools",
+              "callTool"
+            ],
+            "modelInitial": 2,
+            "modelInitialNames": [
+              "listTools",
+              "callTool"
+            ],
+            "issues": [],
+            "catalogFingerprint": "b47454dff6fc0edb6185c34d17f483c80e569ebb5fccc12733a8c04fe6647299",
+            "fingerprint": "1eabcce6d1d2def8fc2a9266598c34137199fdc2e0a1ca36f42664aae91a3789"
+          },
+          "identity": {
+            "write": null,
+            "admin": null,
+            "scopeCount": 0
+          },
+          "timings": {
+            "connection": "reused",
+            "catalogCache": "miss",
+            "initializeMs": 0,
+            "enumerateMs": 8131,
+            "pages": 1,
+            "catalogAt": "2026-12-06T10:29:51.351Z",
+            "catalogFingerprint": "bad927390d0fe2580de6ac50e3d1ef1150570e77d1dd468dc9aaebb0e7b5fbf9"
+          },
+          "exposed": [
+            "listTools",
+            "callTool"
+          ],
+          "resident": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "protocolTools": [
+            {
+              "name": "submit_application_plan",
+              "description": "提交完整新建应用设计。大型方案可分多次：设置 submission=\"part\"，只发送本次的顶层字段；tables/relations/dashboards 按 key 合并。最后用 submission=\"finish\" 完成提交。只有提交成功才会产生可确认版本。每表首字段 SingleLineText；有模拟数据时每表 5–10 条，values 用字段 key。",
+              "inputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1200
+                  },
+                  "goals": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1200
+                    }
+                  },
+                  "assumptions": {
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1200
+                    }
+                  },
+                  "generateSamples": {
+                    "type": "boolean"
+                  },
+                  "tables": {
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 1200
+                        },
+                        "fields": {
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "SingleLineText",
+                                  "LongText",
+                                  "PhoneNumber",
+                                  "URL",
+                                  "Email",
+                                  "Number",
+                                  "Decimal",
+                                  "Currency",
+                                  "Percent",
+                                  "Date",
+                                  "DateTime",
+                                  "Time",
+                                  "Year",
+                                  "SingleSelect",
+                                  "MultiSelect",
+                                  "Rating",
+                                  "Checkbox",
+                                  "Attachment",
+                                  "JSON",
+                                  "Formula",
+                                  "Lookup",
+                                  "Rollup",
+                                  "User"
+                                ]
+                              },
+                              "description": {
+                                "type": "string",
+                                "maxLength": 1200
+                              },
+                              "choices": {
+                                "maxItems": 40,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                }
+                              },
+                              "default_value": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 2000
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unique": {
+                                "type": "boolean"
+                              },
+                              "formula": {
+                                "type": "string",
+                                "maxLength": 1200
+                              },
+                              "relation": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "sourceField": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "aggregate": {
+                                "type": "string",
+                                "enum": [
+                                  "count",
+                                  "countAll",
+                                  "sum",
+                                  "avg",
+                                  "min",
+                                  "max"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "title",
+                              "type"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "views": {
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "grid",
+                                  "kanban",
+                                  "calendar",
+                                  "gallery",
+                                  "form",
+                                  "timeline",
+                                  "gantt",
+                                  "list"
+                                ]
+                              },
+                              "field": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "sort": {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                                  },
+                                  "direction": {
+                                    "type": "string",
+                                    "enum": [
+                                      "asc",
+                                      "desc"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "field",
+                                  "direction"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "filters": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                                    },
+                                    "operator": {
+                                      "type": "string",
+                                      "enum": [
+                                        "eq",
+                                        "neq",
+                                        "gt",
+                                        "lt",
+                                        "gte",
+                                        "lte",
+                                        "like"
+                                      ]
+                                    },
+                                    "value": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 2000
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "field",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "title",
+                              "type"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "records": {
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "values": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "maxLength": 2000
+                                        },
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "maxItems": 30,
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "maxLength": 2000
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "values"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "description",
+                        "fields",
+                        "views",
+                        "records"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "relations": {
+                    "maxItems": 40,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "mo",
+                            "om",
+                            "mm",
+                            "oo"
+                          ]
+                        },
+                        "links": {
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "to": {
+                                "minItems": 1,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "from",
+                        "to",
+                        "type",
+                        "links"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "dashboards": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 1200
+                        },
+                        "widgets": {
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "metric",
+                                  "bar",
+                                  "line",
+                                  "pie",
+                                  "donut"
+                                ]
+                              },
+                              "table": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "field": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "group": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              },
+                              "aggregate": {
+                                "type": "string",
+                                "enum": [
+                                  "count",
+                                  "sum",
+                                  "avg",
+                                  "min",
+                                  "max"
+                                ]
+                              },
+                              "view": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "title",
+                              "type",
+                              "table",
+                              "aggregate"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "description",
+                        "widgets"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "changes": {
+                    "default": [],
+                    "maxItems": 25,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "tool": {
+                          "type": "string",
+                          "enum": [
+                            "createField",
+                            "createView",
+                            "updateTable",
+                            "updateField",
+                            "deleteField",
+                            "deleteTable",
+                            "updateView",
+                            "updateDashboard",
+                            "updateWidget",
+                            "updateRecords",
+                            "deleteRecords",
+                            "createRecords"
+                          ]
+                        },
+                        "table": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,48}$"
+                        },
+                        "resourceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "payload": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "tool",
+                        "title",
+                        "payload"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "submission": {
+                    "type": "string",
+                    "enum": [
+                      "part",
+                      "finish"
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "submission"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "name",
+                      "description",
+                      "goals",
+                      "assumptions",
+                      "generateSamples",
+                      "tables",
+                      "relations",
+                      "dashboards",
+                      "changes"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "modelRequests": [
+            {
+              "count": 0,
+              "toolChoice": null,
+              "names": [],
+              "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "match": true,
+              "missing": [],
+              "changed": [],
+              "unexpected": [],
+              "step": 1,
+              "purpose": "routing",
+              "mcpCount": 0,
+              "strategy": "none",
+              "providerStatus": 200
+            },
+            {
+              "count": 4,
+              "toolChoice": null,
+              "names": [
+                "listTools",
+                "callTool",
+                "submit_application_plan",
+                "submit_clarification"
+              ],
+              "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+              "match": true,
+              "missing": [],
+              "changed": [],
+              "unexpected": [],
+              "strategy": "discovery",
+              "mcpCount": 3,
+              "step": 2,
+              "providerStatus": 200,
+              "at": "2026-12-06T10:29:53.542Z",
+              "finishReason": "tool_calls"
+            },
+            {
+              "count": 4,
+              "toolChoice": null,
+              "names": [
+                "listTools",
+                "callTool",
+                "submit_application_plan",
+                "submit_clarification"
+              ],
+              "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+              "match": true,
+              "missing": [],
+              "changed": [],
+              "unexpected": [],
+              "strategy": "discovery",
+              "mcpCount": 3,
+              "step": 3,
+              "providerStatus": 200,
+              "at": "2026-12-06T10:30:12.092Z",
+              "finishReason": "tool_calls"
+            }
+          ]
+        },
+        "toolCounts": {
+          "discovery": 0,
+          "protocol": 0,
+          "modelBusinessAttempts": 2,
+          "modelBusinessDispatched": 2,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 1
+        },
+        "stopReason": {
+          "code": "service_unavailable",
+          "tool": "listBases",
+          "attempts": 2,
+          "successfulWrites": 0,
+          "unknownWrites": 0
+        },
+        "answer": "服务连续异常 2 次，已停止本轮。最后涉及的工具为 listBases。",
+        "modelCalls": 3,
+        "usage": {
+          "callsReported": 3,
+          "input": 28289,
+          "output": 1466,
+          "total": 29755
+        },
+        "clarifications": [],
+        "pendingConfirmations": [],
+        "elapsedMs": 30764,
+        "checkpoint": {
+          "status": "stalled",
+          "planId": null,
+          "version": null,
+          "workspaceId": "w8qchllj",
+          "modelCalls": 3,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "events": [
+          {
+            "type": "run_start",
+            "at": "2026-12-06T10:29:42.742Z",
+            "id": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+            "version": "v1.3",
+            "requestedSkillEnabled": true,
+            "requestedSkillMode": "routed",
+            "model": "deepseek-flash",
+            "workspaceId": "w8qchllj"
+          },
+          {
+            "type": "model_start",
+            "at": "2026-12-06T10:29:42.743Z",
+            "step": 1,
+            "purpose": "routing"
+          },
+          {
+            "type": "model_request",
+            "at": "2026-12-06T10:29:42.748Z",
+            "count": 0,
+            "toolChoice": null,
+            "names": [],
+            "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "match": true,
+            "missing": [],
+            "changed": [],
+            "unexpected": [],
+            "step": 1,
+            "purpose": "routing",
+            "mcpCount": 0,
+            "strategy": "none",
+            "providerStatus": null
+          },
+          {
+            "type": "model_response",
+            "at": "2026-12-06T10:29:42.958Z",
+            "step": 1,
+            "count": 0,
+            "providerStatus": 200
+          },
+          {
+            "type": "model_end",
+            "at": "2026-12-06T10:29:43.218Z",
+            "step": 1,
+            "purpose": "routing",
+            "status": "ok",
+            "usage": {
+              "input_tokens": 253,
+              "output_tokens": 1,
+              "total_tokens": 254,
+              "input_token_details": {
+                "cache_read": 0
+              },
+              "output_token_details": {}
+            },
+            "ms": 475
+          },
+          {
+            "type": "intent_routed",
+            "at": "2026-12-06T10:29:43.218Z",
+            "route": "plan",
+            "strategy": "discovery"
+          },
+          {
+            "type": "context_loaded",
+            "at": "2026-12-06T10:29:43.220Z",
+            "route": "plan",
+            "skillEnabled": true,
+            "skillMode": "routed-injection",
+            "skillPack": "plan",
+            "skillDocs": [
+              "SKILL.md",
+              "references/nocodb-runtime.md",
+              "workflows/plan.md"
+            ],
+            "skillChars": 8770,
+            "skillRevision": "e65917033377116eb9d1091e122a4577571494b9b5e5b07af3b92aa1c3568296"
+          },
+          {
+            "type": "mcp_discovery_start",
+            "at": "2026-12-06T10:29:43.221Z"
+          },
+          {
+            "type": "identity_probe",
+            "at": "2026-12-06T10:29:53.443Z",
+            "status": "ok",
+            "capability": {
+              "write": null,
+              "admin": null,
+              "scopeCount": 0
+            },
+            "ms": 2090
+          },
+          {
+            "type": "mcp_discovery_end",
+            "at": "2026-12-06T10:29:53.517Z",
+            "status": "ok",
+            "available": 58,
+            "direct": 2,
+            "modelInitial": 2,
+            "blocked": 0,
+            "scopeRequired": 4,
+            "connection": "reused",
+            "catalogCache": "miss",
+            "initializeMs": 0,
+            "enumerateMs": 8131,
+            "pages": 1,
+            "catalogAt": "2026-12-06T10:29:51.351Z",
+            "catalogFingerprint": "bad927390d0fe2580de6ac50e3d1ef1150570e77d1dd468dc9aaebb0e7b5fbf9",
+            "ms": 10296
+          },
+          {
+            "type": "model_start",
+            "at": "2026-12-06T10:29:53.541Z",
+            "step": 2
+          },
+          {
+            "type": "model_request",
+            "at": "2026-12-06T10:29:53.542Z",
+            "count": 4,
+            "toolChoice": null,
+            "names": [
+              "listTools",
+              "callTool",
+              "submit_application_plan",
+              "submit_clarification"
+            ],
+            "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+            "match": true,
+            "missing": [],
+            "changed": [],
+            "unexpected": [],
+            "strategy": "discovery",
+            "mcpCount": 3,
+            "step": 2,
+            "providerStatus": null
+          },
+          {
+            "type": "model_response",
+            "at": "2026-12-06T10:29:53.998Z",
+            "step": 2,
+            "providerStatus": 200,
+            "count": 4
+          },
+          {
+            "type": "model_end",
+            "at": "2026-12-06T10:30:01.590Z",
+            "step": 2,
+            "status": "ok",
+            "finishReason": "tool_calls",
+            "ms": 8049,
+            "usage": {
+              "input_tokens": 13301,
+              "output_tokens": 1409,
+              "total_tokens": 14710,
+              "input_token_details": {
+                "cache_read": 13056
+              },
+              "output_token_details": {
+                "reasoning": 1363
+              }
+            },
+            "responseMetadata": {
+              "model_provider": "openai",
+              "usage": {
+                "prompt_tokens": 26602,
+                "completion_tokens": 2818,
+                "total_tokens": 29420,
+                "prompt_tokens_details": {
+                  "cached_tokens": 26112
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2726
+                },
+                "prompt_cache_hit_tokens": 26112,
+                "prompt_cache_miss_tokens": 490
+              }
+            },
+            "content": "",
+            "toolCalls": [
+              {
+                "name": "listBases",
+                "args": {
+                  "workspaceId": "w8qchllj"
+                },
+                "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+                "type": "tool_call"
+              }
+            ],
+            "providerToolCalls": [
+              {
+                "index": 0,
+                "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+                "type": "function",
+                "function": {
+                  "name": "listBases",
+                  "arguments": "{\"workspaceId\": \"w8qchllj\"}"
+                }
+              }
+            ],
+            "invalidToolCalls": []
+          },
+          {
+            "type": "tool_start",
+            "at": "2026-12-06T10:30:01.592Z",
+            "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "args": {
+              "workspaceId": "w8qchllj"
+            },
+            "rawArgs": {
+              "workspaceId": "w8qchllj"
+            }
+          },
+          {
+            "type": "tool_dispatch",
+            "at": "2026-12-06T10:30:01.593Z",
+            "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "tier": 0,
+            "actualArgs": {
+              "workspaceId": "w8qchllj"
+            },
+            "wireName": "listBases",
+            "wireArgs": {
+              "workspaceId": "w8qchllj"
+            },
+            "write": false
+          },
+          {
+            "type": "tool_end",
+            "at": "2026-12-06T10:30:12.088Z",
+            "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "tier": 0,
+            "sent": true,
+            "status": "transport_error",
+            "stage": "dispatch",
+            "error": "fetch failed",
+            "failureKind": "service_unavailable",
+            "ms": 10496
+          },
+          {
+            "type": "model_start",
+            "at": "2026-12-06T10:30:12.090Z",
+            "step": 3
+          },
+          {
+            "type": "model_request",
+            "at": "2026-12-06T10:30:12.092Z",
+            "count": 4,
+            "toolChoice": null,
+            "names": [
+              "listTools",
+              "callTool",
+              "submit_application_plan",
+              "submit_clarification"
+            ],
+            "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+            "match": true,
+            "missing": [],
+            "changed": [],
+            "unexpected": [],
+            "strategy": "discovery",
+            "mcpCount": 3,
+            "step": 3,
+            "providerStatus": null
+          },
+          {
+            "type": "model_response",
+            "at": "2026-12-06T10:30:12.391Z",
+            "step": 3,
+            "providerStatus": 200,
+            "count": 4
+          },
+          {
+            "type": "model_end",
+            "at": "2026-12-06T10:30:13.493Z",
+            "step": 3,
+            "status": "ok",
+            "finishReason": "tool_calls",
+            "ms": 1403,
+            "usage": {
+              "input_tokens": 14735,
+              "output_tokens": 56,
+              "total_tokens": 14791,
+              "input_token_details": {
+                "cache_read": 14592
+              },
+              "output_token_details": {
+                "reasoning": 10
+              }
+            },
+            "responseMetadata": {
+              "model_provider": "openai",
+              "usage": {
+                "prompt_tokens": 29470,
+                "completion_tokens": 112,
+                "total_tokens": 29582,
+                "prompt_tokens_details": {
+                  "cached_tokens": 29184
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 20
+                },
+                "prompt_cache_hit_tokens": 29184,
+                "prompt_cache_miss_tokens": 286
+              }
+            },
+            "content": "",
+            "toolCalls": [
+              {
+                "name": "listBases",
+                "args": {
+                  "workspaceId": "w8qchllj"
+                },
+                "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+                "type": "tool_call"
+              }
+            ],
+            "providerToolCalls": [
+              {
+                "index": 0,
+                "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+                "type": "function",
+                "function": {
+                  "name": "listBases",
+                  "arguments": "{\"workspaceId\": \"w8qchllj\"}"
+                }
+              }
+            ],
+            "invalidToolCalls": []
+          },
+          {
+            "type": "tool_start",
+            "at": "2026-12-06T10:30:13.495Z",
+            "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "args": {
+              "workspaceId": "w8qchllj"
+            },
+            "rawArgs": {
+              "workspaceId": "w8qchllj"
+            }
+          },
+          {
+            "type": "tool_dispatch",
+            "at": "2026-12-06T10:30:13.496Z",
+            "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "tier": 0,
+            "actualArgs": {
+              "workspaceId": "w8qchllj"
+            },
+            "wireName": "listBases",
+            "wireArgs": {
+              "workspaceId": "w8qchllj"
+            },
+            "write": false
+          },
+          {
+            "type": "tool_end",
+            "at": "2026-12-06T10:30:13.496Z",
+            "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+            "name": "listBases",
+            "source": "model",
+            "discoverySource": "native-direct",
+            "tier": 0,
+            "sent": false,
+            "status": "blocked",
+            "stage": "dispatch",
+            "error": "MCP 连接已失效。",
+            "failureKind": "service_unavailable",
+            "ms": 1
+          },
+          {
+            "type": "loop_stopped",
+            "at": "2026-12-06T10:30:13.500Z",
+            "code": "service_unavailable",
+            "tool": "listBases",
+            "attempts": 2,
+            "successfulWrites": 0,
+            "unknownWrites": 0
+          },
+          {
+            "type": "run_end",
+            "at": "2026-12-06T10:30:13.505Z",
+            "id": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+            "status": "stalled",
+            "stopReason": {
+              "code": "service_unavailable",
+              "tool": "listBases",
+              "attempts": 2,
+              "successfulWrites": 0,
+              "unknownWrites": 0
+            },
+            "answer": "服务连续异常 2 次，已停止本轮。最后涉及的工具为 listBases。",
+            "modelCalls": 3,
+            "usage": {
+              "callsReported": 3,
+              "input": 28289,
+              "output": 1466,
+              "total": 29755
+            },
+            "clarifications": [],
+            "pendingConfirmations": [],
+            "elapsedMs": 30764
+          }
+        ],
+        "planCount": 0,
+        "plans": []
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-06T10:29:42.742Z",
+          "id": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "w8qchllj"
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-06T10:29:42.743Z",
+          "step": 1,
+          "purpose": "routing"
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-06T10:29:42.748Z",
+          "count": 0,
+          "toolChoice": null,
+          "names": [],
+          "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "step": 1,
+          "purpose": "routing",
+          "mcpCount": 0,
+          "strategy": "none",
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-06T10:29:42.958Z",
+          "step": 1,
+          "count": 0,
+          "providerStatus": 200
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-06T10:29:43.218Z",
+          "step": 1,
+          "purpose": "routing",
+          "status": "ok",
+          "usage": {
+            "input_tokens": 253,
+            "output_tokens": 1,
+            "total_tokens": 254,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "ms": 475
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-06T10:29:43.218Z",
+          "route": "plan",
+          "strategy": "discovery"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-06T10:29:43.220Z",
+          "route": "plan",
+          "skillEnabled": true,
+          "skillMode": "routed-injection",
+          "skillPack": "plan",
+          "skillDocs": [
+            "SKILL.md",
+            "references/nocodb-runtime.md",
+            "workflows/plan.md"
+          ],
+          "skillChars": 8770,
+          "skillRevision": "e65917033377116eb9d1091e122a4577571494b9b5e5b07af3b92aa1c3568296"
+        },
+        {
+          "type": "mcp_discovery_start",
+          "at": "2026-12-06T10:29:43.221Z"
+        },
+        {
+          "type": "identity_probe",
+          "at": "2026-12-06T10:29:53.443Z",
+          "status": "ok",
+          "capability": {
+            "write": null,
+            "admin": null,
+            "scopeCount": 0
+          },
+          "ms": 2090
+        },
+        {
+          "type": "mcp_discovery_end",
+          "at": "2026-12-06T10:29:53.517Z",
+          "status": "ok",
+          "available": 58,
+          "direct": 2,
+          "modelInitial": 2,
+          "blocked": 0,
+          "scopeRequired": 4,
+          "connection": "reused",
+          "catalogCache": "miss",
+          "initializeMs": 0,
+          "enumerateMs": 8131,
+          "pages": 1,
+          "catalogAt": "2026-12-06T10:29:51.351Z",
+          "catalogFingerprint": "bad927390d0fe2580de6ac50e3d1ef1150570e77d1dd468dc9aaebb0e7b5fbf9",
+          "ms": 10296
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-06T10:29:53.541Z",
+          "step": 2
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-06T10:29:53.542Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 2,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-06T10:29:53.998Z",
+          "step": 2,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-06T10:30:01.590Z",
+          "step": 2,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 8049,
+          "usage": {
+            "input_tokens": 13301,
+            "output_tokens": 1409,
+            "total_tokens": 14710,
+            "input_token_details": {
+              "cache_read": 13056
+            },
+            "output_token_details": {
+              "reasoning": 1363
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 26602,
+              "completion_tokens": 2818,
+              "total_tokens": 29420,
+              "prompt_tokens_details": {
+                "cached_tokens": 26112
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 2726
+              },
+              "prompt_cache_hit_tokens": 26112,
+              "prompt_cache_miss_tokens": 490
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "listBases",
+              "args": {
+                "workspaceId": "w8qchllj"
+              },
+              "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+              "type": "function",
+              "function": {
+                "name": "listBases",
+                "arguments": "{\"workspaceId\": \"w8qchllj\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-06T10:30:01.592Z",
+          "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "args": {
+            "workspaceId": "w8qchllj"
+          },
+          "rawArgs": {
+            "workspaceId": "w8qchllj"
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-06T10:30:01.593Z",
+          "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "actualArgs": {
+            "workspaceId": "w8qchllj"
+          },
+          "wireName": "listBases",
+          "wireArgs": {
+            "workspaceId": "w8qchllj"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-06T10:30:12.088Z",
+          "id": "call_00_uGn8qGD0VmEWx3rwYFgM7739",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "sent": true,
+          "status": "transport_error",
+          "stage": "dispatch",
+          "error": "fetch failed",
+          "failureKind": "service_unavailable",
+          "ms": 10496
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-06T10:30:12.090Z",
+          "step": 3
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-06T10:30:12.092Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "8ab1be663be60dc22467a325d1f31251aed8ed3cfc7f71970d44a20dd4a3c250",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 3,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-06T10:30:12.391Z",
+          "step": 3,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-06T10:30:13.493Z",
+          "step": 3,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 1403,
+          "usage": {
+            "input_tokens": 14735,
+            "output_tokens": 56,
+            "total_tokens": 14791,
+            "input_token_details": {
+              "cache_read": 14592
+            },
+            "output_token_details": {
+              "reasoning": 10
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 29470,
+              "completion_tokens": 112,
+              "total_tokens": 29582,
+              "prompt_tokens_details": {
+                "cached_tokens": 29184
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 20
+              },
+              "prompt_cache_hit_tokens": 29184,
+              "prompt_cache_miss_tokens": 286
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "listBases",
+              "args": {
+                "workspaceId": "w8qchllj"
+              },
+              "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+              "type": "function",
+              "function": {
+                "name": "listBases",
+                "arguments": "{\"workspaceId\": \"w8qchllj\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-06T10:30:13.495Z",
+          "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "args": {
+            "workspaceId": "w8qchllj"
+          },
+          "rawArgs": {
+            "workspaceId": "w8qchllj"
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-06T10:30:13.496Z",
+          "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "actualArgs": {
+            "workspaceId": "w8qchllj"
+          },
+          "wireName": "listBases",
+          "wireArgs": {
+            "workspaceId": "w8qchllj"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-06T10:30:13.496Z",
+          "id": "call_00_XJCOeORTc3TXkEE7z50D3624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "sent": false,
+          "status": "blocked",
+          "stage": "dispatch",
+          "error": "MCP 连接已失效。",
+          "failureKind": "service_unavailable",
+          "ms": 1
+        },
+        {
+          "type": "loop_stopped",
+          "at": "2026-12-06T10:30:13.500Z",
+          "code": "service_unavailable",
+          "tool": "listBases",
+          "attempts": 2,
+          "successfulWrites": 0,
+          "unknownWrites": 0
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-06T10:30:13.505Z",
+          "id": "7d4a7b38-d4b0-4b73-b89f-a02e5ae1e1d1",
+          "status": "stalled",
+          "stopReason": {
+            "code": "service_unavailable",
+            "tool": "listBases",
+            "attempts": 2,
+            "successfulWrites": 0,
+            "unknownWrites": 0
+          },
+          "answer": "服务连续异常 2 次，已停止本轮。最后涉及的工具为 listBases。",
+          "modelCalls": 3,
+          "usage": {
+            "callsReported": 3,
+            "input": 28289,
+            "output": 1466,
+            "total": 29755
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 30764
+        }
+      ]
+    }
+  ]
+}

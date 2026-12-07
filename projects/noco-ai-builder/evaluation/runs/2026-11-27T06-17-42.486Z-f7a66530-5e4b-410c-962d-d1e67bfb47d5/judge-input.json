@@ -1,0 +1,325 @@
+{
+  "case_id": "APP-002",
+  "run_id": "2026-11-27T04-48-48.637Z-449b4754-d106-4aa3-af7a-a2b51ee0549a",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "APP-002-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "APP-002-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "APP-002-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "APP-002-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "APP-002-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "帮我们团队做一个招聘管理应用。\n\n我们有多个招聘岗位，每个岗位会收到很多候选人的简历。候选人可能会经过多轮面试，需要记录每轮面试的时间、面试官、评价和结果。\n\n我希望看到各岗位有多少候选人、候选人目前处于哪个招聘阶段，以及不同招聘渠道带来了多少简历。",
+    "requirements": [
+      {
+        "assertion_id": "APP-002-K01",
+        "importance": "critical",
+        "description": "岗位、候选人及面试记录均可独立管理"
+      },
+      {
+        "assertion_id": "APP-002-K02",
+        "importance": "critical",
+        "description": "岗位与候选人关系正确"
+      },
+      {
+        "assertion_id": "APP-002-K03",
+        "importance": "critical",
+        "description": "同一候选人可以保存多轮面试记录"
+      },
+      {
+        "assertion_id": "APP-002-K04",
+        "importance": "critical",
+        "description": "候选人当前招聘阶段能够独立维护"
+      },
+      {
+        "assertion_id": "APP-002-K05",
+        "importance": "critical",
+        "description": "三项统计需求均得到满足"
+      },
+      {
+        "assertion_id": "APP-002-K06",
+        "importance": "critical",
+        "description": "多轮面试不会导致候选人数重复计算"
+      },
+      {
+        "assertion_id": "APP-002-G01",
+        "importance": "general",
+        "description": "招聘阶段选项符合常见招聘流程"
+      },
+      {
+        "assertion_id": "APP-002-G02",
+        "importance": "general",
+        "description": "演示数据能够展示不同招聘阶段"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "招聘岗位",
+          "fields": [
+            {
+              "concept": "岗位名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属部门",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "招聘人数",
+              "type": "Number"
+            },
+            {
+              "concept": "岗位状态",
+              "type": "SingleSelect",
+              "choices": [
+                "招聘中",
+                "已暂停",
+                "已关闭"
+              ]
+            },
+            {
+              "concept": "工作地点",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "发布日期",
+              "type": "Date"
+            },
+            {
+              "concept": "岗位描述",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部岗位",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "岗位状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "候选人",
+          "fields": [
+            {
+              "concept": "候选人姓名",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "应聘岗位",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "招聘阶段",
+              "type": "SingleSelect",
+              "choices": [
+                "简历筛选",
+                "初试",
+                "复试",
+                "终面",
+                "已发offer",
+                "已入职",
+                "已淘汰"
+              ]
+            },
+            {
+              "concept": "招聘渠道",
+              "type": "SingleSelect",
+              "choices": [
+                "官网投递",
+                "内推",
+                "招聘网站",
+                "猎头",
+                "校园招聘",
+                "其他"
+              ]
+            },
+            {
+              "concept": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "concept": "邮箱",
+              "type": "Email"
+            },
+            {
+              "concept": "工作年限",
+              "type": "Number"
+            },
+            {
+              "concept": "投递日期",
+              "type": "Date"
+            },
+            {
+              "concept": "简历摘要",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部候选人",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "招聘阶段看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 8
+        },
+        {
+          "concept": "面试记录",
+          "fields": [
+            {
+              "concept": "面试轮次说明",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "候选人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "面试轮次",
+              "type": "SingleSelect",
+              "choices": [
+                "初试",
+                "复试",
+                "终面",
+                "HR面"
+              ]
+            },
+            {
+              "concept": "面试时间",
+              "type": "DateTime"
+            },
+            {
+              "concept": "面试官",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "面试评分",
+              "type": "Rating"
+            },
+            {
+              "concept": "面试结果",
+              "type": "SingleSelect",
+              "choices": [
+                "待定",
+                "通过",
+                "未通过"
+              ]
+            },
+            {
+              "concept": "面试评价",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部面试记录",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "面试日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 8
+        }
+      ],
+      "relations": [
+        {
+          "name": "岗位-候选人",
+          "type": "mo",
+          "from": "候选人",
+          "to": "招聘岗位"
+        },
+        {
+          "name": "候选人-面试记录",
+          "type": "mo",
+          "from": "面试记录",
+          "to": "候选人"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "各岗位候选人数量",
+              "type": "bar",
+              "source": "候选人",
+              "group": "应聘岗位",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "候选人招聘阶段分布",
+              "type": "donut",
+              "source": "候选人",
+              "group": "招聘阶段",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "招聘渠道简历来源分布",
+              "type": "pie",
+              "source": "候选人",
+              "group": "招聘渠道",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "候选人总数",
+              "type": "metric",
+              "source": "候选人",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

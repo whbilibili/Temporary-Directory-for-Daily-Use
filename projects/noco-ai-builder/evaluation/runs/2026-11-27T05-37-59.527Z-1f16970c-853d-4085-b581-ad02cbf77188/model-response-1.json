@@ -1,0 +1,16 @@
+{
+  "content": "{\"criteria\":[{\"criterion_id\":\"APP-003-PLAN-K01\",\"score\":2,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"方案覆盖供应商基本信息、采购订单（供应商、金额、下单/预计/实际到货日期）及到货状态，并规划三项仪表盘统计，核心业务目标与实体均得到覆盖。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"APP-003-PLAN-K02\",\"score\":1,\"evidence_refs\":[\"plan\",\"platform\"],\"evidence_summary\":\"字段类型基本正确（金额 Currency、日期 Date、状态 SingleSelect），但采购订单中“所属供应商”被规划为 SingleLineText，同时另建 mo 关联，存在字段与关联语义重复/不一致；且“逾期未到货”状态需人工维护而非由日期推导。\",\"issue_level\":\"S2\",\"issue_description\":\"订单的供应商归属同时以文本字段和关联关系表达，字段语义不唯一；到货状态为手工选择，未与预计/实际到货日期建立业务一致性。\",\"business_impact\":\"可能导致订单与供应商关联数据不一致，统计占比时依赖文本字段易出现名称不匹配，逾期状态可能失真。\"},{\"criterion_id\":\"APP-003-PLAN-K03\",\"score\":1,\"evidence_refs\":[\"plan\",\"platform\"],\"evidence_summary\":\"平台图表仅支持字段分组与聚合，无日期分桶；“每月采购金额”直接按 Date 字段分组将按天分组，无法得到月度口径。占比与逾期计数配置基本可执行。\",\"issue_level\":\"S1\",\"issue_description\":\"每月采购金额以“下单日期”直接分组，平台无日期分桶能力，实测按天分组，无法实现按月统计。\",\"business_impact\":\"核心月度采购金额统计口径错误，仪表盘无法呈现用户要求的月度趋势，属关键业务失败。\"},{\"criterion_id\":\"APP-003-PLAN-K04\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\",\"platform\"],\"evidence_summary\":\"未处理“每月”统计的日期分桶歧义，也未明确“逾期未到货”的判定口径（应基于预计到货日期<今天且实际到货为空），仅以手工状态字段代替。\",\"issue_level\":\"S1\",\"issue_description\":\"核心统计假设（月度分桶方式、逾期判定规则）未澄清或未给出可执行替代方案。\",\"business_impact\":\"月度金额与逾期订单数可能不符合用户预期，影响采购决策依据的准确性。\"},{\"criterion_id\":\"APP-003-PLAN-G01\",\"score\":2,\"evidence_refs\":[\"plan\",\"request\"],\"evidence_summary\":\"表、视图、看板数量与需求匹配，供应商类别、合作状态、日历视图等属合理增强，无明显无关模块。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null}]}",
+  "usage": {
+    "prompt_tokens": 1863,
+    "completion_tokens": 616,
+    "total_tokens": 2479,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1863
+  },
+  "model": "deepseek-flash",
+  "finishReason": "stop",
+  "elapsedMs": 3541
+}

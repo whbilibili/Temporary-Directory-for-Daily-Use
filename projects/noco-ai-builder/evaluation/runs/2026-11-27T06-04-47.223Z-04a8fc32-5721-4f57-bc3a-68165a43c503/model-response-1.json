@@ -1,0 +1,16 @@
+{
+  "content": "{\"criteria\":[{\"criterion_id\":\"PLAN-003-PLAN-K01\",\"score\":1,\"evidence_refs\":[\"request\",\"requirements\",\"plan\"],\"evidence_summary\":\"方案覆盖供应商、物料、采购订单、订单明细、到货记录五类对象，并包含逾期未齐订单视图与看板；但采购订单的供应商字段为 SingleLineText，未使用与供应商表的关联，核心实体关系未完整落地。\",\"issue_level\":\"S2\",\"issue_description\":\"采购订单中的“供应商”为文本字段，而 relations 中又声明“订单-供应商”为 mo 关系，字段类型与关系声明不一致，供应商主数据无法被订单可靠引用。\",\"business_impact\":\"订单无法按供应商主数据统一筛选、汇总或防止名称不一致，供应商维度统计与对账可能失真。\"},{\"criterion_id\":\"PLAN-003-PLAN-K02\",\"score\":1,\"evidence_refs\":[\"plan\",\"requirements\"],\"evidence_summary\":\"订单明细含采购数量、单价、金额，到货记录含到货数量，结构上支持一单多物料与分批到货；但明细的“所属订单”“物料”及到货的“对应明细”均为 SingleLineText，而非关联字段，关键关系语义仅靠文本承载。\",\"issue_level\":\"S2\",\"issue_description\":\"明细与订单、明细与物料、到货与明细之间使用文本字段而非关联字段，与 relations 声明不一致，无法保证引用完整性。\",\"business_impact\":\"可能出现明细挂错订单、到货挂错明细，导致采购数量与到货数量汇总错配，剩余未到货计算失真。\"},{\"criterion_id\":\"PLAN-003-PLAN-K03\",\"score\":1,\"evidence_refs\":[\"plan\",\"platform\",\"requirements\"],\"evidence_summary\":\"看板“各物料实际到货数量”以到货记录按“对应明细”分组求和，未按物料分组，无法直接得到每种物料的实际到货数量；平台仅支持字段分组与 count/sum/avg/min/max，方案未使用不存在的日期分桶，但统计口径与需求不匹配。\",\"issue_level\":\"S2\",\"issue_description\":\"实际到货数量按明细分组而非按物料分组，且到货记录无物料字段，无法在现有配置下汇总到物料层级；同时缺少“剩余未到货数量”的统计组件。\",\"business_impact\":\"核心统计“每种物料实际到货数量、剩余未到货数量”无法在看板正确呈现，用户需手工跨表计算，易出错。\"},{\"criterion_id\":\"PLAN-003-PLAN-K04\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\",\"platform\"],\"evidence_summary\":\"方案设置了“逾期未齐订单”视图与指标，但未说明逾期判定口径（预计到货日期与当前日期比较、且未全部到货），也未定义剩余未到货的计算方式；平台无日期分桶，方案未误用，但关键统计假设未明确。\",\"issue_level\":\"S2\",\"issue_description\":\"逾期未全部到货的判定条件与剩余未到货数量的计算逻辑未在方案中明确配置，仅以视图名称和 filtered 指标表达。\",\"business_impact\":\"逾期订单识别与未到货数量可能因口径不一致而偏差，影响催货与采购决策。\"},{\"criterion_id\":\"PLAN-003-PLAN-G01\",\"score\":2,\"evidence_refs\":[\"plan\",\"request\"],\"evidence_summary\":\"方案包含五张业务表、必要视图、关系与看板，复杂度与采购管理需求基本匹配，额外内容（如合作状态看板、到货日历）用途合理，无明显冗余。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null}]}",
+  "usage": {
+    "prompt_tokens": 1984,
+    "completion_tokens": 798,
+    "total_tokens": 2782,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 1344
+  },
+  "model": "deepseek-flash",
+  "finishReason": "stop",
+  "elapsedMs": 6760
+}

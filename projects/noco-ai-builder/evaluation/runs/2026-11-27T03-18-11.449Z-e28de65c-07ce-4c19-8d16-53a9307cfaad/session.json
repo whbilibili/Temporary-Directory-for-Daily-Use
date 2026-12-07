@@ -1,0 +1,1059 @@
+{
+  "id": "7996ad19-6675-4be6-bc84-3668f5b926a6",
+  "title": "BASIC-001",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T03:18:26.955Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "b780a057-e2ce-4fe4-9001-86cefed5e5ab",
+      "role": "user",
+      "text": "帮我们团队搭建一个工作计划管理应用，主要用来记录每个人需要完成的工作、负责人、计划完成时间、当前进度和完成情况。\n\n简单一点，先用一张表管理就可以。",
+      "baseId": null,
+      "at": "2026-11-27T03:18:11.727Z"
+    },
+    {
+      "id": "d37b40f9-a91a-4e68-8b04-9cbd4b084716",
+      "role": "assistant",
+      "text": "按你的要求，用一张表管理团队工作计划：记录工作事项、负责人、计划完成时间、进度状态和完成情况，并配一个看板视图和简单统计仪表盘。默认生成 8 条示例记录，方便直接查看效果。",
+      "baseId": null,
+      "at": "2026-11-27T03:18:26.955Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "团队工作计划管理",
+        "description": "用于团队记录每人需要完成的工作事项，跟踪负责人、计划完成时间、当前进度与完成情况，并通过看板与仪表盘掌握整体执行情况。",
+        "goals": [
+          "用一张表统一记录团队工作事项",
+          "跟踪每项工作的负责人、计划完成时间、进度状态与完成情况",
+          "通过看板按进度查看工作分布",
+          "通过仪表盘统计工作总量与各状态、各负责人的分布"
+        ],
+        "assumptions": [
+          "团队规模与成员名单未提供，负责人先用文本字段记录姓名，不引用真实人员账号",
+          "进度状态采用：未开始、进行中、已完成、已延期",
+          "完成情况用长文本记录结果说明，并配合完成日期字段",
+          "示例数据为模拟数据，仅用于展示效果，可后续删除"
+        ],
+        "generateSamples": true,
+        "tables": [
+          {
+            "key": "tasks",
+            "title": "工作计划",
+            "description": "记录团队每项工作事项及其负责人、计划完成时间、进度与完成情况",
+            "fields": [
+              {
+                "key": "title",
+                "title": "工作事项",
+                "type": "SingleLineText",
+                "description": "工作的简要名称"
+              },
+              {
+                "key": "owner",
+                "title": "负责人",
+                "type": "SingleLineText",
+                "description": "负责完成该工作的成员姓名"
+              },
+              {
+                "key": "plan_date",
+                "title": "计划完成时间",
+                "type": "Date",
+                "description": "计划完成该工作的日期"
+              },
+              {
+                "key": "status",
+                "title": "当前进度",
+                "type": "SingleSelect",
+                "description": "工作当前所处进度状态",
+                "choices": [
+                  "未开始",
+                  "进行中",
+                  "已完成",
+                  "已延期"
+                ],
+                "default_value": "未开始"
+              },
+              {
+                "key": "priority",
+                "title": "优先级",
+                "type": "SingleSelect",
+                "description": "工作的紧急重要程度",
+                "choices": [
+                  "高",
+                  "中",
+                  "低"
+                ],
+                "default_value": "中"
+              },
+              {
+                "key": "progress",
+                "title": "完成百分比",
+                "type": "Percent",
+                "description": "工作完成的比例，0-100%"
+              },
+              {
+                "key": "done_date",
+                "title": "实际完成日期",
+                "type": "Date",
+                "description": "工作真正完成的日期，未完成时留空"
+              },
+              {
+                "key": "result",
+                "title": "完成情况",
+                "type": "LongText",
+                "description": "工作成果、结论或未完成原因说明"
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText",
+                "description": "其他补充信息"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部工作计划",
+                "type": "grid",
+                "sort": {
+                  "field": "plan_date",
+                  "direction": "asc"
+                }
+              },
+              {
+                "key": "board",
+                "title": "进度看板",
+                "type": "kanban",
+                "field": "status"
+              },
+              {
+                "key": "calendar",
+                "title": "计划日历",
+                "type": "calendar",
+                "field": "plan_date"
+              }
+            ],
+            "records": [
+              {
+                "key": "t1",
+                "values": {
+                  "title": "完成 Q3 产品需求评审",
+                  "owner": "张明",
+                  "plan_date": "2025-07-10",
+                  "status": "已完成",
+                  "priority": "高",
+                  "progress": 100,
+                  "done_date": "2025-07-09",
+                  "result": "需求评审通过，输出评审纪要并同步至产品组",
+                  "remark": ""
+                }
+              },
+              {
+                "key": "t2",
+                "values": {
+                  "title": "客户满意度问卷设计与发放",
+                  "owner": "李婷",
+                  "plan_date": "2025-07-18",
+                  "status": "进行中",
+                  "priority": "中",
+                  "progress": 60,
+                  "result": "问卷已设计完成，正在发放中",
+                  "remark": "预计回收 100 份"
+                }
+              },
+              {
+                "key": "t3",
+                "values": {
+                  "title": "新版官网首页视觉稿",
+                  "owner": "王磊",
+                  "plan_date": "2025-07-22",
+                  "status": "进行中",
+                  "priority": "高",
+                  "progress": 45,
+                  "result": "初稿已完成，等待内部评审",
+                  "remark": ""
+                }
+              },
+              {
+                "key": "t4",
+                "values": {
+                  "title": "月度运营数据报表整理",
+                  "owner": "赵倩",
+                  "plan_date": "2025-07-05",
+                  "status": "已完成",
+                  "priority": "中",
+                  "progress": 100,
+                  "done_date": "2025-07-04",
+                  "result": "报表已提交管理层",
+                  "remark": ""
+                }
+              },
+              {
+                "key": "t5",
+                "values": {
+                  "title": "供应商合同续签跟进",
+                  "owner": "陈刚",
+                  "plan_date": "2025-07-15",
+                  "status": "已延期",
+                  "priority": "高",
+                  "progress": 30,
+                  "result": "对方审批流程较长，尚未完成签署",
+                  "remark": "需法务协助"
+                }
+              },
+              {
+                "key": "t6",
+                "values": {
+                  "title": "团队内部技术分享会",
+                  "owner": "刘洋",
+                  "plan_date": "2025-08-01",
+                  "status": "未开始",
+                  "priority": "低",
+                  "progress": 0,
+                  "result": "",
+                  "remark": "主题待定"
+                }
+              },
+              {
+                "key": "t7",
+                "values": {
+                  "title": "招聘渠道效果复盘",
+                  "owner": "孙悦",
+                  "plan_date": "2025-07-28",
+                  "status": "未开始",
+                  "priority": "中",
+                  "progress": 0,
+                  "result": "",
+                  "remark": ""
+                }
+              },
+              {
+                "key": "t8",
+                "values": {
+                  "title": "办公设备盘点与更新申请",
+                  "owner": "周涛",
+                  "plan_date": "2025-07-12",
+                  "status": "已完成",
+                  "priority": "低",
+                  "progress": 100,
+                  "done_date": "2025-07-11",
+                  "result": "盘点完成，更新申请已提交行政",
+                  "remark": ""
+                }
+              }
+            ]
+          }
+        ],
+        "relations": [],
+        "dashboards": [
+          {
+            "key": "overview",
+            "title": "工作计划总览",
+            "description": "统计团队工作总量、进度分布与负责人分布",
+            "widgets": [
+              {
+                "key": "total",
+                "title": "工作事项总数",
+                "type": "metric",
+                "table": "tasks",
+                "aggregate": "count"
+              },
+              {
+                "key": "by_status",
+                "title": "各进度状态工作数量",
+                "type": "bar",
+                "table": "tasks",
+                "group": "status",
+                "aggregate": "count"
+              },
+              {
+                "key": "by_owner",
+                "title": "各负责人工作数量",
+                "type": "bar",
+                "table": "tasks",
+                "group": "owner",
+                "aggregate": "count"
+              },
+              {
+                "key": "status_pie",
+                "title": "进度状态占比",
+                "type": "donut",
+                "table": "tasks",
+                "group": "status",
+                "aggregate": "count"
+              }
+            ]
+          }
+        ],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T03:18:26.953Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 团队工作计划管理",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:tasks",
+          "label": "创建表格 · 工作计划",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "dashboard:overview",
+          "label": "创建仪表盘 · 工作计划总览",
+          "tool": "createDashboard",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:title",
+          "label": "校验显示字段 · 工作计划 / 工作事项",
+          "tool": "listFields",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:owner",
+          "label": "配置字段 · 工作计划 / 负责人",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:plan_date",
+          "label": "配置字段 · 工作计划 / 计划完成时间",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:status",
+          "label": "配置字段 · 工作计划 / 当前进度",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:priority",
+          "label": "配置字段 · 工作计划 / 优先级",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:progress",
+          "label": "配置字段 · 工作计划 / 完成百分比",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:done_date",
+          "label": "配置字段 · 工作计划 / 实际完成日期",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:result",
+          "label": "配置字段 · 工作计划 / 完成情况",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:tasks:remark",
+          "label": "配置字段 · 工作计划 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:tasks:all",
+          "label": "复用默认表格视图 · 工作计划 / 全部工作计划",
+          "tool": "listViews",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:tasks",
+          "label": "设置模拟批次字段 · 工作计划",
+          "tool": "createField",
+          "deps": [
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:overview:total",
+          "label": "配置组件 · 工作事项总数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:overview",
+            "table:tasks"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url:overview",
+          "label": "获取仪表盘访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "dashboard:overview"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:tasks:all",
+          "label": "设置排序 · 全部工作计划",
+          "tool": "addSort",
+          "deps": [
+            "view:tasks:all",
+            "field:tasks:plan_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:tasks:board",
+          "label": "配置视图 · 工作计划 / 进度看板",
+          "tool": "createView",
+          "deps": [
+            "table:tasks",
+            "field:tasks:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:tasks:calendar",
+          "label": "配置视图 · 工作计划 / 计划日历",
+          "tool": "createView",
+          "deps": [
+            "table:tasks",
+            "field:tasks:plan_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:tasks",
+          "label": "写入模拟数据 · 工作计划（8 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:tasks",
+            "field:tasks:title",
+            "field:tasks:owner",
+            "field:tasks:plan_date",
+            "field:tasks:status",
+            "field:tasks:priority",
+            "field:tasks:progress",
+            "field:tasks:done_date",
+            "field:tasks:result",
+            "field:tasks:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:overview:by_status",
+          "label": "配置组件 · 各进度状态工作数量",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:overview",
+            "table:tasks",
+            "field:tasks:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:overview:by_owner",
+          "label": "配置组件 · 各负责人工作数量",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:overview",
+            "table:tasks",
+            "field:tasks:owner"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:overview:status_pie",
+          "label": "配置组件 · 进度状态占比",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:overview",
+            "table:tasks",
+            "field:tasks:status"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "团队工作计划管理",
+      "description": "用于团队记录每人需要完成的工作事项，跟踪负责人、计划完成时间、当前进度与完成情况，并通过看板与仪表盘掌握整体执行情况。",
+      "goals": [
+        "用一张表统一记录团队工作事项",
+        "跟踪每项工作的负责人、计划完成时间、进度状态与完成情况",
+        "通过看板按进度查看工作分布",
+        "通过仪表盘统计工作总量与各状态、各负责人的分布"
+      ],
+      "assumptions": [
+        "团队规模与成员名单未提供，负责人先用文本字段记录姓名，不引用真实人员账号",
+        "进度状态采用：未开始、进行中、已完成、已延期",
+        "完成情况用长文本记录结果说明，并配合完成日期字段",
+        "示例数据为模拟数据，仅用于展示效果，可后续删除"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "tasks",
+          "title": "工作计划",
+          "description": "记录团队每项工作事项及其负责人、计划完成时间、进度与完成情况",
+          "fields": [
+            {
+              "key": "title",
+              "title": "工作事项",
+              "type": "SingleLineText",
+              "description": "工作的简要名称"
+            },
+            {
+              "key": "owner",
+              "title": "负责人",
+              "type": "SingleLineText",
+              "description": "负责完成该工作的成员姓名"
+            },
+            {
+              "key": "plan_date",
+              "title": "计划完成时间",
+              "type": "Date",
+              "description": "计划完成该工作的日期"
+            },
+            {
+              "key": "status",
+              "title": "当前进度",
+              "type": "SingleSelect",
+              "description": "工作当前所处进度状态",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "已延期"
+              ],
+              "default_value": "未开始"
+            },
+            {
+              "key": "priority",
+              "title": "优先级",
+              "type": "SingleSelect",
+              "description": "工作的紧急重要程度",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ],
+              "default_value": "中"
+            },
+            {
+              "key": "progress",
+              "title": "完成百分比",
+              "type": "Percent",
+              "description": "工作完成的比例，0-100%"
+            },
+            {
+              "key": "done_date",
+              "title": "实际完成日期",
+              "type": "Date",
+              "description": "工作真正完成的日期，未完成时留空"
+            },
+            {
+              "key": "result",
+              "title": "完成情况",
+              "type": "LongText",
+              "description": "工作成果、结论或未完成原因说明"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText",
+              "description": "其他补充信息"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部工作计划",
+              "type": "grid",
+              "sort": {
+                "field": "plan_date",
+                "direction": "asc"
+              }
+            },
+            {
+              "key": "board",
+              "title": "进度看板",
+              "type": "kanban",
+              "field": "status"
+            },
+            {
+              "key": "calendar",
+              "title": "计划日历",
+              "type": "calendar",
+              "field": "plan_date"
+            }
+          ],
+          "records": [
+            {
+              "key": "t1",
+              "values": {
+                "title": "完成 Q3 产品需求评审",
+                "owner": "张明",
+                "plan_date": "2025-07-10",
+                "status": "已完成",
+                "priority": "高",
+                "progress": 100,
+                "done_date": "2025-07-09",
+                "result": "需求评审通过，输出评审纪要并同步至产品组",
+                "remark": ""
+              }
+            },
+            {
+              "key": "t2",
+              "values": {
+                "title": "客户满意度问卷设计与发放",
+                "owner": "李婷",
+                "plan_date": "2025-07-18",
+                "status": "进行中",
+                "priority": "中",
+                "progress": 60,
+                "result": "问卷已设计完成，正在发放中",
+                "remark": "预计回收 100 份"
+              }
+            },
+            {
+              "key": "t3",
+              "values": {
+                "title": "新版官网首页视觉稿",
+                "owner": "王磊",
+                "plan_date": "2025-07-22",
+                "status": "进行中",
+                "priority": "高",
+                "progress": 45,
+                "result": "初稿已完成，等待内部评审",
+                "remark": ""
+              }
+            },
+            {
+              "key": "t4",
+              "values": {
+                "title": "月度运营数据报表整理",
+                "owner": "赵倩",
+                "plan_date": "2025-07-05",
+                "status": "已完成",
+                "priority": "中",
+                "progress": 100,
+                "done_date": "2025-07-04",
+                "result": "报表已提交管理层",
+                "remark": ""
+              }
+            },
+            {
+              "key": "t5",
+              "values": {
+                "title": "供应商合同续签跟进",
+                "owner": "陈刚",
+                "plan_date": "2025-07-15",
+                "status": "已延期",
+                "priority": "高",
+                "progress": 30,
+                "result": "对方审批流程较长，尚未完成签署",
+                "remark": "需法务协助"
+              }
+            },
+            {
+              "key": "t6",
+              "values": {
+                "title": "团队内部技术分享会",
+                "owner": "刘洋",
+                "plan_date": "2025-08-01",
+                "status": "未开始",
+                "priority": "低",
+                "progress": 0,
+                "result": "",
+                "remark": "主题待定"
+              }
+            },
+            {
+              "key": "t7",
+              "values": {
+                "title": "招聘渠道效果复盘",
+                "owner": "孙悦",
+                "plan_date": "2025-07-28",
+                "status": "未开始",
+                "priority": "中",
+                "progress": 0,
+                "result": "",
+                "remark": ""
+              }
+            },
+            {
+              "key": "t8",
+              "values": {
+                "title": "办公设备盘点与更新申请",
+                "owner": "周涛",
+                "plan_date": "2025-07-12",
+                "status": "已完成",
+                "priority": "低",
+                "progress": 100,
+                "done_date": "2025-07-11",
+                "result": "盘点完成，更新申请已提交行政",
+                "remark": ""
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [],
+      "dashboards": [
+        {
+          "key": "overview",
+          "title": "工作计划总览",
+          "description": "统计团队工作总量、进度分布与负责人分布",
+          "widgets": [
+            {
+              "key": "total",
+              "title": "工作事项总数",
+              "type": "metric",
+              "table": "tasks",
+              "aggregate": "count"
+            },
+            {
+              "key": "by_status",
+              "title": "各进度状态工作数量",
+              "type": "bar",
+              "table": "tasks",
+              "group": "status",
+              "aggregate": "count"
+            },
+            {
+              "key": "by_owner",
+              "title": "各负责人工作数量",
+              "type": "bar",
+              "table": "tasks",
+              "group": "owner",
+              "aggregate": "count"
+            },
+            {
+              "key": "status_pie",
+              "title": "进度状态占比",
+              "type": "donut",
+              "table": "tasks",
+              "group": "status",
+              "aggregate": "count"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T03:18:26.953Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 团队工作计划管理",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:tasks",
+        "label": "创建表格 · 工作计划",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "dashboard:overview",
+        "label": "创建仪表盘 · 工作计划总览",
+        "tool": "createDashboard",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:title",
+        "label": "校验显示字段 · 工作计划 / 工作事项",
+        "tool": "listFields",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:owner",
+        "label": "配置字段 · 工作计划 / 负责人",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:plan_date",
+        "label": "配置字段 · 工作计划 / 计划完成时间",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:status",
+        "label": "配置字段 · 工作计划 / 当前进度",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:priority",
+        "label": "配置字段 · 工作计划 / 优先级",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:progress",
+        "label": "配置字段 · 工作计划 / 完成百分比",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:done_date",
+        "label": "配置字段 · 工作计划 / 实际完成日期",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:result",
+        "label": "配置字段 · 工作计划 / 完成情况",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:tasks:remark",
+        "label": "配置字段 · 工作计划 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:tasks:all",
+        "label": "复用默认表格视图 · 工作计划 / 全部工作计划",
+        "tool": "listViews",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:tasks",
+        "label": "设置模拟批次字段 · 工作计划",
+        "tool": "createField",
+        "deps": [
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:overview:total",
+        "label": "配置组件 · 工作事项总数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:overview",
+          "table:tasks"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url:overview",
+        "label": "获取仪表盘访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "dashboard:overview"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:tasks:all",
+        "label": "设置排序 · 全部工作计划",
+        "tool": "addSort",
+        "deps": [
+          "view:tasks:all",
+          "field:tasks:plan_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:tasks:board",
+        "label": "配置视图 · 工作计划 / 进度看板",
+        "tool": "createView",
+        "deps": [
+          "table:tasks",
+          "field:tasks:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:tasks:calendar",
+        "label": "配置视图 · 工作计划 / 计划日历",
+        "tool": "createView",
+        "deps": [
+          "table:tasks",
+          "field:tasks:plan_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:tasks",
+        "label": "写入模拟数据 · 工作计划（8 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:tasks",
+          "field:tasks:title",
+          "field:tasks:owner",
+          "field:tasks:plan_date",
+          "field:tasks:status",
+          "field:tasks:priority",
+          "field:tasks:progress",
+          "field:tasks:done_date",
+          "field:tasks:result",
+          "field:tasks:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:overview:by_status",
+        "label": "配置组件 · 各进度状态工作数量",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:overview",
+          "table:tasks",
+          "field:tasks:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:overview:by_owner",
+        "label": "配置组件 · 各负责人工作数量",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:overview",
+          "table:tasks",
+          "field:tasks:owner"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:overview:status_pie",
+        "label": "配置组件 · 进度状态占比",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:overview",
+          "table:tasks",
+          "field:tasks:status"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

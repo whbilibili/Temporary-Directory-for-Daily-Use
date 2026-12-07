@@ -1,0 +1,82 @@
+{
+  "case_id": "BASIC-003",
+  "run_id": "2026-11-27T03-19-38.599Z-48501db8-5187-4bba-a4a0-9d5bc7fb7e83",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "status": "SCORED",
+  "criteria": [
+    {
+      "criterion_id": "BASIC-003-PLAN-K01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "plan"
+      ],
+      "evidence_summary": "方案覆盖用户要求的费用记录实体及发生日期、费用类型、金额、经办人、用途五个字段，并包含月度总额与分类金额两个仪表盘目标。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "BASIC-003-PLAN-K02",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "plan"
+      ],
+      "evidence_summary": "金额使用 Decimal 数值类型，费用类型为 SingleSelect 且选项与用户指定五类一致，字段语义正确。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "BASIC-003-PLAN-K03",
+      "score": 0,
+      "evidence_refs": [
+        "platform",
+        "plan"
+      ],
+      "evidence_summary": "平台证据表明图表仅支持字段分组与聚合，无日期分桶参数，按 Date 字段分组实测为按天分组；方案中“每月费用总额”直接以发生日期分组，无法实现按月统计。",
+      "issue_level": "S1",
+      "issue_description": "月度统计以发生日期字段直接分组，平台无日期分桶能力，实际会按天而非按月聚合，图表名“每月费用总额”不能替代正确配置。",
+      "business_impact": "用户无法看到每月费用总额，核心月度统计目标失败。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "BASIC-003-PLAN-K04",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "platform",
+        "plan"
+      ],
+      "evidence_summary": "分类统计与总金额口径明确，但月度统计的关键歧义（平台无日期分桶）未处理，核心统计假设不成立。",
+      "issue_level": "S1",
+      "issue_description": "未识别并处理平台不支持按月分组的约束，月度统计假设错误。",
+      "business_impact": "月度费用趋势无法正确呈现，影响费用管理决策。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "BASIC-003-PLAN-G01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "plan"
+      ],
+      "evidence_summary": "方案包含费用记录表、两个视图和三个仪表盘组件，复杂度与需求匹配，额外总金额指标有合理用途。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "general",
+      "verdict": "PASS"
+    }
+  ]
+}

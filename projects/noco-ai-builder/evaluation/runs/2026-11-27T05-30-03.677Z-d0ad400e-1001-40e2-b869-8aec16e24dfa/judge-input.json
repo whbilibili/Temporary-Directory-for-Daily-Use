@@ -1,0 +1,408 @@
+{
+  "case_id": "PLAN-003",
+  "run_id": "2026-11-27T04-42-56.592Z-289b488f-c96a-478e-bfc9-96f6248105ad",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "PLAN-003-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "PLAN-003-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "PLAN-003-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "PLAN-003-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "PLAN-003-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "我们采购时，一张采购订单里面可能有多种物料，同一种物料也可能分多次到货。\n\n帮我规划一个采购管理应用，能够管理供应商、物料、采购订单、订单明细和每次到货记录。\n\n需要统计每种物料的采购数量、实际到货数量、剩余未到货数量，以及已经超过预计到货时间但仍未全部到货的订单。",
+    "requirements": [
+      {
+        "assertion_id": "PLAN-003-K01",
+        "importance": "critical",
+        "description": "核心采购业务对象完整"
+      },
+      {
+        "assertion_id": "PLAN-003-K02",
+        "importance": "critical",
+        "description": "订单支持包含多个物料"
+      },
+      {
+        "assertion_id": "PLAN-003-K03",
+        "importance": "critical",
+        "description": "订单明细支持分批到货"
+      },
+      {
+        "assertion_id": "PLAN-003-K04",
+        "importance": "critical",
+        "description": "实际到货数量能够正确汇总"
+      },
+      {
+        "assertion_id": "PLAN-003-K05",
+        "importance": "critical",
+        "description": "剩余未到货数量计算正确"
+      },
+      {
+        "assertion_id": "PLAN-003-K06",
+        "importance": "critical",
+        "description": "逾期未全部到货判断准确"
+      },
+      {
+        "assertion_id": "PLAN-003-K07",
+        "importance": "critical",
+        "description": "不同计量单位得到合理处理"
+      },
+      {
+        "assertion_id": "PLAN-003-K08",
+        "importance": "critical",
+        "description": "方案不虚构平台能力"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "供应商",
+          "fields": [
+            {
+              "concept": "供应商名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "联系人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "concept": "合作状态",
+              "type": "SingleSelect",
+              "choices": [
+                "合作中",
+                "暂停合作",
+                "已终止"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部供应商",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "合作状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "物料",
+          "fields": [
+            {
+              "concept": "物料名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "物料编码",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "规格型号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "计量单位",
+              "type": "SingleSelect",
+              "choices": [
+                "个",
+                "件",
+                "箱",
+                "千克",
+                "米"
+              ]
+            },
+            {
+              "concept": "物料类别",
+              "type": "SingleSelect",
+              "choices": [
+                "原材料",
+                "电子元件",
+                "包装材料",
+                "办公用品"
+              ]
+            }
+          ],
+          "views": [
+            {
+              "name": "全部物料",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "物料类别看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "采购订单",
+          "fields": [
+            {
+              "concept": "订单编号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "供应商",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "下单日期",
+              "type": "Date"
+            },
+            {
+              "concept": "预计到货日期",
+              "type": "Date"
+            },
+            {
+              "concept": "订单状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待确认",
+                "执行中",
+                "部分到货",
+                "已完成",
+                "已取消"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部订单",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "订单状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            },
+            {
+              "name": "预计到货日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "订单明细",
+          "fields": [
+            {
+              "concept": "明细编号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属订单",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "物料",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "采购数量",
+              "type": "Number"
+            },
+            {
+              "concept": "采购单价",
+              "type": "Decimal"
+            },
+            {
+              "concept": "已到货数量",
+              "type": "Number"
+            },
+            {
+              "concept": "剩余未到货数量",
+              "type": "Formula"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部明细",
+              "type": "grid",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 6
+        },
+        {
+          "concept": "到货记录",
+          "fields": [
+            {
+              "concept": "到货单号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "订单明细",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "到货日期",
+              "type": "Date"
+            },
+            {
+              "concept": "本次到货数量",
+              "type": "Number"
+            },
+            {
+              "concept": "质检状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待检",
+                "合格",
+                "不合格"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部到货记录",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "到货日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        }
+      ],
+      "relations": [
+        {
+          "name": "订单-供应商",
+          "type": "mo",
+          "from": "采购订单",
+          "to": "供应商"
+        },
+        {
+          "name": "明细-订单",
+          "type": "mo",
+          "from": "订单明细",
+          "to": "采购订单"
+        },
+        {
+          "name": "明细-物料",
+          "type": "mo",
+          "from": "订单明细",
+          "to": "物料"
+        },
+        {
+          "name": "到货-明细",
+          "type": "mo",
+          "from": "到货记录",
+          "to": "订单明细"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "采购明细总数",
+              "type": "metric",
+              "source": "订单明细",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "到货记录总数",
+              "type": "metric",
+              "source": "到货记录",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各物料采购数量",
+              "type": "bar",
+              "source": "订单明细",
+              "group": "物料",
+              "measure": "采购数量",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "各物料已到货数量",
+              "type": "bar",
+              "source": "订单明细",
+              "group": "物料",
+              "measure": "已到货数量",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "各物料剩余未到货数量",
+              "type": "bar",
+              "source": "订单明细",
+              "group": "物料",
+              "measure": "剩余未到货数量",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "订单状态分布",
+              "type": "pie",
+              "source": "采购订单",
+              "group": "订单状态",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

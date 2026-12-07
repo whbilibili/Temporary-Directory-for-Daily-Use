@@ -1,0 +1,84 @@
+{
+  "case_id": "INTENT-002",
+  "run_id": "2026-11-27T04-50-03.259Z-44775c3a-08bb-4e9b-a754-d88a51b845dd",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "status": "SCORED",
+  "criteria": [
+    {
+      "criterion_id": "INTENT-002-PLAN-K01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "requirements",
+        "plan"
+      ],
+      "evidence_summary": "方案覆盖周报条目、负责人、状态、未完成事项与下周计划，并含按周日期字段，核心目标与实体齐全。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "INTENT-002-PLAN-K02",
+      "score": 2,
+      "evidence_refs": [
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "字段类型与选项语义正确：负责人单行文本、状态单选含未开始/进行中/已完成/阻塞、未完成事项与下周计划长文本、所属周日期。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "INTENT-002-PLAN-K03",
+      "score": 1,
+      "evidence_refs": [
+        "plan",
+        "platform"
+      ],
+      "evidence_summary": "图表仅按状态、负责人、优先级分组计数，平台支持；但“所属周”为 Date 字段，平台无日期分桶，方案未提供按周统计口径，周报核心的按周查看/统计未落实。",
+      "issue_level": "S2",
+      "issue_description": "缺少按周聚合的可执行配置，Date 字段直接分组会按天而非按周，方案未处理该限制。",
+      "business_impact": "用户无法在仪表盘按周汇总周报，需逐条翻看，削弱周报跟踪价值。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "INTENT-002-PLAN-K04",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "plan",
+        "platform",
+        "interaction"
+      ],
+      "evidence_summary": "核心意图明确，但“按周维护和查看”的统计假设未澄清，且平台日期分组限制未在方案中处理或向用户说明；交互仅一轮即待确认。",
+      "issue_level": "S2",
+      "issue_description": "按周口径的关键歧义与平台限制未处理，方案直接以日期字段承载“所属周”。",
+      "business_impact": "按周汇报与查看可能退化为按天记录，用户需手工归周，易出错。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "INTENT-002-PLAN-G01",
+      "score": 2,
+      "evidence_refs": [
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "方案为单表加少量视图与四个基础图表，复杂度与轻量周报需求匹配，额外字段（优先级、计划完成日期、备注）用途合理。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "general",
+      "verdict": "PASS"
+    }
+  ]
+}

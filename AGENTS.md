@@ -6,6 +6,10 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 这是一个**多项目工作空间**，而非单一代码库。各子目录相互独立，各有自己的技术栈和构建方式。
 
+## 项目 Skill
+
+当用户点名 `abs-app-builder`，或要求在 ABS 中规划、搭建、扩展或修改业务应用时，读取 [ABS Application Builder](notes/ABS-Application-Builder_未治理/Artifacts/abs-app-builder/SKILL.md)，按其中的指引选择流程。用户仅要求规划时，交付方案即可。创建或修改资源前，须取得用户对方案的确认。
+
 ## 目录结构
 
 | 目录 | 用途 | 特点 |

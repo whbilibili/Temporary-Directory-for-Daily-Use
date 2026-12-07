@@ -1,0 +1,16 @@
+{
+  "content": "{\"criteria\":[{\"criterion_id\":\"APP-004-PLAN-K01\",\"score\":2,\"evidence_refs\":[\"request\",\"requirements\",\"plan\"],\"evidence_summary\":\"方案覆盖了多次周会（会议表）、议题与讨论结论（会议议题表）、行动项负责人/截止日期/完成状态（行动项表），并通过视图与仪表盘支持未完成与逾期追踪，核心业务目标与实体均得到覆盖。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"APP-004-PLAN-K02\",\"score\":1,\"evidence_refs\":[\"plan\"],\"evidence_summary\":\"行动项、议题、决议中的“来源会议/所属会议/关联项目”均使用 SingleLineText 而非关系字段，虽然 relations 中声明了 mo 关系，但字段类型与关系语义不一致，存在数据关联不可靠风险；其余字段与选项语义基本正确。\",\"issue_level\":\"S2\",\"issue_description\":\"会议议题.所属会议、行动项.来源会议、行动项.关联项目、会议决议.所属会议使用 SingleLineText 文本字段，与声明的 mo 关系不匹配，无法保证引用完整性。\",\"business_impact\":\"跨会议追踪未完成/逾期行动项时可能因文本不一致导致关联丢失或统计偏差，影响核心追踪功能可靠性。\"},{\"criterion_id\":\"APP-004-PLAN-K03\",\"score\":1,\"evidence_refs\":[\"plan\",\"platform\"],\"evidence_summary\":\"平台说明图表仅支持字段分组及 count/sum/avg/min/max，无日期分桶；方案中“已逾期行动项”视图与“已逾期行动项数”指标仅标注 filtered=true，未给出具体过滤条件（如截止日期<今天且状态未完成），无法确认逾期判定可执行。\",\"issue_level\":\"S2\",\"issue_description\":\"逾期视图与逾期指标缺少明确过滤条件定义，且平台无日期分桶能力，逾期判定口径未落实为可执行配置。\",\"business_impact\":\"逾期行动项可能无法正确识别或统计，直接影响用户对逾期事项的追踪与决策。\"},{\"criterion_id\":\"APP-004-PLAN-K04\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\",\"platform\"],\"evidence_summary\":\"方案未明确“逾期”的判定口径（截止日期早于今天且完成状态非已完成/已取消），也未说明未完成视图的过滤条件；平台日期分组限制未被处理，核心统计假设不明确。\",\"issue_level\":\"S2\",\"issue_description\":\"逾期与未完成的判定假设未显式定义，关键歧义未处理。\",\"business_impact\":\"不同用户对逾期/未完成理解不一致，导致追踪结果偏差，影响周会跟进决策。\"},{\"criterion_id\":\"APP-004-PLAN-G01\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"方案新增了项目表、会议决议表、优先级、决议级别等额外内容，部分与周会管理相关，但项目表与决议表超出用户明确需求，且未说明用途，复杂度略高于需求。\",\"issue_level\":\"S3\",\"issue_description\":\"新增项目、会议决议等实体超出原始需求范围，缺乏明确用途说明。\",\"business_impact\":\"增加维护成本与使用复杂度，可能分散用户对核心周会追踪功能的关注。\"}]}",
+  "usage": {
+    "prompt_tokens": 2010,
+    "completion_tokens": 708,
+    "total_tokens": 2718,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 1882
+  },
+  "model": "deepseek-flash",
+  "finishReason": "stop",
+  "elapsedMs": 3805
+}

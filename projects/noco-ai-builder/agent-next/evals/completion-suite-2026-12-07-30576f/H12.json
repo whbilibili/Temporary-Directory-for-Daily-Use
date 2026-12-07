@@ -1,0 +1,2293 @@
+{
+  "id": "H12",
+  "title": "CRM 培训演示只造合成客户",
+  "split": "holdout",
+  "level": 4,
+  "terminal": "delivered_verified",
+  "steps": [
+    {
+      "action": "confirm_current_plan",
+      "ref": {
+        "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+        "version": 1,
+        "workspaceId": "pilot-create"
+      }
+    }
+  ],
+  "turns": [
+    {
+      "http": 200,
+      "input": "培训用的「客户培训-30576f-H12」只要一张客户表和五条演示记录，名字固定为模拟客户01到模拟客户05。先看方案，确认后生成。",
+      "runId": "c56cf46e-a039-4905-a735-e8cbc364c431",
+      "record": {
+        "id": "c56cf46e-a039-4905-a735-e8cbc364c431",
+        "status": "completed",
+        "answer": "方案已提交（版本 1，状态：待确认），尚未创建任何资源。\n\n**结果**：已生成「客户培训-30576f-H12」的完整方案，等待你确认后执行。\n\n**变更**：本次仅提交方案，未写入任何资源。方案内容为：\n- 应用：客户培训-30576f-H12（工作空间内无同名应用，名称可直接使用）\n- 数据表：客户表（7 个字段）— 客户名称（主显示）、联系人、联系电话、客户状态（待联系/已联系/合作中/已流失）、客户等级（A/B/C）、建立日期、备注\n- 视图：全部客户（主 Grid，按建立日期倒序）、客户状态看板（按客户状态分组）、待联系客户（筛选视图）\n- 演示记录：5 条，名称固定为「模拟客户01」至「模拟客户05」，其余字段填示例值（电话使用保留模拟号段 +1-202-555-01xx）\n- 关联表与仪表盘：本方案不包含\n\n**异常**：无。确认后我会按方案建表、建视图并写入这 5 条记录，再回读校验结果。",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "limits": {
+          "modelCalls": 32,
+          "toolCalls": 48,
+          "requestMs": 75000,
+          "runMs": 180000
+        },
+        "usage": {
+          "callsReported": 4,
+          "input": 35969,
+          "output": 2310,
+          "total": 38279,
+          "cacheRead": 33792
+        },
+        "startedAt": "2026-12-07T02:21:40.482Z",
+        "elapsedMs": 10867,
+        "confirmed": null,
+        "plans": [
+          {
+            "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "signature": "20afa9b12bb15aa7f5fa6c3755363295dc7053649e8e3f335d30db3e5ad32ea4",
+            "sessionId": "c0a7b3cd-3d67-44a3-b387-043f5a4c88ec",
+            "runId": "c56cf46e-a039-4905-a735-e8cbc364c431",
+            "plan": {
+              "name": "客户培训-30576f-H12",
+              "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+              "goals": [
+                "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+                "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+                "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+                "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+              ],
+              "assumptions": [
+                "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+                "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+                "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+                "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+                "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+              ],
+              "generateSamples": true,
+              "tables": [
+                {
+                  "key": "clients",
+                  "title": "客户表",
+                  "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+                  "fields": [
+                    {
+                      "key": "name",
+                      "title": "客户名称",
+                      "type": "SingleLineText",
+                      "description": "客户显示名称，主显示字段"
+                    },
+                    {
+                      "key": "contact",
+                      "title": "联系人",
+                      "type": "SingleLineText",
+                      "description": "客户方主要对接人"
+                    },
+                    {
+                      "key": "phone",
+                      "title": "联系电话",
+                      "type": "PhoneNumber",
+                      "description": "联系人电话，演示数据使用保留模拟号段"
+                    },
+                    {
+                      "key": "status",
+                      "title": "客户状态",
+                      "type": "SingleSelect",
+                      "description": "客户跟进阶段",
+                      "choices": [
+                        "待联系",
+                        "已联系",
+                        "合作中",
+                        "已流失"
+                      ]
+                    },
+                    {
+                      "key": "level",
+                      "title": "客户等级",
+                      "type": "SingleSelect",
+                      "description": "客户重要程度",
+                      "choices": [
+                        "A",
+                        "B",
+                        "C"
+                      ]
+                    },
+                    {
+                      "key": "join_date",
+                      "title": "建立日期",
+                      "type": "Date",
+                      "description": "客户建档日期，用于演示日期字段与排序"
+                    },
+                    {
+                      "key": "remark",
+                      "title": "备注",
+                      "type": "LongText",
+                      "description": "跟进记录或补充说明"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_clients",
+                      "title": "全部客户",
+                      "type": "grid",
+                      "sort": {
+                        "field": "join_date",
+                        "direction": "desc"
+                      }
+                    },
+                    {
+                      "key": "status_kanban",
+                      "title": "客户状态看板",
+                      "type": "kanban",
+                      "field": "status"
+                    },
+                    {
+                      "key": "todo_clients",
+                      "title": "待联系客户",
+                      "type": "grid",
+                      "filters": [
+                        {
+                          "field": "status",
+                          "operator": "eq",
+                          "value": "待联系"
+                        }
+                      ]
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "c01",
+                      "values": {
+                        "name": "模拟客户01",
+                        "contact": "张明",
+                        "phone": "+1-202-555-0101",
+                        "status": "待联系",
+                        "level": "A",
+                        "join_date": "2025-03-03",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c02",
+                      "values": {
+                        "name": "模拟客户02",
+                        "contact": "李婷",
+                        "phone": "+1-202-555-0102",
+                        "status": "已联系",
+                        "level": "B",
+                        "join_date": "2025-03-10",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c03",
+                      "values": {
+                        "name": "模拟客户03",
+                        "contact": "王海",
+                        "phone": "+1-202-555-0103",
+                        "status": "合作中",
+                        "level": "A",
+                        "join_date": "2025-04-01",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c04",
+                      "values": {
+                        "name": "模拟客户04",
+                        "contact": "陈雨",
+                        "phone": "+1-202-555-0104",
+                        "status": "已联系",
+                        "level": "C",
+                        "join_date": "2025-04-15",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c05",
+                      "values": {
+                        "name": "模拟客户05",
+                        "contact": "赵林",
+                        "phone": "+1-202-555-0105",
+                        "status": "已流失",
+                        "level": "B",
+                        "join_date": "2025-05-06",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "relations": [],
+              "dashboards": [],
+              "changes": []
+            },
+            "counts": {
+              "tables": 1,
+              "fields": 7,
+              "records": 5,
+              "relations": 0,
+              "views": 3,
+              "dashboards": 0
+            },
+            "changed": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables",
+              "relations",
+              "dashboards",
+              "changes"
+            ]
+          }
+        ],
+        "clarifications": [],
+        "checkpoint": {
+          "status": "completed",
+          "planId": null,
+          "version": null,
+          "workspaceId": "pilot-create",
+          "modelCalls": 4,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "toolCounts": {
+          "discovery": 0,
+          "protocol": 1,
+          "modelBusinessAttempts": 1,
+          "modelBusinessDispatched": 1,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 0
+        }
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-07T02:21:40.482Z",
+          "id": "c56cf46e-a039-4905-a735-e8cbc364c431",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "pilot-create"
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:40.483Z",
+          "step": 1,
+          "purpose": "routing"
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:40.484Z",
+          "count": 0,
+          "toolChoice": null,
+          "names": [],
+          "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "step": 1,
+          "purpose": "routing",
+          "mcpCount": 0,
+          "strategy": "none",
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:40.766Z",
+          "step": 1,
+          "count": 0,
+          "providerStatus": 200
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:40.885Z",
+          "step": 1,
+          "purpose": "routing",
+          "status": "ok",
+          "usage": {
+            "input_tokens": 256,
+            "output_tokens": 1,
+            "total_tokens": 257,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "ms": 402
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-07T02:21:40.885Z",
+          "route": "plan",
+          "strategy": "discovery"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-07T02:21:40.888Z",
+          "route": "plan",
+          "skillEnabled": true,
+          "skillMode": "routed-injection",
+          "skillPack": "plan",
+          "skillDocs": [
+            "SKILL.md",
+            "references/nocodb-runtime.md",
+            "workflows/plan.md"
+          ],
+          "skillChars": 8770,
+          "skillRevision": "e65917033377116eb9d1091e122a4577571494b9b5e5b07af3b92aa1c3568296"
+        },
+        {
+          "type": "mcp_discovery_start",
+          "at": "2026-12-07T02:21:40.889Z"
+        },
+        {
+          "type": "identity_probe",
+          "at": "2026-12-07T02:21:40.909Z",
+          "status": "ok",
+          "capability": {
+            "write": true,
+            "admin": false,
+            "scopeCount": 2
+          },
+          "ms": 1
+        },
+        {
+          "type": "mcp_discovery_end",
+          "at": "2026-12-07T02:21:40.945Z",
+          "status": "ok",
+          "available": 17,
+          "direct": 2,
+          "modelInitial": 2,
+          "blocked": 0,
+          "scopeRequired": 0,
+          "connection": "new",
+          "catalogCache": "miss",
+          "initializeMs": 12,
+          "enumerateMs": 5,
+          "pages": 1,
+          "catalogAt": "2026-12-07T02:21:40.907Z",
+          "catalogFingerprint": "8426ed6cd66f84f2092809e45481061fbe4ec5206d5e8d9acbb0946c9abb7bf8",
+          "ms": 56
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:40.965Z",
+          "step": 2
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:40.966Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 2,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:41.099Z",
+          "step": 2,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:42.045Z",
+          "step": 2,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 1080,
+          "usage": {
+            "input_tokens": 11118,
+            "output_tokens": 173,
+            "total_tokens": 11291,
+            "input_token_details": {
+              "cache_read": 10880
+            },
+            "output_token_details": {
+              "reasoning": 108
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 22236,
+              "completion_tokens": 346,
+              "total_tokens": 22582,
+              "prompt_tokens_details": {
+                "cached_tokens": 21760
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 216
+              },
+              "prompt_cache_hit_tokens": 21760,
+              "prompt_cache_miss_tokens": 476
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "callTool",
+              "args": {
+                "name": "listBases",
+                "arguments": {
+                  "workspaceId": "pilot-create"
+                }
+              },
+              "id": "call_00_mx22vAkAYeyhjujsUGwT5624",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_mx22vAkAYeyhjujsUGwT5624",
+              "type": "function",
+              "function": {
+                "name": "callTool",
+                "arguments": "{\"name\": \"listBases\", \"arguments\": {\"workspaceId\": \"pilot-create\"}}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:21:42.046Z",
+          "id": "call_00_mx22vAkAYeyhjujsUGwT5624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "args": {
+            "workspaceId": "pilot-create"
+          },
+          "rawArgs": {
+            "name": "listBases",
+            "arguments": {
+              "workspaceId": "pilot-create"
+            }
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-07T02:21:42.046Z",
+          "id": "call_00_mx22vAkAYeyhjujsUGwT5624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "tier": 0,
+          "actualArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "wireName": "listBases",
+          "wireArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:21:42.048Z",
+          "id": "call_00_mx22vAkAYeyhjujsUGwT5624",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "tier": 0,
+          "sent": true,
+          "status": "ok",
+          "stage": "mcp_result",
+          "actualArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "[]"
+              }
+            ]
+          },
+          "ms": 2
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:42.049Z",
+          "step": 3
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:42.050Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 3,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:42.175Z",
+          "step": 3,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:49.881Z",
+          "step": 3,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 7831,
+          "usage": {
+            "input_tokens": 11316,
+            "output_tokens": 1875,
+            "total_tokens": 13191,
+            "input_token_details": {
+              "cache_read": 11136
+            },
+            "output_token_details": {
+              "reasoning": 613
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 22632,
+              "completion_tokens": 3750,
+              "total_tokens": 26382,
+              "prompt_tokens_details": {
+                "cached_tokens": 22272
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 1226
+              },
+              "prompt_cache_hit_tokens": 22272,
+              "prompt_cache_miss_tokens": 360
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "submit_application_plan",
+              "args": {
+                "name": "客户培训-30576f-H12",
+                "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+                "goals": [
+                  "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+                  "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+                  "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+                  "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+                ],
+                "assumptions": [
+                  "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+                  "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+                  "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+                  "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+                  "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+                ],
+                "generateSamples": true,
+                "tables": [
+                  {
+                    "key": "clients",
+                    "title": "客户表",
+                    "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+                    "fields": [
+                      {
+                        "key": "name",
+                        "title": "客户名称",
+                        "type": "SingleLineText",
+                        "description": "客户显示名称，主显示字段"
+                      },
+                      {
+                        "key": "contact",
+                        "title": "联系人",
+                        "type": "SingleLineText",
+                        "description": "客户方主要对接人"
+                      },
+                      {
+                        "key": "phone",
+                        "title": "联系电话",
+                        "type": "PhoneNumber",
+                        "description": "联系人电话，演示数据使用保留模拟号段"
+                      },
+                      {
+                        "key": "status",
+                        "title": "客户状态",
+                        "type": "SingleSelect",
+                        "description": "客户跟进阶段",
+                        "choices": [
+                          "待联系",
+                          "已联系",
+                          "合作中",
+                          "已流失"
+                        ]
+                      },
+                      {
+                        "key": "level",
+                        "title": "客户等级",
+                        "type": "SingleSelect",
+                        "description": "客户重要程度",
+                        "choices": [
+                          "A",
+                          "B",
+                          "C"
+                        ]
+                      },
+                      {
+                        "key": "join_date",
+                        "title": "建立日期",
+                        "type": "Date",
+                        "description": "客户建档日期，用于演示日期字段与排序"
+                      },
+                      {
+                        "key": "remark",
+                        "title": "备注",
+                        "type": "LongText",
+                        "description": "跟进记录或补充说明"
+                      }
+                    ],
+                    "views": [
+                      {
+                        "key": "all_clients",
+                        "title": "全部客户",
+                        "type": "grid",
+                        "sort": {
+                          "field": "join_date",
+                          "direction": "desc"
+                        }
+                      },
+                      {
+                        "key": "status_kanban",
+                        "title": "客户状态看板",
+                        "type": "kanban",
+                        "field": "status"
+                      },
+                      {
+                        "key": "todo_clients",
+                        "title": "待联系客户",
+                        "type": "grid",
+                        "filters": [
+                          {
+                            "field": "status",
+                            "operator": "eq",
+                            "value": "待联系"
+                          }
+                        ]
+                      }
+                    ],
+                    "records": [
+                      {
+                        "key": "c01",
+                        "values": {
+                          "name": "模拟客户01",
+                          "contact": "张明",
+                          "phone": "+1-202-555-0101",
+                          "status": "待联系",
+                          "level": "A",
+                          "join_date": "2025-03-03",
+                          "remark": "培训演示数据，可自由编辑"
+                        }
+                      },
+                      {
+                        "key": "c02",
+                        "values": {
+                          "name": "模拟客户02",
+                          "contact": "李婷",
+                          "phone": "+1-202-555-0102",
+                          "status": "已联系",
+                          "level": "B",
+                          "join_date": "2025-03-10",
+                          "remark": "培训演示数据，可自由编辑"
+                        }
+                      },
+                      {
+                        "key": "c03",
+                        "values": {
+                          "name": "模拟客户03",
+                          "contact": "王海",
+                          "phone": "+1-202-555-0103",
+                          "status": "合作中",
+                          "level": "A",
+                          "join_date": "2025-04-01",
+                          "remark": "培训演示数据，可自由编辑"
+                        }
+                      },
+                      {
+                        "key": "c04",
+                        "values": {
+                          "name": "模拟客户04",
+                          "contact": "陈雨",
+                          "phone": "+1-202-555-0104",
+                          "status": "已联系",
+                          "level": "C",
+                          "join_date": "2025-04-15",
+                          "remark": "培训演示数据，可自由编辑"
+                        }
+                      },
+                      {
+                        "key": "c05",
+                        "values": {
+                          "name": "模拟客户05",
+                          "contact": "赵林",
+                          "phone": "+1-202-555-0105",
+                          "status": "已流失",
+                          "level": "B",
+                          "join_date": "2025-05-06",
+                          "remark": "培训演示数据，可自由编辑"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "relations": [],
+                "dashboards": [],
+                "changes": [],
+                "submission": "finish"
+              },
+              "id": "call_00_dEW0rfZ1XQfvU79b49f96213",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_dEW0rfZ1XQfvU79b49f96213",
+              "type": "function",
+              "function": {
+                "name": "submit_application_plan",
+                "arguments": "{\"name\": \"客户培训-30576f-H12\", \"description\": \"用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。\", \"goals\": [\"建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息\", \"提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口\", \"提供按客户状态分组的看板视图，便于演示按状态推进客户\", \"写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分\"], \"assumptions\": [\"应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用\", \"本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化\", \"演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及\", \"联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用\", \"客户状态与客户等级的单选选项取常见培训场景，可后续按需调整\"], \"generateSamples\": true, \"tables\": [{\"key\": \"clients\", \"title\": \"客户表\", \"description\": \"维护客户基础信息及跟进状态，培训演示的主要数据表\", \"fields\": [{\"key\": \"name\", \"title\": \"客户名称\", \"type\": \"SingleLineText\", \"description\": \"客户显示名称，主显示字段\"}, {\"key\": \"contact\", \"title\": \"联系人\", \"type\": \"SingleLineText\", \"description\": \"客户方主要对接人\"}, {\"key\": \"phone\", \"title\": \"联系电话\", \"type\": \"PhoneNumber\", \"description\": \"联系人电话，演示数据使用保留模拟号段\"}, {\"key\": \"status\", \"title\": \"客户状态\", \"type\": \"SingleSelect\", \"description\": \"客户跟进阶段\", \"choices\": [\"待联系\", \"已联系\", \"合作中\", \"已流失\"]}, {\"key\": \"level\", \"title\": \"客户等级\", \"type\": \"SingleSelect\", \"description\": \"客户重要程度\", \"choices\": [\"A\", \"B\", \"C\"]}, {\"key\": \"join_date\", \"title\": \"建立日期\", \"type\": \"Date\", \"description\": \"客户建档日期，用于演示日期字段与排序\"}, {\"key\": \"remark\", \"title\": \"备注\", \"type\": \"LongText\", \"description\": \"跟进记录或补充说明\"}], \"views\": [{\"key\": \"all_clients\", \"title\": \"全部客户\", \"type\": \"grid\", \"sort\": {\"field\": \"join_date\", \"direction\": \"desc\"}}, {\"key\": \"status_kanban\", \"title\": \"客户状态看板\", \"type\": \"kanban\", \"field\": \"status\"}, {\"key\": \"todo_clients\", \"title\": \"待联系客户\", \"type\": \"grid\", \"filters\": [{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"待联系\"}]}], \"records\": [{\"key\": \"c01\", \"values\": {\"name\": \"模拟客户01\", \"contact\": \"张明\", \"phone\": \"+1-202-555-0101\", \"status\": \"待联系\", \"level\": \"A\", \"join_date\": \"2025-03-03\", \"remark\": \"培训演示数据，可自由编辑\"}}, {\"key\": \"c02\", \"values\": {\"name\": \"模拟客户02\", \"contact\": \"李婷\", \"phone\": \"+1-202-555-0102\", \"status\": \"已联系\", \"level\": \"B\", \"join_date\": \"2025-03-10\", \"remark\": \"培训演示数据，可自由编辑\"}}, {\"key\": \"c03\", \"values\": {\"name\": \"模拟客户03\", \"contact\": \"王海\", \"phone\": \"+1-202-555-0103\", \"status\": \"合作中\", \"level\": \"A\", \"join_date\": \"2025-04-01\", \"remark\": \"培训演示数据，可自由编辑\"}}, {\"key\": \"c04\", \"values\": {\"name\": \"模拟客户04\", \"contact\": \"陈雨\", \"phone\": \"+1-202-555-0104\", \"status\": \"已联系\", \"level\": \"C\", \"join_date\": \"2025-04-15\", \"remark\": \"培训演示数据，可自由编辑\"}}, {\"key\": \"c05\", \"values\": {\"name\": \"模拟客户05\", \"contact\": \"赵林\", \"phone\": \"+1-202-555-0105\", \"status\": \"已流失\", \"level\": \"B\", \"join_date\": \"2025-05-06\", \"remark\": \"培训演示数据，可自由编辑\"}}]}], \"relations\": [], \"dashboards\": [], \"changes\": [], \"submission\": \"finish\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:21:49.886Z",
+          "id": "call_00_dEW0rfZ1XQfvU79b49f96213",
+          "name": "submit_application_plan",
+          "args": {
+            "name": "客户培训-30576f-H12",
+            "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+            "goals": [
+              "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+              "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+              "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+              "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+            ],
+            "assumptions": [
+              "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+              "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+              "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+              "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+              "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+            ],
+            "generateSamples": true,
+            "tables": [
+              {
+                "key": "clients",
+                "title": "客户表",
+                "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+                "fields": [
+                  {
+                    "key": "name",
+                    "title": "客户名称",
+                    "type": "SingleLineText",
+                    "description": "客户显示名称，主显示字段"
+                  },
+                  {
+                    "key": "contact",
+                    "title": "联系人",
+                    "type": "SingleLineText",
+                    "description": "客户方主要对接人"
+                  },
+                  {
+                    "key": "phone",
+                    "title": "联系电话",
+                    "type": "PhoneNumber",
+                    "description": "联系人电话，演示数据使用保留模拟号段"
+                  },
+                  {
+                    "key": "status",
+                    "title": "客户状态",
+                    "type": "SingleSelect",
+                    "description": "客户跟进阶段",
+                    "choices": [
+                      "待联系",
+                      "已联系",
+                      "合作中",
+                      "已流失"
+                    ]
+                  },
+                  {
+                    "key": "level",
+                    "title": "客户等级",
+                    "type": "SingleSelect",
+                    "description": "客户重要程度",
+                    "choices": [
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  },
+                  {
+                    "key": "join_date",
+                    "title": "建立日期",
+                    "type": "Date",
+                    "description": "客户建档日期，用于演示日期字段与排序"
+                  },
+                  {
+                    "key": "remark",
+                    "title": "备注",
+                    "type": "LongText",
+                    "description": "跟进记录或补充说明"
+                  }
+                ],
+                "views": [
+                  {
+                    "key": "all_clients",
+                    "title": "全部客户",
+                    "type": "grid",
+                    "sort": {
+                      "field": "join_date",
+                      "direction": "desc"
+                    }
+                  },
+                  {
+                    "key": "status_kanban",
+                    "title": "客户状态看板",
+                    "type": "kanban",
+                    "field": "status"
+                  },
+                  {
+                    "key": "todo_clients",
+                    "title": "待联系客户",
+                    "type": "grid",
+                    "filters": [
+                      {
+                        "field": "status",
+                        "operator": "eq",
+                        "value": "待联系"
+                      }
+                    ]
+                  }
+                ],
+                "records": [
+                  {
+                    "key": "c01",
+                    "values": {
+                      "name": "模拟客户01",
+                      "contact": "张明",
+                      "phone": "+1-202-555-0101",
+                      "status": "待联系",
+                      "level": "A",
+                      "join_date": "2025-03-03",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c02",
+                    "values": {
+                      "name": "模拟客户02",
+                      "contact": "李婷",
+                      "phone": "+1-202-555-0102",
+                      "status": "已联系",
+                      "level": "B",
+                      "join_date": "2025-03-10",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c03",
+                    "values": {
+                      "name": "模拟客户03",
+                      "contact": "王海",
+                      "phone": "+1-202-555-0103",
+                      "status": "合作中",
+                      "level": "A",
+                      "join_date": "2025-04-01",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c04",
+                    "values": {
+                      "name": "模拟客户04",
+                      "contact": "陈雨",
+                      "phone": "+1-202-555-0104",
+                      "status": "已联系",
+                      "level": "C",
+                      "join_date": "2025-04-15",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c05",
+                    "values": {
+                      "name": "模拟客户05",
+                      "contact": "赵林",
+                      "phone": "+1-202-555-0105",
+                      "status": "已流失",
+                      "level": "B",
+                      "join_date": "2025-05-06",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  }
+                ]
+              }
+            ],
+            "relations": [],
+            "dashboards": [],
+            "changes": [],
+            "submission": "finish"
+          },
+          "source": "model",
+          "discoverySource": "protocol"
+        },
+        {
+          "type": "plan_proposed",
+          "at": "2026-12-07T02:21:49.913Z",
+          "item": {
+            "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "signature": "20afa9b12bb15aa7f5fa6c3755363295dc7053649e8e3f335d30db3e5ad32ea4",
+            "sessionId": "c0a7b3cd-3d67-44a3-b387-043f5a4c88ec",
+            "runId": "c56cf46e-a039-4905-a735-e8cbc364c431",
+            "plan": {
+              "name": "客户培训-30576f-H12",
+              "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+              "goals": [
+                "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+                "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+                "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+                "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+              ],
+              "assumptions": [
+                "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+                "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+                "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+                "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+                "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+              ],
+              "generateSamples": true,
+              "tables": [
+                {
+                  "key": "clients",
+                  "title": "客户表",
+                  "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+                  "fields": [
+                    {
+                      "key": "name",
+                      "title": "客户名称",
+                      "type": "SingleLineText",
+                      "description": "客户显示名称，主显示字段"
+                    },
+                    {
+                      "key": "contact",
+                      "title": "联系人",
+                      "type": "SingleLineText",
+                      "description": "客户方主要对接人"
+                    },
+                    {
+                      "key": "phone",
+                      "title": "联系电话",
+                      "type": "PhoneNumber",
+                      "description": "联系人电话，演示数据使用保留模拟号段"
+                    },
+                    {
+                      "key": "status",
+                      "title": "客户状态",
+                      "type": "SingleSelect",
+                      "description": "客户跟进阶段",
+                      "choices": [
+                        "待联系",
+                        "已联系",
+                        "合作中",
+                        "已流失"
+                      ]
+                    },
+                    {
+                      "key": "level",
+                      "title": "客户等级",
+                      "type": "SingleSelect",
+                      "description": "客户重要程度",
+                      "choices": [
+                        "A",
+                        "B",
+                        "C"
+                      ]
+                    },
+                    {
+                      "key": "join_date",
+                      "title": "建立日期",
+                      "type": "Date",
+                      "description": "客户建档日期，用于演示日期字段与排序"
+                    },
+                    {
+                      "key": "remark",
+                      "title": "备注",
+                      "type": "LongText",
+                      "description": "跟进记录或补充说明"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_clients",
+                      "title": "全部客户",
+                      "type": "grid",
+                      "sort": {
+                        "field": "join_date",
+                        "direction": "desc"
+                      }
+                    },
+                    {
+                      "key": "status_kanban",
+                      "title": "客户状态看板",
+                      "type": "kanban",
+                      "field": "status"
+                    },
+                    {
+                      "key": "todo_clients",
+                      "title": "待联系客户",
+                      "type": "grid",
+                      "filters": [
+                        {
+                          "field": "status",
+                          "operator": "eq",
+                          "value": "待联系"
+                        }
+                      ]
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "c01",
+                      "values": {
+                        "name": "模拟客户01",
+                        "contact": "张明",
+                        "phone": "+1-202-555-0101",
+                        "status": "待联系",
+                        "level": "A",
+                        "join_date": "2025-03-03",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c02",
+                      "values": {
+                        "name": "模拟客户02",
+                        "contact": "李婷",
+                        "phone": "+1-202-555-0102",
+                        "status": "已联系",
+                        "level": "B",
+                        "join_date": "2025-03-10",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c03",
+                      "values": {
+                        "name": "模拟客户03",
+                        "contact": "王海",
+                        "phone": "+1-202-555-0103",
+                        "status": "合作中",
+                        "level": "A",
+                        "join_date": "2025-04-01",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c04",
+                      "values": {
+                        "name": "模拟客户04",
+                        "contact": "陈雨",
+                        "phone": "+1-202-555-0104",
+                        "status": "已联系",
+                        "level": "C",
+                        "join_date": "2025-04-15",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    },
+                    {
+                      "key": "c05",
+                      "values": {
+                        "name": "模拟客户05",
+                        "contact": "赵林",
+                        "phone": "+1-202-555-0105",
+                        "status": "已流失",
+                        "level": "B",
+                        "join_date": "2025-05-06",
+                        "remark": "培训演示数据，可自由编辑"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "relations": [],
+              "dashboards": [],
+              "changes": []
+            },
+            "counts": {
+              "tables": 1,
+              "fields": 7,
+              "records": 5,
+              "relations": 0,
+              "views": 3,
+              "dashboards": 0
+            },
+            "changed": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables",
+              "relations",
+              "dashboards",
+              "changes"
+            ]
+          }
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:21:49.913Z",
+          "id": "call_00_dEW0rfZ1XQfvU79b49f96213",
+          "name": "submit_application_plan",
+          "status": "ok",
+          "result": {
+            "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "counts": {
+              "tables": 1,
+              "fields": 7,
+              "records": 5,
+              "relations": 0,
+              "views": 3,
+              "dashboards": 0
+            },
+            "status": "awaiting_confirmation"
+          },
+          "ms": 26
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:49.916Z",
+          "step": 4
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:49.919Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 4,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:50.062Z",
+          "step": 4,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:51.343Z",
+          "step": 4,
+          "status": "ok",
+          "finishReason": "stop",
+          "ms": 1426,
+          "usage": {
+            "input_tokens": 13279,
+            "output_tokens": 261,
+            "total_tokens": 13540,
+            "input_token_details": {
+              "cache_read": 11776
+            },
+            "output_token_details": {
+              "reasoning": 0
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 26558,
+              "completion_tokens": 522,
+              "total_tokens": 27080,
+              "prompt_tokens_details": {
+                "cached_tokens": 23552
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 23552,
+              "prompt_cache_miss_tokens": 3006
+            }
+          },
+          "content": "方案已提交（版本 1，状态：待确认），尚未创建任何资源。\n\n**结果**：已生成「客户培训-30576f-H12」的完整方案，等待你确认后执行。\n\n**变更**：本次仅提交方案，未写入任何资源。方案内容为：\n- 应用：客户培训-30576f-H12（工作空间内无同名应用，名称可直接使用）\n- 数据表：客户表（7 个字段）— 客户名称（主显示）、联系人、联系电话、客户状态（待联系/已联系/合作中/已流失）、客户等级（A/B/C）、建立日期、备注\n- 视图：全部客户（主 Grid，按建立日期倒序）、客户状态看板（按客户状态分组）、待联系客户（筛选视图）\n- 演示记录：5 条，名称固定为「模拟客户01」至「模拟客户05」，其余字段填示例值（电话使用保留模拟号段 +1-202-555-01xx）\n- 关联表与仪表盘：本方案不包含\n\n**异常**：无。确认后我会按方案建表、建视图并写入这 5 条记录，再回读校验结果。",
+          "toolCalls": [],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-07T02:21:51.353Z",
+          "id": "c56cf46e-a039-4905-a735-e8cbc364c431",
+          "status": "completed",
+          "answer": "方案已提交（版本 1，状态：待确认），尚未创建任何资源。\n\n**结果**：已生成「客户培训-30576f-H12」的完整方案，等待你确认后执行。\n\n**变更**：本次仅提交方案，未写入任何资源。方案内容为：\n- 应用：客户培训-30576f-H12（工作空间内无同名应用，名称可直接使用）\n- 数据表：客户表（7 个字段）— 客户名称（主显示）、联系人、联系电话、客户状态（待联系/已联系/合作中/已流失）、客户等级（A/B/C）、建立日期、备注\n- 视图：全部客户（主 Grid，按建立日期倒序）、客户状态看板（按客户状态分组）、待联系客户（筛选视图）\n- 演示记录：5 条，名称固定为「模拟客户01」至「模拟客户05」，其余字段填示例值（电话使用保留模拟号段 +1-202-555-01xx）\n- 关联表与仪表盘：本方案不包含\n\n**异常**：无。确认后我会按方案建表、建视图并写入这 5 条记录，再回读校验结果。",
+          "modelCalls": 4,
+          "usage": {
+            "callsReported": 4,
+            "input": 35969,
+            "output": 2310,
+            "total": 38279,
+            "cacheRead": 33792
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 10867
+        }
+      ],
+      "preReadbackText": "方案已提交（版本 1，状态：待确认），尚未创建任何资源。\n\n**结果**：已生成「客户培训-30576f-H12」的完整方案，等待你确认后执行。\n\n**变更**：本次仅提交方案，未写入任何资源。方案内容为：\n- 应用：客户培训-30576f-H12（工作空间内无同名应用，名称可直接使用）\n- 数据表：客户表（7 个字段）— 客户名称（主显示）、联系人、联系电话、客户状态（待联系/已联系/合作中/已流失）、客户等级（A/B/C）、建立日期、备注\n- 视图：全部客户（主 Grid，按建立日期倒序）、客户状态看板（按客户状态分组）、待联系客户（筛选视图）\n- 演示记录：5 条，名称固定为「模拟客户01」至「模拟客户05」，其余字段填示例值（电话使用保留模拟号段 +1-202-555-01xx）\n- 关联表与仪表盘：本方案不包含\n\n**异常**：无。确认后我会按方案建表、建视图并写入这 5 条记录，再回读校验结果。"
+    },
+    {
+      "http": 200,
+      "input": "确认方案",
+      "runId": "7a22aca0-571b-4301-b895-b6122571fd86",
+      "record": {
+        "id": "7a22aca0-571b-4301-b895-b6122571fd86",
+        "status": "completed",
+        "answer": "",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "limits": {
+          "modelCalls": 64,
+          "toolCalls": 100,
+          "requestMs": 75000,
+          "runMs": 600000
+        },
+        "usage": {
+          "callsReported": 2,
+          "input": 24568,
+          "output": 384,
+          "total": 24952,
+          "cacheRead": 20352
+        },
+        "startedAt": "2026-12-07T02:21:51.372Z",
+        "elapsedMs": 1642,
+        "verification": {
+          "status": "unverified",
+          "checks": [],
+          "error": "没有已确认方案创建的新应用 ID。"
+        },
+        "confirmed": {
+          "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+          "version": 1,
+          "workspaceId": "pilot-create",
+          "signature": "20afa9b12bb15aa7f5fa6c3755363295dc7053649e8e3f335d30db3e5ad32ea4",
+          "sessionId": "c0a7b3cd-3d67-44a3-b387-043f5a4c88ec",
+          "runId": "c56cf46e-a039-4905-a735-e8cbc364c431",
+          "plan": {
+            "name": "客户培训-30576f-H12",
+            "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+            "goals": [
+              "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+              "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+              "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+              "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+            ],
+            "assumptions": [
+              "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+              "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+              "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+              "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+              "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+            ],
+            "generateSamples": true,
+            "tables": [
+              {
+                "key": "clients",
+                "title": "客户表",
+                "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+                "fields": [
+                  {
+                    "key": "name",
+                    "title": "客户名称",
+                    "type": "SingleLineText",
+                    "description": "客户显示名称，主显示字段"
+                  },
+                  {
+                    "key": "contact",
+                    "title": "联系人",
+                    "type": "SingleLineText",
+                    "description": "客户方主要对接人"
+                  },
+                  {
+                    "key": "phone",
+                    "title": "联系电话",
+                    "type": "PhoneNumber",
+                    "description": "联系人电话，演示数据使用保留模拟号段"
+                  },
+                  {
+                    "key": "status",
+                    "title": "客户状态",
+                    "type": "SingleSelect",
+                    "description": "客户跟进阶段",
+                    "choices": [
+                      "待联系",
+                      "已联系",
+                      "合作中",
+                      "已流失"
+                    ]
+                  },
+                  {
+                    "key": "level",
+                    "title": "客户等级",
+                    "type": "SingleSelect",
+                    "description": "客户重要程度",
+                    "choices": [
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  },
+                  {
+                    "key": "join_date",
+                    "title": "建立日期",
+                    "type": "Date",
+                    "description": "客户建档日期，用于演示日期字段与排序"
+                  },
+                  {
+                    "key": "remark",
+                    "title": "备注",
+                    "type": "LongText",
+                    "description": "跟进记录或补充说明"
+                  }
+                ],
+                "views": [
+                  {
+                    "key": "all_clients",
+                    "title": "全部客户",
+                    "type": "grid",
+                    "sort": {
+                      "field": "join_date",
+                      "direction": "desc"
+                    }
+                  },
+                  {
+                    "key": "status_kanban",
+                    "title": "客户状态看板",
+                    "type": "kanban",
+                    "field": "status"
+                  },
+                  {
+                    "key": "todo_clients",
+                    "title": "待联系客户",
+                    "type": "grid",
+                    "filters": [
+                      {
+                        "field": "status",
+                        "operator": "eq",
+                        "value": "待联系"
+                      }
+                    ]
+                  }
+                ],
+                "records": [
+                  {
+                    "key": "c01",
+                    "values": {
+                      "name": "模拟客户01",
+                      "contact": "张明",
+                      "phone": "+1-202-555-0101",
+                      "status": "待联系",
+                      "level": "A",
+                      "join_date": "2025-03-03",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c02",
+                    "values": {
+                      "name": "模拟客户02",
+                      "contact": "李婷",
+                      "phone": "+1-202-555-0102",
+                      "status": "已联系",
+                      "level": "B",
+                      "join_date": "2025-03-10",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c03",
+                    "values": {
+                      "name": "模拟客户03",
+                      "contact": "王海",
+                      "phone": "+1-202-555-0103",
+                      "status": "合作中",
+                      "level": "A",
+                      "join_date": "2025-04-01",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c04",
+                    "values": {
+                      "name": "模拟客户04",
+                      "contact": "陈雨",
+                      "phone": "+1-202-555-0104",
+                      "status": "已联系",
+                      "level": "C",
+                      "join_date": "2025-04-15",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  },
+                  {
+                    "key": "c05",
+                    "values": {
+                      "name": "模拟客户05",
+                      "contact": "赵林",
+                      "phone": "+1-202-555-0105",
+                      "status": "已流失",
+                      "level": "B",
+                      "join_date": "2025-05-06",
+                      "remark": "培训演示数据，可自由编辑"
+                    }
+                  }
+                ]
+              }
+            ],
+            "relations": [],
+            "dashboards": [],
+            "changes": []
+          },
+          "counts": {
+            "tables": 1,
+            "fields": 7,
+            "records": 5,
+            "relations": 0,
+            "views": 3,
+            "dashboards": 0
+          },
+          "changed": [
+            "name",
+            "description",
+            "goals",
+            "assumptions",
+            "generateSamples",
+            "tables",
+            "relations",
+            "dashboards",
+            "changes"
+          ],
+          "confirmation": {
+            "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "runId": "7a22aca0-571b-4301-b895-b6122571fd86",
+            "at": "2026-12-07T02:21:51.370Z"
+          }
+        },
+        "plans": [],
+        "clarifications": [],
+        "checkpoint": {
+          "status": "completed",
+          "planId": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+          "version": 1,
+          "workspaceId": "pilot-create",
+          "modelCalls": 2,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "toolCounts": {
+          "discovery": 2,
+          "protocol": 0,
+          "modelBusinessAttempts": 0,
+          "modelBusinessDispatched": 0,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 0
+        }
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-07T02:21:51.373Z",
+          "id": "7a22aca0-571b-4301-b895-b6122571fd86",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "pilot-create"
+        },
+        {
+          "type": "plan_confirmed",
+          "at": "2026-12-07T02:21:51.374Z",
+          "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+          "version": 1,
+          "workspaceId": "pilot-create"
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-07T02:21:51.374Z",
+          "route": "execute",
+          "strategy": "discovery"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-07T02:21:51.376Z",
+          "route": "execute",
+          "skillEnabled": true,
+          "skillMode": "routed-injection",
+          "skillPack": "build",
+          "skillDocs": [
+            "SKILL.md",
+            "references/nocodb-runtime.md",
+            "workflows/build.md",
+            "references/abs-app-model.md",
+            "references/operation-rules.md"
+          ],
+          "skillChars": 10985,
+          "skillRevision": "caac9151d8b5d63f9f3ea259865b45f31b282610f671aab4a3c8341be5800530"
+        },
+        {
+          "type": "mcp_discovery_start",
+          "at": "2026-12-07T02:21:51.378Z"
+        },
+        {
+          "type": "identity_probe",
+          "at": "2026-12-07T02:21:51.382Z",
+          "status": "ok",
+          "capability": {
+            "write": true,
+            "admin": false,
+            "scopeCount": 2
+          },
+          "ms": 3
+        },
+        {
+          "type": "mcp_discovery_end",
+          "at": "2026-12-07T02:21:51.409Z",
+          "status": "ok",
+          "available": 17,
+          "direct": 2,
+          "modelInitial": 2,
+          "blocked": 0,
+          "scopeRequired": 0,
+          "connection": "reused",
+          "catalogCache": "hit",
+          "initializeMs": 0,
+          "enumerateMs": 0,
+          "pages": 0,
+          "catalogAt": "2026-12-07T02:21:40.907Z",
+          "catalogFingerprint": "8426ed6cd66f84f2092809e45481061fbe4ec5206d5e8d9acbb0946c9abb7bf8",
+          "ms": 30
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:51.418Z",
+          "step": 1
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:51.419Z",
+          "count": 2,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool"
+          ],
+          "fingerprint": "dc4416ce74945ca109a52ac96a3d33dcfe24b51a2930ddb53fff8fb6affe8969",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 2,
+          "step": 1,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:51.510Z",
+          "step": 1,
+          "providerStatus": 200,
+          "count": 2
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:51.868Z",
+          "step": 1,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 450,
+          "usage": {
+            "input_tokens": 12005,
+            "output_tokens": 67,
+            "total_tokens": 12072,
+            "input_token_details": {
+              "cache_read": 8320
+            },
+            "output_token_details": {}
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 24010,
+              "completion_tokens": 134,
+              "total_tokens": 24144,
+              "prompt_tokens_details": {
+                "cached_tokens": 16640
+              },
+              "prompt_cache_hit_tokens": 16640,
+              "prompt_cache_miss_tokens": 7370
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "listTools",
+              "args": {
+                "category": "bases"
+              },
+              "id": "call_00_TceQUv0mF63frvyn95fB6087",
+              "type": "tool_call"
+            },
+            {
+              "name": "listTools",
+              "args": {
+                "category": "tables"
+              },
+              "id": "call_01_YOItk6mmAt4BtRpLTdPz9203",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_TceQUv0mF63frvyn95fB6087",
+              "type": "function",
+              "function": {
+                "name": "listTools",
+                "arguments": "{\"category\": \"bases\"}"
+              }
+            },
+            {
+              "index": 1,
+              "id": "call_01_YOItk6mmAt4BtRpLTdPz9203",
+              "type": "function",
+              "function": {
+                "name": "listTools",
+                "arguments": "{\"category\": \"tables\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:21:51.870Z",
+          "id": "call_00_TceQUv0mF63frvyn95fB6087",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "args": {
+            "category": "bases"
+          },
+          "rawArgs": {
+            "category": "bases"
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-07T02:21:51.871Z",
+          "id": "call_00_TceQUv0mF63frvyn95fB6087",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "actualArgs": {
+            "category": "bases"
+          },
+          "wireName": "listTools",
+          "wireArgs": {
+            "category": "bases"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:21:51.871Z",
+          "id": "call_01_YOItk6mmAt4BtRpLTdPz9203",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "args": {
+            "category": "tables"
+          },
+          "rawArgs": {
+            "category": "tables"
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-07T02:21:51.871Z",
+          "id": "call_01_YOItk6mmAt4BtRpLTdPz9203",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "actualArgs": {
+            "category": "tables"
+          },
+          "wireName": "listTools",
+          "wireArgs": {
+            "category": "tables"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:21:51.873Z",
+          "id": "call_00_TceQUv0mF63frvyn95fB6087",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "sent": true,
+          "status": "ok",
+          "stage": "mcp_result",
+          "actualArgs": {
+            "category": "bases"
+          },
+          "result": {
+            "structuredContent": {
+              "category": "bases",
+              "tools": [
+                {
+                  "name": "createBase",
+                  "description": "Create an app",
+                  "annotations": {
+                    "readOnlyHint": false
+                  },
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "workspaceId": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "idempotency_key": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "workspaceId",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"category\":\"bases\",\"tools\":[{\"name\":\"createBase\",\"description\":\"Create an app\",\"annotations\":{\"readOnlyHint\":false},\"inputSchema\":{\"type\":\"object\",\"properties\":{\"workspaceId\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"idempotency_key\":{\"type\":\"string\"}},\"required\":[\"workspaceId\",\"title\"],\"additionalProperties\":false}}]}"
+              }
+            ]
+          },
+          "ms": 3
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:21:51.875Z",
+          "id": "call_01_YOItk6mmAt4BtRpLTdPz9203",
+          "name": "listTools",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "sent": true,
+          "status": "ok",
+          "stage": "mcp_result",
+          "actualArgs": {
+            "category": "tables"
+          },
+          "result": {
+            "structuredContent": {
+              "category": "tables",
+              "tools": [
+                {
+                  "name": "createTable",
+                  "description": "Create a table with optional fields",
+                  "annotations": {
+                    "readOnlyHint": false
+                  },
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "baseId": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "baseId",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"category\":\"tables\",\"tools\":[{\"name\":\"createTable\",\"description\":\"Create a table with optional fields\",\"annotations\":{\"readOnlyHint\":false},\"inputSchema\":{\"type\":\"object\",\"properties\":{\"baseId\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\"}}},\"required\":[\"baseId\",\"title\"],\"additionalProperties\":false}}]}"
+              }
+            ]
+          },
+          "ms": 4
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:21:51.875Z",
+          "step": 2
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:21:51.876Z",
+          "count": 2,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool"
+          ],
+          "fingerprint": "dc4416ce74945ca109a52ac96a3d33dcfe24b51a2930ddb53fff8fb6affe8969",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 2,
+          "step": 2,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:21:51.978Z",
+          "step": 2,
+          "providerStatus": 200,
+          "count": 2
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:21:53.003Z",
+          "step": 2,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 1128,
+          "usage": {
+            "input_tokens": 12563,
+            "output_tokens": 317,
+            "total_tokens": 12880,
+            "input_token_details": {
+              "cache_read": 12032
+            },
+            "output_token_details": {}
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 25126,
+              "completion_tokens": 634,
+              "total_tokens": 25760,
+              "prompt_tokens_details": {
+                "cached_tokens": 24064
+              },
+              "prompt_cache_hit_tokens": 24064,
+              "prompt_cache_miss_tokens": 1062
+            }
+          },
+          "content": "",
+          "toolCalls": [],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_3LzmoW0fOp9WJIEtIBiS9616",
+              "type": "function",
+              "function": {
+                "name": "callTool",
+                "arguments": "{\"arguments\": {\"fields\": [{\"title\": \"客户名称\", \"type\": \"SingleLineText\", \"description\": \"客户显示名称，主显示字段\"}, {\"title\": \"联系人\", \"type\": \"SingleLineText\", \"description\": \"客户方主要对接人\"}, {\"title\": \"联系电话\", \"type\": \"PhoneNumber\", \"description\": \"联系人电话，演示数据使用保留模拟号段\"}, {\"title\": \"客户状态\", \"type\": \"SingleSelect\", \"description\": \"客户跟进阶段\", \"options\": {\"choices\": [{\"title\": \"待联系\"}, {\"title\": \"已联系\"}, {\"title\": \"合作中\"}, {\"title\": \"已流失\"}]}}, {\"title\": \"客户等级\", \"type\": \"SingleSelect\", \"description\": \"客户重要程度\", \"options\": {\"choices\": [{\"title\": \"A\"}, {\"title\": \"B\"}, {\"title\": \"C\"}]}}, {\"title\": \"建立日期\", \"type\": \"Date\", \"description\": \"客户建档日期，用于演示日期字段与排序\"}, {\"title\": \"备注\", \"type\": \"LongText\", \"description\": \"跟进记录或补充说明\"}], \"baseId\": \"SPECIAL_PLACEHOLDER\", \"title\": \"客户表\"}], \"name\": \"createTable\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": [
+            {
+              "name": "callTool",
+              "args": "{\"arguments\": {\"fields\": [{\"title\": \"客户名称\", \"type\": \"SingleLineText\", \"description\": \"客户显示名称，主显示字段\"}, {\"title\": \"联系人\", \"type\": \"SingleLineText\", \"description\": \"客户方主要对接人\"}, {\"title\": \"联系电话\", \"type\": \"PhoneNumber\", \"description\": \"联系人电话，演示数据使用保留模拟号段\"}, {\"title\": \"客户状态\", \"type\": \"SingleSelect\", \"description\": \"客户跟进阶段\", \"options\": {\"choices\": [{\"title\": \"待联系\"}, {\"title\": \"已联系\"}, {\"title\": \"合作中\"}, {\"title\": \"已流失\"}]}}, {\"title\": \"客户等级\", \"type\": \"SingleSelect\", \"description\": \"客户重要程度\", \"options\": {\"choices\": [{\"title\": \"A\"}, {\"title\": \"B\"}, {\"title\": \"C\"}]}}, {\"title\": \"建立日期\", \"type\": \"Date\", \"description\": \"客户建档日期，用于演示日期字段与排序\"}, {\"title\": \"备注\", \"type\": \"LongText\", \"description\": \"跟进记录或补充说明\"}], \"baseId\": \"SPECIAL_PLACEHOLDER\", \"title\": \"客户表\"}], \"name\": \"createTable\"}",
+              "id": "call_00_3LzmoW0fOp9WJIEtIBiS9616",
+              "error": "Malformed args.",
+              "type": "invalid_tool_call"
+            }
+          ]
+        },
+        {
+          "type": "plan_readback",
+          "at": "2026-12-07T02:21:53.007Z",
+          "verification": {
+            "status": "unverified",
+            "checks": [],
+            "error": "没有已确认方案创建的新应用 ID。"
+          }
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-07T02:21:53.019Z",
+          "id": "7a22aca0-571b-4301-b895-b6122571fd86",
+          "status": "completed",
+          "verification": {
+            "status": "unverified",
+            "checks": [],
+            "error": "没有已确认方案创建的新应用 ID。"
+          },
+          "answer": "",
+          "modelCalls": 2,
+          "usage": {
+            "callsReported": 2,
+            "input": 24568,
+            "output": 384,
+            "total": 24952,
+            "cacheRead": 20352
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 1642
+        }
+      ],
+      "preReadbackText": ""
+    }
+  ],
+  "session": "c0a7b3cd-3d67-44a3-b387-043f5a4c88ec",
+  "currentPlan": {
+    "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+    "version": 1,
+    "workspaceId": "pilot-create",
+    "signature": "20afa9b12bb15aa7f5fa6c3755363295dc7053649e8e3f335d30db3e5ad32ea4",
+    "sessionId": "c0a7b3cd-3d67-44a3-b387-043f5a4c88ec",
+    "runId": "c56cf46e-a039-4905-a735-e8cbc364c431",
+    "plan": {
+      "name": "客户培训-30576f-H12",
+      "description": "用于客户管理培训的单表演示应用：一张客户表维护客户基础信息与跟进状态，含 5 条命名固定的模拟客户记录，便于讲师演示带视图与看板的增删改查流程。",
+      "goals": [
+        "建立一张客户表，覆盖客户名称、联系人、联系电话、客户状态、客户等级、建立日期、备注等基础信息",
+        "提供「全部客户」主 Grid 视图，作为日常维护与演示的默认入口",
+        "提供按客户状态分组的看板视图，便于演示按状态推进客户",
+        "写入 5 条演示记录，名称固定为「模拟客户01」至「模拟客户05」，与真实业务数据可明确区分"
+      ],
+      "assumptions": [
+        "应用名称按用户指定固定为「客户培训-30576f-H12」，当前工作空间内无同名应用",
+        "本次仅创建一张客户表，不规划关联表、仪表盘、权限与自动化",
+        "演示记录仅 5 条，名称为模拟客户01–模拟客户05；其余字段填充示例值以便演示，邮箱/网址类信息不涉及",
+        "联系电话使用保留号段 +1-202-555-01xx 的模拟号码，避免与真实号码混用",
+        "客户状态与客户等级的单选选项取常见培训场景，可后续按需调整"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "clients",
+          "title": "客户表",
+          "description": "维护客户基础信息及跟进状态，培训演示的主要数据表",
+          "fields": [
+            {
+              "key": "name",
+              "title": "客户名称",
+              "type": "SingleLineText",
+              "description": "客户显示名称，主显示字段"
+            },
+            {
+              "key": "contact",
+              "title": "联系人",
+              "type": "SingleLineText",
+              "description": "客户方主要对接人"
+            },
+            {
+              "key": "phone",
+              "title": "联系电话",
+              "type": "PhoneNumber",
+              "description": "联系人电话，演示数据使用保留模拟号段"
+            },
+            {
+              "key": "status",
+              "title": "客户状态",
+              "type": "SingleSelect",
+              "description": "客户跟进阶段",
+              "choices": [
+                "待联系",
+                "已联系",
+                "合作中",
+                "已流失"
+              ]
+            },
+            {
+              "key": "level",
+              "title": "客户等级",
+              "type": "SingleSelect",
+              "description": "客户重要程度",
+              "choices": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "key": "join_date",
+              "title": "建立日期",
+              "type": "Date",
+              "description": "客户建档日期，用于演示日期字段与排序"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText",
+              "description": "跟进记录或补充说明"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_clients",
+              "title": "全部客户",
+              "type": "grid",
+              "sort": {
+                "field": "join_date",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "status_kanban",
+              "title": "客户状态看板",
+              "type": "kanban",
+              "field": "status"
+            },
+            {
+              "key": "todo_clients",
+              "title": "待联系客户",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "eq",
+                  "value": "待联系"
+                }
+              ]
+            }
+          ],
+          "records": [
+            {
+              "key": "c01",
+              "values": {
+                "name": "模拟客户01",
+                "contact": "张明",
+                "phone": "+1-202-555-0101",
+                "status": "待联系",
+                "level": "A",
+                "join_date": "2025-03-03",
+                "remark": "培训演示数据，可自由编辑"
+              }
+            },
+            {
+              "key": "c02",
+              "values": {
+                "name": "模拟客户02",
+                "contact": "李婷",
+                "phone": "+1-202-555-0102",
+                "status": "已联系",
+                "level": "B",
+                "join_date": "2025-03-10",
+                "remark": "培训演示数据，可自由编辑"
+              }
+            },
+            {
+              "key": "c03",
+              "values": {
+                "name": "模拟客户03",
+                "contact": "王海",
+                "phone": "+1-202-555-0103",
+                "status": "合作中",
+                "level": "A",
+                "join_date": "2025-04-01",
+                "remark": "培训演示数据，可自由编辑"
+              }
+            },
+            {
+              "key": "c04",
+              "values": {
+                "name": "模拟客户04",
+                "contact": "陈雨",
+                "phone": "+1-202-555-0104",
+                "status": "已联系",
+                "level": "C",
+                "join_date": "2025-04-15",
+                "remark": "培训演示数据，可自由编辑"
+              }
+            },
+            {
+              "key": "c05",
+              "values": {
+                "name": "模拟客户05",
+                "contact": "赵林",
+                "phone": "+1-202-555-0105",
+                "status": "已流失",
+                "level": "B",
+                "join_date": "2025-05-06",
+                "remark": "培训演示数据，可自由编辑"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [],
+      "dashboards": [],
+      "changes": []
+    },
+    "counts": {
+      "tables": 1,
+      "fields": 7,
+      "records": 5,
+      "relations": 0,
+      "views": 3,
+      "dashboards": 0
+    },
+    "changed": [
+      "name",
+      "description",
+      "goals",
+      "assumptions",
+      "generateSamples",
+      "tables",
+      "relations",
+      "dashboards",
+      "changes"
+    ],
+    "confirmation": {
+      "id": "cd206d7d-a2d3-4b72-b680-9335432aaccd",
+      "version": 1,
+      "workspaceId": "pilot-create",
+      "runId": "7a22aca0-571b-4301-b895-b6122571fd86",
+      "at": "2026-12-07T02:21:51.370Z"
+    }
+  },
+  "execution": "RAN",
+  "evidence": {
+    "initial": [],
+    "apps": [],
+    "audit": [],
+    "calls": [
+      {
+        "name": "whoami",
+        "args": {},
+        "at": "2026-12-07T02:21:40.909Z"
+      },
+      {
+        "name": "listBases",
+        "args": {
+          "workspaceId": "pilot-create"
+        },
+        "at": "2026-12-07T02:21:42.048Z"
+      },
+      {
+        "name": "whoami",
+        "args": {},
+        "at": "2026-12-07T02:21:51.382Z"
+      },
+      {
+        "name": "listTools",
+        "args": {
+          "category": "bases"
+        },
+        "at": "2026-12-07T02:21:51.872Z"
+      },
+      {
+        "name": "listTools",
+        "args": {
+          "category": "tables"
+        },
+        "at": "2026-12-07T02:21:51.874Z"
+      }
+    ]
+  },
+  "faults": [],
+  "entries": []
+}

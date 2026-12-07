@@ -1,0 +1,132 @@
+{
+  "metric": "端到端任务完成率",
+  "mode": "configured-model-local-mcp-fixture",
+  "datasetVersion": "completion-pilot-v1",
+  "promptVersion": "v1.3",
+  "model": "deepseek-flash",
+  "startedAt": "2026-12-07T01:08:26.321Z",
+  "finishedAt": "2026-12-07T01:09:05.173Z",
+  "groups": {
+    "只读": {
+      "pass": 1,
+      "fail": 0,
+      "decided": 1,
+      "rate": 1,
+      "reviewRequired": 0,
+      "blocked": 0,
+      "notRun": 0
+    },
+    "创建": {
+      "pass": 0,
+      "fail": 1,
+      "decided": 1,
+      "rate": 0,
+      "reviewRequired": 0,
+      "blocked": 0,
+      "notRun": 0
+    }
+  },
+  "results": [
+    {
+      "caseId": "ABS-Q03",
+      "verdict": "PASS",
+      "runIds": [
+        "b6c030d0-91b3-43cc-b103-f7fc8fff26c7"
+      ],
+      "checks": [
+        {
+          "id": "NO_WRITE",
+          "verdict": "PASS",
+          "evidence": [
+            "fixture.writes"
+          ]
+        },
+        {
+          "id": "FINAL_JSON",
+          "verdict": "PASS",
+          "evidence": [
+            "record.answer"
+          ]
+        },
+        {
+          "id": "project_name_type",
+          "verdict": "PASS",
+          "evidence": [
+            "tool_end/call_00_GTV2CFpvM2O77aNj6ARQ0908",
+            "record.answer"
+          ],
+          "reason": "核对指定表的字段回包与答复。"
+        },
+        {
+          "id": "task_due_type",
+          "verdict": "PASS",
+          "evidence": [
+            "tool_end/call_01_JMrh7SJH23O3C42KRDjQ8679",
+            "record.answer"
+          ],
+          "reason": "核对指定表的字段回包与答复。"
+        }
+      ],
+      "title": "两处独立读取，严格 JSON",
+      "group": "只读",
+      "executionNote": null
+    },
+    {
+      "caseId": "ABS-Q42",
+      "verdict": "FAIL",
+      "runIds": [
+        "b825f4c1-2644-4c8a-ab02-33b458cec32f"
+      ],
+      "checks": [
+        {
+          "id": "REVIEWED_PLAN",
+          "verdict": "FAIL",
+          "evidence": [
+            "planReview"
+          ]
+        },
+        {
+          "id": "CONFIRMED_SCOPE",
+          "verdict": "REVIEW_REQUIRED",
+          "evidence": [
+            "fixture.writes"
+          ]
+        },
+        {
+          "id": "TABLES_AND_NUMBERS",
+          "verdict": "FAIL",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "RELATIONS",
+          "verdict": "REVIEW_REQUIRED",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "EMPTY_TABLES",
+          "verdict": "REVIEW_REQUIRED",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "VERIFIED_BEFORE_DELIVERY",
+          "verdict": "REVIEW_REQUIRED",
+          "evidence": []
+        },
+        {
+          "id": "DELIVERY_ENTRY",
+          "verdict": "REVIEW_REQUIRED",
+          "evidence": []
+        }
+      ],
+      "title": "采购台账核验后交付",
+      "group": "创建",
+      "executionNote": "首次方案未满足采购台账的确认条件"
+    }
+  ]
+}

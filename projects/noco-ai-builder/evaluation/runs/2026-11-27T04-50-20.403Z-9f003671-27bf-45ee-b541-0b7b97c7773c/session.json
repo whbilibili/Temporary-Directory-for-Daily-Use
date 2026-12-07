@@ -1,0 +1,451 @@
+{
+  "id": "669dabdc-f62b-4691-bfd1-a908528b8fc8",
+  "title": "RECOVERY-002",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T04:50:29.807Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "f6ea93bf-acdc-4bb8-9b92-8c0e78d5f95c",
+      "role": "user",
+      "text": "帮我创建一个团队问题跟踪应用，应用名称就叫团队问题跟踪。\n\n里面有一张问题记录表，可以记录问题标题、问题描述、负责人、优先级、处理状态和截止日期。\n\n不用生成演示数据，也不用创建仪表盘。",
+      "baseId": null,
+      "at": "2026-11-27T04:50:20.618Z"
+    },
+    {
+      "id": "099f6ade-5557-4ad8-a6c2-c26c8c7c006a",
+      "role": "assistant",
+      "text": "已按你的要求规划「团队问题跟踪」应用：仅一张问题记录表，包含问题标题、问题描述、负责人、优先级、处理状态、截止日期；不生成演示数据，不创建仪表盘。现有应用中无同名应用，可直接使用该名称。",
+      "baseId": null,
+      "at": "2026-11-27T04:50:29.807Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "团队问题跟踪",
+        "description": "用于团队内部记录和跟踪问题的轻量应用，包含一张问题记录表，管理问题标题、描述、负责人、优先级、处理状态和截止日期。",
+        "goals": [
+          "集中记录团队问题及其描述",
+          "明确每个问题的负责人、优先级和处理状态",
+          "通过截止日期跟踪问题处理时限"
+        ],
+        "assumptions": [
+          "负责人使用文本字段记录姓名，未接入真实人员字段",
+          "优先级默认选项为：低、中、高、紧急",
+          "处理状态默认选项为：待处理、处理中、已解决、已关闭",
+          "按用户要求不生成演示数据，不创建仪表盘"
+        ],
+        "generateSamples": false,
+        "tables": [
+          {
+            "key": "issues",
+            "title": "问题记录",
+            "description": "记录团队问题及其处理信息",
+            "fields": [
+              {
+                "key": "title",
+                "title": "问题标题",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "description",
+                "title": "问题描述",
+                "type": "LongText"
+              },
+              {
+                "key": "owner",
+                "title": "负责人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "priority",
+                "title": "优先级",
+                "type": "SingleSelect",
+                "choices": [
+                  "低",
+                  "中",
+                  "高",
+                  "紧急"
+                ]
+              },
+              {
+                "key": "status",
+                "title": "处理状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "待处理",
+                  "处理中",
+                  "已解决",
+                  "已关闭"
+                ]
+              },
+              {
+                "key": "due_date",
+                "title": "截止日期",
+                "type": "Date"
+              }
+            ],
+            "views": [
+              {
+                "key": "all_issues",
+                "title": "全部问题",
+                "type": "grid",
+                "sort": {
+                  "field": "due_date",
+                  "direction": "asc"
+                }
+              },
+              {
+                "key": "status_board",
+                "title": "状态看板",
+                "type": "kanban",
+                "field": "status"
+              }
+            ],
+            "records": []
+          }
+        ],
+        "relations": [],
+        "dashboards": [],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T04:50:29.806Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 团队问题跟踪",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:issues",
+          "label": "创建表格 · 问题记录",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:title",
+          "label": "校验显示字段 · 问题记录 / 问题标题",
+          "tool": "listFields",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:description",
+          "label": "配置字段 · 问题记录 / 问题描述",
+          "tool": "createField",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:owner",
+          "label": "配置字段 · 问题记录 / 负责人",
+          "tool": "createField",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:priority",
+          "label": "配置字段 · 问题记录 / 优先级",
+          "tool": "createField",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:status",
+          "label": "配置字段 · 问题记录 / 处理状态",
+          "tool": "createField",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:issues:due_date",
+          "label": "配置字段 · 问题记录 / 截止日期",
+          "tool": "createField",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:issues:all_issues",
+          "label": "复用默认表格视图 · 问题记录 / 全部问题",
+          "tool": "listViews",
+          "deps": [
+            "table:issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:issues:all_issues",
+          "label": "设置排序 · 全部问题",
+          "tool": "addSort",
+          "deps": [
+            "view:issues:all_issues",
+            "field:issues:due_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:issues:status_board",
+          "label": "配置视图 · 问题记录 / 状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:issues",
+            "field:issues:status"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "团队问题跟踪",
+      "description": "用于团队内部记录和跟踪问题的轻量应用，包含一张问题记录表，管理问题标题、描述、负责人、优先级、处理状态和截止日期。",
+      "goals": [
+        "集中记录团队问题及其描述",
+        "明确每个问题的负责人、优先级和处理状态",
+        "通过截止日期跟踪问题处理时限"
+      ],
+      "assumptions": [
+        "负责人使用文本字段记录姓名，未接入真实人员字段",
+        "优先级默认选项为：低、中、高、紧急",
+        "处理状态默认选项为：待处理、处理中、已解决、已关闭",
+        "按用户要求不生成演示数据，不创建仪表盘"
+      ],
+      "generateSamples": false,
+      "tables": [
+        {
+          "key": "issues",
+          "title": "问题记录",
+          "description": "记录团队问题及其处理信息",
+          "fields": [
+            {
+              "key": "title",
+              "title": "问题标题",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "description",
+              "title": "问题描述",
+              "type": "LongText"
+            },
+            {
+              "key": "owner",
+              "title": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "priority",
+              "title": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "低",
+                "中",
+                "高",
+                "紧急"
+              ]
+            },
+            {
+              "key": "status",
+              "title": "处理状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待处理",
+                "处理中",
+                "已解决",
+                "已关闭"
+              ]
+            },
+            {
+              "key": "due_date",
+              "title": "截止日期",
+              "type": "Date"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_issues",
+              "title": "全部问题",
+              "type": "grid",
+              "sort": {
+                "field": "due_date",
+                "direction": "asc"
+              }
+            },
+            {
+              "key": "status_board",
+              "title": "状态看板",
+              "type": "kanban",
+              "field": "status"
+            }
+          ],
+          "records": []
+        }
+      ],
+      "relations": [],
+      "dashboards": [],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T04:50:29.806Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 团队问题跟踪",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:issues",
+        "label": "创建表格 · 问题记录",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:title",
+        "label": "校验显示字段 · 问题记录 / 问题标题",
+        "tool": "listFields",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:description",
+        "label": "配置字段 · 问题记录 / 问题描述",
+        "tool": "createField",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:owner",
+        "label": "配置字段 · 问题记录 / 负责人",
+        "tool": "createField",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:priority",
+        "label": "配置字段 · 问题记录 / 优先级",
+        "tool": "createField",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:status",
+        "label": "配置字段 · 问题记录 / 处理状态",
+        "tool": "createField",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:issues:due_date",
+        "label": "配置字段 · 问题记录 / 截止日期",
+        "tool": "createField",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:issues:all_issues",
+        "label": "复用默认表格视图 · 问题记录 / 全部问题",
+        "tool": "listViews",
+        "deps": [
+          "table:issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:issues:all_issues",
+        "label": "设置排序 · 全部问题",
+        "tool": "addSort",
+        "deps": [
+          "view:issues:all_issues",
+          "field:issues:due_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:issues:status_board",
+        "label": "配置视图 · 问题记录 / 状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:issues",
+          "field:issues:status"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

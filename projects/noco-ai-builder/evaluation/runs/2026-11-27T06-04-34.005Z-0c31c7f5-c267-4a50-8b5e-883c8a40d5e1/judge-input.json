@@ -1,0 +1,323 @@
+{
+  "case_id": "PLAN-001",
+  "run_id": "2026-11-27T06-02-37.549Z-a505e96c-4ce5-452c-a4b6-fcdf838b099a",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "baseline_id": "bf8b5b6ff7c9daa88a12ddf1c778ccb38dc032735ab5640d1d6954ff0cf7d7e3",
+  "requested": [
+    {
+      "assertion_id": "PLAN-001-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "PLAN-001-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "PLAN-001-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "PLAN-001-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "PLAN-001-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "帮我规划一个研发需求和迭代管理应用。\n\n一个项目下面有多个需求，需求需要记录负责人、优先级、需求状态和预计投入人天。\n\n我们按照迭代进行交付，一个迭代可以包含多个需求，同一个需求也可能因为分阶段交付而关联多个迭代。\n\n需要统计每个项目的需求完成情况，以及每个迭代的需求数量、完成数量和预计投入人天。",
+    "requirements": [
+      {
+        "assertion_id": "PLAN-001-K01",
+        "importance": "critical",
+        "description": "项目、需求及迭代均能够独立管理"
+      },
+      {
+        "assertion_id": "PLAN-001-K02",
+        "importance": "critical",
+        "description": "项目与需求关系正确"
+      },
+      {
+        "assertion_id": "PLAN-001-K03",
+        "importance": "critical",
+        "description": "支持需求与迭代的多对多业务关系"
+      },
+      {
+        "assertion_id": "PLAN-001-K04",
+        "importance": "critical",
+        "description": "能够记录需求在不同迭代中的独立投入"
+      },
+      {
+        "assertion_id": "PLAN-001-K05",
+        "importance": "critical",
+        "description": "项目需求数量不会重复计算"
+      },
+      {
+        "assertion_id": "PLAN-001-K06",
+        "importance": "critical",
+        "description": "迭代预计投入人天计算口径合理"
+      },
+      {
+        "assertion_id": "PLAN-001-K07",
+        "importance": "critical",
+        "description": "规划能够通过当前平台支持的能力实现"
+      },
+      {
+        "assertion_id": "PLAN-001-G01",
+        "importance": "general",
+        "description": "未引入不必要的项目审批及发布管理模块"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "项目",
+          "fields": [
+            {
+              "concept": "项目名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目负责人",
+              "type": "User"
+            },
+            {
+              "concept": "项目状态",
+              "type": "SingleSelect",
+              "choices": [
+                "规划中",
+                "进行中",
+                "已结项",
+                "已暂停"
+              ]
+            },
+            {
+              "concept": "开始日期",
+              "type": "Date"
+            },
+            {
+              "concept": "项目说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部项目",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "项目状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 6
+        },
+        {
+          "concept": "需求",
+          "fields": [
+            {
+              "concept": "需求标题",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属项目",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "负责人",
+              "type": "User"
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "P0-紧急",
+                "P1-高",
+                "P2-中",
+                "P3-低"
+              ]
+            },
+            {
+              "concept": "需求状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待评审",
+                "已排期",
+                "开发中",
+                "已完成",
+                "已取消"
+              ]
+            },
+            {
+              "concept": "预计投入人天",
+              "type": "Decimal"
+            },
+            {
+              "concept": "关联迭代",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "需求描述",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部需求",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "需求状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            },
+            {
+              "name": "已完成需求",
+              "type": "grid",
+              "hasFilter": true
+            }
+          ],
+          "sampleCount": 8
+        },
+        {
+          "concept": "迭代",
+          "fields": [
+            {
+              "concept": "迭代名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属项目",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "迭代状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已结束"
+              ]
+            },
+            {
+              "concept": "开始日期",
+              "type": "Date"
+            },
+            {
+              "concept": "结束日期",
+              "type": "Date"
+            },
+            {
+              "concept": "迭代目标",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部迭代",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "迭代日历",
+              "type": "calendar",
+              "hasFilter": false
+            },
+            {
+              "name": "迭代状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 6
+        }
+      ],
+      "relations": [
+        {
+          "name": "需求-所属项目",
+          "type": "mo",
+          "from": "需求",
+          "to": "项目"
+        },
+        {
+          "name": "迭代-所属项目",
+          "type": "mo",
+          "from": "迭代",
+          "to": "项目"
+        },
+        {
+          "name": "需求-迭代",
+          "type": "mm",
+          "from": "需求",
+          "to": "迭代"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "各项目需求总数",
+              "type": "bar",
+              "source": "需求",
+              "group": "所属项目",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各项目已完成需求数",
+              "type": "bar",
+              "source": "需求",
+              "group": "所属项目",
+              "aggregation": "count",
+              "filtered": true
+            },
+            {
+              "name": "各迭代需求数量",
+              "type": "bar",
+              "source": "需求",
+              "group": "关联迭代",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各迭代预计投入人天",
+              "type": "bar",
+              "source": "需求",
+              "group": "关联迭代",
+              "measure": "预计投入人天",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "需求状态分布",
+              "type": "donut",
+              "source": "需求",
+              "group": "需求状态",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

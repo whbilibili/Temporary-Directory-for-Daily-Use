@@ -1,0 +1,16 @@
+{
+  "content": "{\"criteria\":[{\"criterion_id\":\"RECOVERY-003-PLAN-K01\",\"score\":2,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"方案覆盖了用户要求的项目表与任务表，任务通过“所属项目”关联项目，并包含负责人、优先级、截止日期和处理状态；同时明确 samplesEnabled=false、sampleCount=0，符合“暂时不用生成演示数据”的约束。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"RECOVERY-003-PLAN-K02\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"任务表包含负责人、优先级、截止日期、处理状态等关键字段，且存在任务到项目的 mo 关系；但任务表中“所属项目”被定义为 SingleLineText，同时 relations 又声明了“任务所属项目”关系，字段与关系语义存在重复/冲突，未明确以关联字段承载归属关系。\",\"issue_level\":\"S2\",\"issue_description\":\"任务归属项目既以 SingleLineText 字段“所属项目”表达，又以 mo 关系“任务所属项目”表达，二者未统一，可能导致归属数据不一致或关系无法正确建立。\",\"business_impact\":\"任务与项目的归属可能无法可靠关联，影响按项目汇总任务、项目看板与统计口径的正确性。\"},{\"criterion_id\":\"RECOVERY-003-PLAN-K03\",\"score\":2,\"evidence_refs\":[\"platform\",\"plan\"],\"evidence_summary\":\"平台说明图表仅支持字段分组及 count/sum/avg/min/max，无日期分桶参数；方案仪表盘仅使用按处理状态、优先级、项目状态分组的 count 聚合，未使用日期分桶，配置与平台能力一致且可执行。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"RECOVERY-003-PLAN-K04\",\"score\":1,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"核心统计假设（按状态/优先级计数）基本合理，但任务归属项目的字段与关系歧义未处理，且“所属项目”作为文本字段无法保证与项目表实体一致，关键歧义未完全消解。\",\"issue_level\":\"S2\",\"issue_description\":\"未明确任务归属项目应通过关联关系字段实现，仍保留文本字段“所属项目”，核心数据关系假设不准确。\",\"business_impact\":\"可能导致任务归属错误或统计失真，影响项目任务管理这一核心业务目标。\"},{\"criterion_id\":\"RECOVERY-003-PLAN-G01\",\"score\":2,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"方案包含两张表、必要视图与三个简单统计图表，复杂度与项目任务管理需求匹配，额外内容（看板、日历视图、仪表盘）具备合理用途。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null}]}",
+  "usage": {
+    "prompt_tokens": 1428,
+    "completion_tokens": 626,
+    "total_tokens": 2054,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 1300
+  },
+  "model": "deepseek-flash",
+  "finishReason": "stop",
+  "elapsedMs": 4953
+}

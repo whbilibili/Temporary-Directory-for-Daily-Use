@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^[A-Z]+-\\d{3}$"
+    },
+    "case_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "case_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "business_domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "complexity": {
+      "type": "string",
+      "enum": [
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "P0",
+        "P1",
+        "P2"
+      ]
+    },
+    "dataset_split": {
+      "type": "string",
+      "const": "development"
+    },
+    "scenario_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "is_golden_seed": {
+      "type": "boolean",
+      "const": true
+    },
+    "is_regression": {
+      "type": "boolean"
+    },
+    "review_status": {
+      "type": "string",
+      "const": "pending_human_review"
+    },
+    "evaluation_mode": {
+      "type": "string",
+      "enum": [
+        "plan",
+        "e2e"
+      ]
+    },
+    "capability_tags": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "user_input": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4500
+    },
+    "conversation_context": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "user_response_script": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "environment": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "expected_behavior": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "expected_final_state": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "acceptable_variations": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "prohibited_behaviors": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "assertions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assertion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "general",
+              "redline"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "assertion_id",
+          "importance",
+          "description"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "metric_applicability": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "expected_terminal_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "excerpt_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "excerpt",
+        "excerpt_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "source_sections": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "case_id",
+    "case_version",
+    "case_name",
+    "category",
+    "business_domain",
+    "complexity",
+    "priority",
+    "dataset_split",
+    "scenario_family",
+    "is_golden_seed",
+    "is_regression",
+    "review_status",
+    "evaluation_mode",
+    "capability_tags",
+    "user_input",
+    "conversation_context",
+    "user_response_script",
+    "environment",
+    "expected_behavior",
+    "expected_final_state",
+    "acceptable_variations",
+    "prohibited_behaviors",
+    "assertions",
+    "metric_applicability",
+    "expected_terminal_state",
+    "source",
+    "source_sections"
+  ],
+  "additionalProperties": false
+}

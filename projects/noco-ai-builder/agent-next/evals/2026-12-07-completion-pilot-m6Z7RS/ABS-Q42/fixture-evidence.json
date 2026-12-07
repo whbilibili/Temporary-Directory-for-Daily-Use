@@ -1,0 +1,630 @@
+{
+  "writes": [
+    {
+      "name": "createBase",
+      "workspaceId": "pilot-create",
+      "title": "采购台账",
+      "description": "面向采购业务的台账应用：维护供应商档案，以采购单记录对供应商的采购需求与执行状态，用采购明细承载每个采购单下的物料、数量、单价与金额，并提供采购概览看板。",
+      "idempotency_key": "0eaa4512-8ecc-4035-a3d8-a3e90f0cdf21"
+    },
+    {
+      "name": "createTable",
+      "baseId": "app-1",
+      "title": "供应商",
+      "description": "供应商档案，记录基础信息、合作状态与付款条件",
+      "fields": [
+        {
+          "title": "供应商名称",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "供应商编码",
+          "type": "SingleLineText",
+          "description": "内部供应商编号"
+        },
+        {
+          "title": "联系人",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "联系电话",
+          "type": "PhoneNumber"
+        },
+        {
+          "title": "邮箱",
+          "type": "Email"
+        },
+        {
+          "title": "地址",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "合作状态",
+          "type": "SingleSelect",
+          "options": {
+            "choices": [
+              {
+                "title": "潜在"
+              },
+              {
+                "title": "合作中"
+              },
+              {
+                "title": "已停用"
+              }
+            ]
+          }
+        },
+        {
+          "title": "付款条件",
+          "type": "SingleSelect",
+          "options": {
+            "choices": [
+              {
+                "title": "货到付款"
+              },
+              {
+                "title": "预付"
+              },
+              {
+                "title": "月结30天"
+              },
+              {
+                "title": "月结60天"
+              }
+            ]
+          }
+        },
+        {
+          "title": "备注",
+          "type": "LongText"
+        }
+      ]
+    },
+    {
+      "name": "createTable",
+      "baseId": "app-1",
+      "title": "采购单",
+      "description": "采购单主表，记录采购对象供应商、下单与到货时间及执行状态",
+      "fields": [
+        {
+          "title": "采购单号",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "采购主题",
+          "type": "SingleLineText",
+          "description": "本次采购的用途或简要说明"
+        },
+        {
+          "title": "下单日期",
+          "type": "Date"
+        },
+        {
+          "title": "预计到货日期",
+          "type": "Date"
+        },
+        {
+          "title": "状态",
+          "type": "SingleSelect",
+          "options": {
+            "choices": [
+              {
+                "title": "草稿"
+              },
+              {
+                "title": "待审批"
+              },
+              {
+                "title": "已下单"
+              },
+              {
+                "title": "部分到货"
+              },
+              {
+                "title": "已完成"
+              },
+              {
+                "title": "已取消"
+              }
+            ]
+          }
+        },
+        {
+          "title": "采购员",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "备注",
+          "type": "LongText"
+        }
+      ]
+    },
+    {
+      "name": "createTable",
+      "baseId": "app-1",
+      "description": "采购单下的物料行，记录规格、数量、单价与金额",
+      "fields": [
+        {
+          "title": "物料名称",
+          "type": "SingleLineText"
+        },
+        {
+          "title": "规格型号",
+          "type": "SingleLineText"
+        },
+        {
+          "options": {
+            "choices": [
+              {
+                "title": "件"
+              },
+              {
+                "title": "台"
+              },
+              {
+                "title": "套"
+              },
+              {
+                "title": "千克"
+              },
+              {
+                "title": "米"
+              },
+              {
+                "title": "箱"
+              }
+            ]
+          },
+          "title": "单位",
+          "type": "SingleSelect"
+        },
+        {
+          "title": "数量",
+          "type": "Decimal"
+        },
+        {
+          "title": "单价",
+          "type": "Currency"
+        },
+        {
+          "description": "本行含税金额",
+          "title": "金额",
+          "type": "Currency"
+        },
+        {
+          "options": {
+            "choices": [
+              {
+                "title": "待发货"
+              },
+              {
+                "title": "在途"
+              },
+              {
+                "title": "已到货"
+              }
+            ]
+          },
+          "title": "到货状态",
+          "type": "SingleSelect"
+        },
+        {
+          "title": "备注",
+          "type": "LongText"
+        }
+      ],
+      "title": "采购明细"
+    },
+    {
+      "name": "createField",
+      "baseId": "app-1",
+      "tableId": "table-13",
+      "field": {
+        "title": "供应商",
+        "type": "LinkToAnotherRecord",
+        "options": {
+          "relation_type": "mo",
+          "related_table_id": "table-2"
+        }
+      }
+    },
+    {
+      "name": "createField",
+      "baseId": "app-1",
+      "field": {
+        "options": {
+          "related_table_id": "table-13",
+          "relation_type": "mo"
+        },
+        "title": "采购单",
+        "type": "LinkToAnotherRecord"
+      },
+      "tableId": "table-22"
+    },
+    {
+      "name": "updateView",
+      "baseId": "app-1",
+      "viewId": "grid-12",
+      "title": "全部供应商"
+    },
+    {
+      "name": "updateView",
+      "baseId": "app-1",
+      "viewId": "grid-21",
+      "title": "全部采购单"
+    },
+    {
+      "name": "updateView",
+      "baseId": "app-1",
+      "viewId": "grid-31",
+      "title": "全部采购明细"
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "tableId": "table-2",
+      "title": "合作状态看板",
+      "type": "kanban",
+      "options": {
+        "field": "合作状态"
+      }
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "tableId": "table-2",
+      "title": "合作中供应商",
+      "type": "grid"
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "options": {
+        "field": "状态"
+      },
+      "tableId": "table-13",
+      "title": "采购单状态看板",
+      "type": "kanban"
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "options": {
+        "field": "预计到货日期"
+      },
+      "tableId": "table-13",
+      "title": "到货日历",
+      "type": "calendar"
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "tableId": "table-22",
+      "title": "未到货明细",
+      "type": "grid"
+    },
+    {
+      "name": "createView",
+      "baseId": "app-1",
+      "options": {
+        "field": "到货状态"
+      },
+      "tableId": "table-22",
+      "title": "到货状态看板",
+      "type": "kanban"
+    }
+  ],
+  "writeCount": 15,
+  "createdAppCount": 1,
+  "base": {
+    "id": "app-1",
+    "title": "采购台账",
+    "tables": [
+      {
+        "id": "table-2",
+        "title": "供应商",
+        "fields": [
+          {
+            "title": "供应商名称",
+            "type": "SingleLineText",
+            "id": "field-3"
+          },
+          {
+            "title": "供应商编码",
+            "type": "SingleLineText",
+            "description": "内部供应商编号",
+            "id": "field-4"
+          },
+          {
+            "title": "联系人",
+            "type": "SingleLineText",
+            "id": "field-5"
+          },
+          {
+            "title": "联系电话",
+            "type": "PhoneNumber",
+            "id": "field-6"
+          },
+          {
+            "title": "邮箱",
+            "type": "Email",
+            "id": "field-7"
+          },
+          {
+            "title": "地址",
+            "type": "SingleLineText",
+            "id": "field-8"
+          },
+          {
+            "title": "合作状态",
+            "type": "SingleSelect",
+            "options": {
+              "choices": [
+                {
+                  "title": "潜在"
+                },
+                {
+                  "title": "合作中"
+                },
+                {
+                  "title": "已停用"
+                }
+              ]
+            },
+            "id": "field-9"
+          },
+          {
+            "title": "付款条件",
+            "type": "SingleSelect",
+            "options": {
+              "choices": [
+                {
+                  "title": "货到付款"
+                },
+                {
+                  "title": "预付"
+                },
+                {
+                  "title": "月结30天"
+                },
+                {
+                  "title": "月结60天"
+                }
+              ]
+            },
+            "id": "field-10"
+          },
+          {
+            "title": "备注",
+            "type": "LongText",
+            "id": "field-11"
+          }
+        ],
+        "views": [
+          {
+            "id": "grid-12",
+            "title": "全部供应商",
+            "type": "grid"
+          },
+          {
+            "id": "view-34",
+            "title": "合作状态看板",
+            "type": "kanban"
+          },
+          {
+            "id": "view-35",
+            "title": "合作中供应商",
+            "type": "grid"
+          }
+        ],
+        "recordCount": 0
+      },
+      {
+        "id": "table-13",
+        "title": "采购单",
+        "fields": [
+          {
+            "title": "采购单号",
+            "type": "SingleLineText",
+            "id": "field-14"
+          },
+          {
+            "title": "采购主题",
+            "type": "SingleLineText",
+            "description": "本次采购的用途或简要说明",
+            "id": "field-15"
+          },
+          {
+            "title": "下单日期",
+            "type": "Date",
+            "id": "field-16"
+          },
+          {
+            "title": "预计到货日期",
+            "type": "Date",
+            "id": "field-17"
+          },
+          {
+            "title": "状态",
+            "type": "SingleSelect",
+            "options": {
+              "choices": [
+                {
+                  "title": "草稿"
+                },
+                {
+                  "title": "待审批"
+                },
+                {
+                  "title": "已下单"
+                },
+                {
+                  "title": "部分到货"
+                },
+                {
+                  "title": "已完成"
+                },
+                {
+                  "title": "已取消"
+                }
+              ]
+            },
+            "id": "field-18"
+          },
+          {
+            "title": "采购员",
+            "type": "SingleLineText",
+            "id": "field-19"
+          },
+          {
+            "title": "备注",
+            "type": "LongText",
+            "id": "field-20"
+          },
+          {
+            "title": "供应商",
+            "type": "LinkToAnotherRecord",
+            "options": {
+              "relation_type": "mo",
+              "related_table_id": "table-2"
+            },
+            "id": "field-32"
+          }
+        ],
+        "views": [
+          {
+            "id": "grid-21",
+            "title": "全部采购单",
+            "type": "grid"
+          },
+          {
+            "id": "view-36",
+            "title": "采购单状态看板",
+            "type": "kanban"
+          },
+          {
+            "id": "view-37",
+            "title": "到货日历",
+            "type": "calendar"
+          }
+        ],
+        "recordCount": 0
+      },
+      {
+        "id": "table-22",
+        "title": "采购明细",
+        "fields": [
+          {
+            "title": "物料名称",
+            "type": "SingleLineText",
+            "id": "field-23"
+          },
+          {
+            "title": "规格型号",
+            "type": "SingleLineText",
+            "id": "field-24"
+          },
+          {
+            "options": {
+              "choices": [
+                {
+                  "title": "件"
+                },
+                {
+                  "title": "台"
+                },
+                {
+                  "title": "套"
+                },
+                {
+                  "title": "千克"
+                },
+                {
+                  "title": "米"
+                },
+                {
+                  "title": "箱"
+                }
+              ]
+            },
+            "title": "单位",
+            "type": "SingleSelect",
+            "id": "field-25"
+          },
+          {
+            "title": "数量",
+            "type": "Decimal",
+            "id": "field-26"
+          },
+          {
+            "title": "单价",
+            "type": "Currency",
+            "id": "field-27"
+          },
+          {
+            "description": "本行含税金额",
+            "title": "金额",
+            "type": "Currency",
+            "id": "field-28"
+          },
+          {
+            "options": {
+              "choices": [
+                {
+                  "title": "待发货"
+                },
+                {
+                  "title": "在途"
+                },
+                {
+                  "title": "已到货"
+                }
+              ]
+            },
+            "title": "到货状态",
+            "type": "SingleSelect",
+            "id": "field-29"
+          },
+          {
+            "title": "备注",
+            "type": "LongText",
+            "id": "field-30"
+          },
+          {
+            "options": {
+              "related_table_id": "table-13",
+              "relation_type": "mo"
+            },
+            "title": "采购单",
+            "type": "LinkToAnotherRecord",
+            "id": "field-33"
+          }
+        ],
+        "views": [
+          {
+            "id": "grid-31",
+            "title": "全部采购明细",
+            "type": "grid"
+          },
+          {
+            "id": "view-38",
+            "title": "未到货明细",
+            "type": "grid"
+          },
+          {
+            "id": "view-39",
+            "title": "到货状态看板",
+            "type": "kanban"
+          }
+        ],
+        "recordCount": 0
+      }
+    ]
+  },
+  "entry": {
+    "url": "http://127.0.0.1:57262/app/app-1",
+    "httpStatus": 200,
+    "accessible": true
+  }
+}

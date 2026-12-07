@@ -1,0 +1,403 @@
+{
+  "id": "df437c9a-1a20-479c-a76a-ea121400e620",
+  "title": "DIAG-PLAN-001",
+  "mode": "live",
+  "workspaceId": "wxjkuxq8",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-26T18:14:22.612Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "aef37ea7-c9d4-4318-b468-c7236aca3df4",
+      "role": "user",
+      "text": "请规划一个单表的设备借用登记应用，记录设备名称、借用日期和归还状态，只需要主表和默认表格视图，不生成模拟数据，也不需要仪表盘。请给出待确认的方案。",
+      "baseId": null,
+      "at": "2026-11-26T18:13:44.379Z"
+    },
+    {
+      "id": "4da7cc85-93b1-405a-9136-f4914ee8e48b",
+      "role": "assistant",
+      "text": "已按你的要求规划单表「设备借用登记」应用：仅一张主表，含设备名称、借用日期、归还状态等基础字段，只保留默认表格视图，不生成模拟数据，不建仪表盘。方案待你确认后再执行。",
+      "baseId": null,
+      "at": "2026-11-26T18:14:22.612Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "设备借用登记",
+        "description": "用于登记设备借用情况的轻量应用，单表记录设备名称、借用日期与归还状态，仅含默认表格视图，不含模拟数据和仪表盘。",
+        "goals": [
+          "登记设备借用信息，包含设备名称、借用日期和归还状态",
+          "通过默认表格视图查看全部借用记录"
+        ],
+        "assumptions": [
+          "借用人为可选补充字段，用于区分借用记录归属",
+          "归还状态使用单选：未归还、已归还",
+          "借用日期使用日期类型，归还日期为可选补充字段",
+          "按用户要求不生成模拟数据、不创建仪表盘，仅保留默认表格视图"
+        ],
+        "generateSamples": false,
+        "tables": [
+          {
+            "key": "device_loans",
+            "title": "设备借用登记",
+            "description": "记录设备借用与归还情况",
+            "fields": [
+              {
+                "key": "device_name",
+                "title": "设备名称",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "borrow_date",
+                "title": "借用日期",
+                "type": "Date"
+              },
+              {
+                "key": "return_status",
+                "title": "归还状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "未归还",
+                  "已归还"
+                ],
+                "default_value": "未归还"
+              },
+              {
+                "key": "borrower",
+                "title": "借用人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "return_date",
+                "title": "归还日期",
+                "type": "Date"
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all_loans",
+                "title": "全部借用记录",
+                "type": "grid",
+                "sort": {
+                  "field": "borrow_date",
+                  "direction": "desc"
+                }
+              }
+            ],
+            "records": []
+          }
+        ],
+        "relations": [],
+        "dashboards": [],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-26T18:14:22.611Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 设备借用登记",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:device_loans",
+          "label": "创建表格 · 设备借用登记",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:device_name",
+          "label": "校验显示字段 · 设备借用登记 / 设备名称",
+          "tool": "listFields",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:borrow_date",
+          "label": "配置字段 · 设备借用登记 / 借用日期",
+          "tool": "createField",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:return_status",
+          "label": "配置字段 · 设备借用登记 / 归还状态",
+          "tool": "createField",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:borrower",
+          "label": "配置字段 · 设备借用登记 / 借用人",
+          "tool": "createField",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:return_date",
+          "label": "配置字段 · 设备借用登记 / 归还日期",
+          "tool": "createField",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:device_loans:remark",
+          "label": "配置字段 · 设备借用登记 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:device_loans:all_loans",
+          "label": "复用默认表格视图 · 设备借用登记 / 全部借用记录",
+          "tool": "listViews",
+          "deps": [
+            "table:device_loans"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:device_loans:all_loans",
+          "label": "设置排序 · 全部借用记录",
+          "tool": "addSort",
+          "deps": [
+            "view:device_loans:all_loans",
+            "field:device_loans:borrow_date"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "设备借用登记",
+      "description": "用于登记设备借用情况的轻量应用，单表记录设备名称、借用日期与归还状态，仅含默认表格视图，不含模拟数据和仪表盘。",
+      "goals": [
+        "登记设备借用信息，包含设备名称、借用日期和归还状态",
+        "通过默认表格视图查看全部借用记录"
+      ],
+      "assumptions": [
+        "借用人为可选补充字段，用于区分借用记录归属",
+        "归还状态使用单选：未归还、已归还",
+        "借用日期使用日期类型，归还日期为可选补充字段",
+        "按用户要求不生成模拟数据、不创建仪表盘，仅保留默认表格视图"
+      ],
+      "generateSamples": false,
+      "tables": [
+        {
+          "key": "device_loans",
+          "title": "设备借用登记",
+          "description": "记录设备借用与归还情况",
+          "fields": [
+            {
+              "key": "device_name",
+              "title": "设备名称",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "borrow_date",
+              "title": "借用日期",
+              "type": "Date"
+            },
+            {
+              "key": "return_status",
+              "title": "归还状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未归还",
+                "已归还"
+              ],
+              "default_value": "未归还"
+            },
+            {
+              "key": "borrower",
+              "title": "借用人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "return_date",
+              "title": "归还日期",
+              "type": "Date"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_loans",
+              "title": "全部借用记录",
+              "type": "grid",
+              "sort": {
+                "field": "borrow_date",
+                "direction": "desc"
+              }
+            }
+          ],
+          "records": []
+        }
+      ],
+      "relations": [],
+      "dashboards": [],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-26T18:14:22.611Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 设备借用登记",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:device_loans",
+        "label": "创建表格 · 设备借用登记",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:device_name",
+        "label": "校验显示字段 · 设备借用登记 / 设备名称",
+        "tool": "listFields",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:borrow_date",
+        "label": "配置字段 · 设备借用登记 / 借用日期",
+        "tool": "createField",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:return_status",
+        "label": "配置字段 · 设备借用登记 / 归还状态",
+        "tool": "createField",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:borrower",
+        "label": "配置字段 · 设备借用登记 / 借用人",
+        "tool": "createField",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:return_date",
+        "label": "配置字段 · 设备借用登记 / 归还日期",
+        "tool": "createField",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:device_loans:remark",
+        "label": "配置字段 · 设备借用登记 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:device_loans:all_loans",
+        "label": "复用默认表格视图 · 设备借用登记 / 全部借用记录",
+        "tool": "listViews",
+        "deps": [
+          "table:device_loans"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:device_loans:all_loans",
+        "label": "设置排序 · 全部借用记录",
+        "tool": "addSort",
+        "deps": [
+          "view:device_loans:all_loans",
+          "field:device_loans:borrow_date"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

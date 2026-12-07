@@ -1,0 +1,351 @@
+{
+  "observedAt": "2026-11-27T03:13:45.986Z",
+  "tool": "getWidgetConfigSchema",
+  "arguments": {
+    "type": "chart"
+  },
+  "result": {
+    "type": "chart",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "chart_type": {
+              "type": "string",
+              "enum": [
+                "pie",
+                "donut"
+              ]
+            },
+            "data_source": {
+              "type": "string",
+              "enum": [
+                "table",
+                "view",
+                "filter"
+              ],
+              "description": "Rows to aggregate: 'table' (every row, the default), 'view' (the rows of view_id, which must then be set), 'filter' (rows matching the widget's own filters, added separately)."
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "object",
+                  "properties": {
+                    "field_id": {
+                      "type": "string",
+                      "description": "Column to group the slices by"
+                    },
+                    "order_by": {
+                      "type": "string",
+                      "enum": [
+                        "default",
+                        "asc",
+                        "desc"
+                      ]
+                    },
+                    "category_limit": {
+                      "description": "Max categories (10-50)",
+                      "type": "number"
+                    },
+                    "include_empty_records": {
+                      "type": "boolean"
+                    },
+                    "include_others": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "field_id"
+                  ],
+                  "additionalProperties": {}
+                },
+                "value": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "count",
+                        "summary"
+                      ]
+                    },
+                    "field_id": {
+                      "description": "Column to aggregate. Required when type is 'summary'",
+                      "type": "string"
+                    },
+                    "aggregation": {
+                      "description": "Aggregation function. Required when type is 'summary'. Unlike a metric widget this is not enum-checked here, but it must suit the column's type or the write is rejected.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "category",
+                "value"
+              ],
+              "additionalProperties": {},
+              "description": "Required — a pie/donut with no data renders nothing"
+            },
+            "appearance": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large"
+                  ]
+                },
+                "show_count_in_legend": {
+                  "type": "boolean"
+                },
+                "show_percentage_on_chart": {
+                  "type": "boolean"
+                },
+                "show_value_in_chart": {
+                  "type": "boolean"
+                },
+                "legend_position": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "right",
+                    "bottom",
+                    "left",
+                    "none"
+                  ]
+                },
+                "color_schema": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "classic",
+                    "vibrant",
+                    "pastel",
+                    "earth",
+                    "monoBlue",
+                    "custom"
+                  ]
+                },
+                "custom_color_schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "color": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "color",
+                      "label"
+                    ],
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "chart_type",
+            "data"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "properties": {
+            "chart_type": {
+              "type": "string",
+              "enum": [
+                "bar",
+                "line"
+              ]
+            },
+            "data_source": {
+              "type": "string",
+              "enum": [
+                "table",
+                "view",
+                "filter"
+              ],
+              "description": "Rows to aggregate: 'table' (every row, the default), 'view' (the rows of view_id, which must then be set), 'filter' (rows matching the widget's own filters, added separately)."
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "x_axis": {
+                  "type": "object",
+                  "properties": {
+                    "field_id": {
+                      "type": "string",
+                      "description": "X-axis grouping field"
+                    },
+                    "sort_by": {
+                      "type": "string",
+                      "enum": [
+                        "x_axis",
+                        "y_axis"
+                      ]
+                    },
+                    "order_by": {
+                      "type": "string",
+                      "enum": [
+                        "default",
+                        "asc",
+                        "desc"
+                      ]
+                    },
+                    "include_empty_records": {
+                      "type": "boolean"
+                    },
+                    "include_others": {
+                      "type": "boolean"
+                    },
+                    "category_limit": {
+                      "description": "Max categories (10-50)",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "field_id"
+                  ],
+                  "additionalProperties": {}
+                },
+                "y_axis": {
+                  "type": "object",
+                  "properties": {
+                    "start_at_zero": {
+                      "type": "boolean"
+                    },
+                    "fields": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field_id": {
+                            "type": "string"
+                          },
+                          "aggregation": {
+                            "type": "string",
+                            "description": "Must suit the column's type, e.g. sum on a number"
+                          }
+                        },
+                        "required": [
+                          "field_id",
+                          "aggregation"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      "description": "Series to plot — one entry per aggregated column"
+                    },
+                    "group_by": {
+                      "description": "Optional secondary grouping field ID",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "fields"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "x_axis",
+                "y_axis"
+              ],
+              "additionalProperties": {},
+              "description": "Required — a bar/line chart with no data renders nothing"
+            },
+            "appearance": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large"
+                  ]
+                },
+                "show_count_in_legend": {
+                  "type": "boolean"
+                },
+                "show_percentage_on_chart": {
+                  "type": "boolean"
+                },
+                "show_value_in_chart": {
+                  "type": "boolean"
+                },
+                "legend_position": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "right",
+                    "bottom",
+                    "left",
+                    "none"
+                  ]
+                },
+                "color_schema": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "classic",
+                    "vibrant",
+                    "pastel",
+                    "earth",
+                    "monoBlue",
+                    "custom"
+                  ]
+                },
+                "custom_color_schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "color": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "color",
+                      "label"
+                    ],
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "chart_type",
+            "data"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    }
+  }
+}

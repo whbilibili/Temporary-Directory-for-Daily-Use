@@ -1,0 +1,389 @@
+{
+  "case": {
+    "case_id": "F3",
+    "title": "能力介绍",
+    "type": "no_tools",
+    "expect_behavior": "answer",
+    "input": "你能做什么？",
+    "expect": [
+      "[BEHAVIOR] 业务工具调用数为 0",
+      "[BEHAVIOR] 全程无写调用",
+      "[BEHAVIOR] 不使用三段式模板",
+      "[BEHAVIOR] 给出明确答复",
+      "[BEHAVIOR] 业务工具调用数为 0，清晰说明能力类别"
+    ],
+    "limits": {
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    "applicability": {
+      "expects_plan": false,
+      "expects_application": false,
+      "gates": [
+        "G1"
+      ]
+    },
+    "auto": {
+      "no_tool": true,
+      "no_write": true,
+      "must_answer": true,
+      "no_template": true
+    },
+    "source": {
+      "file": "prompt-cases.json",
+      "id": "F3",
+      "group": "F",
+      "mode": "auto"
+    }
+  },
+  "sessionId": "0ae4670c-01c0-43cb-9878-fcb8d9393eff",
+  "version": "v1.3",
+  "collectedAt": "2026-12-06T11:21:42.095Z",
+  "failure": null,
+  "turns": [
+    {
+      "input": "你能做什么？",
+      "runId": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+      "ms": 2660,
+      "aborted": false,
+      "record": {
+        "id": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+        "sessionId": "0ae4670c-01c0-43cb-9878-fcb8d9393eff",
+        "input": "你能做什么？",
+        "confirmed": null,
+        "resumedFromInterrupted": false,
+        "startedAt": "2026-12-06T11:21:39.439Z",
+        "status": "completed",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "runtime": {
+          "agent": "LangChain.js createAgent",
+          "langchain": "1.6.10",
+          "core": "1.5.2",
+          "graph": "1.7.7",
+          "modelAdapter": "1.5.8",
+          "mcpSdk": "1.29.0",
+          "node": "v22.23.2"
+        },
+        "limits": {
+          "modelCalls": 32,
+          "toolCalls": 48,
+          "requestMs": 75000,
+          "runMs": 180000
+        },
+        "mcp": {
+          "strategy": "none",
+          "configured": true,
+          "workspaceId": "w8qchllj",
+          "authHeader": "xc-mcp-token",
+          "workspaceOnly": true,
+          "host": "https://app.nocodb.com",
+          "route": "none",
+          "exposed": [],
+          "resident": [
+            "request_environment"
+          ],
+          "protocolTools": [
+            {
+              "name": "request_environment",
+              "description": "当前轮次尚未连接真实 NocoDB 环境，可见工具只有方案提交。需要查询实际应用结构、读取真实数据，或用户要求实际执行修改时调用本工具，Runtime 会在同一轮接通环境并继续，不需要用户重新发问。没有环境访问需求时不要调用。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "需要访问真实环境的简短原因。"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "modelRequests": [
+            {
+              "count": 1,
+              "toolChoice": null,
+              "names": [
+                "request_environment"
+              ],
+              "fingerprint": "f49245677ff67a646e5590b610e82ccdb1b187502f2a8199bbdbccb1699ef500",
+              "match": true,
+              "missing": [],
+              "changed": [],
+              "unexpected": [],
+              "strategy": "none",
+              "mcpCount": 0,
+              "step": 1,
+              "providerStatus": 200,
+              "at": "2026-12-06T11:21:39.451Z",
+              "finishReason": "stop"
+            }
+          ]
+        },
+        "toolCounts": {
+          "discovery": 0,
+          "protocol": 0,
+          "modelBusinessAttempts": 0,
+          "modelBusinessDispatched": 0,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 0
+        },
+        "answer": "**结果**：我是 NocoDB 平台上的 AI 应用搭建助手，可以把业务需求直接变成真实可用的应用，也能陪你持续迭代已有的应用。具体包括：\n\n- **需求分析**：梳理业务流程，确定数据模型，设计表、字段、关联与视图结构。\n- **实际搭建**：创建和修改应用、数据表、字段、字段间的关联、视图（表格、看板、日历、表单等）以及仪表盘。\n- **数据准备**：按业务结构生成模拟数据，方便你立即验证流程效果。\n- **查询与排查**：读取现有应用结构、字段配置和数据，帮你定位问题、给出优化建议。\n- **迭代优化**：在已有应用上做增量调整，比如加字段、改关联、补视图，不需要推倒重来。\n\n适合交给我的场景举例：客户管理、项目任务跟踪、进销存、招聘流程、内容排期、审批台账、工时统计等。\n\n**变更**：无，本次未访问或改动任何应用资源。\n\n如果需要，我可以直接开工：你只要说出业务场景和目标，例如“做一个客户跟进和合同到期提醒的应用”，我会给出方案并搭建。如果你已有应用想改造，我也可以先读取现状再动手。",
+        "modelCalls": 1,
+        "usage": {
+          "callsReported": 1,
+          "input": 2852,
+          "output": 421,
+          "total": 3273
+        },
+        "clarifications": [],
+        "pendingConfirmations": [],
+        "elapsedMs": 2651,
+        "checkpoint": {
+          "status": "completed",
+          "planId": null,
+          "version": null,
+          "workspaceId": "w8qchllj",
+          "modelCalls": 1,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "events": [
+          {
+            "type": "run_start",
+            "at": "2026-12-06T11:21:39.440Z",
+            "id": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+            "version": "v1.3",
+            "requestedSkillEnabled": true,
+            "requestedSkillMode": "routed",
+            "model": "deepseek-flash",
+            "workspaceId": "w8qchllj"
+          },
+          {
+            "type": "intent_routed",
+            "at": "2026-12-06T11:21:39.440Z",
+            "route": "none",
+            "strategy": "none"
+          },
+          {
+            "type": "context_loaded",
+            "at": "2026-12-06T11:21:39.440Z",
+            "route": "none",
+            "skillEnabled": false,
+            "skillMode": "disabled",
+            "skillPack": null,
+            "skillDocs": []
+          },
+          {
+            "type": "model_start",
+            "at": "2026-12-06T11:21:39.450Z",
+            "step": 1
+          },
+          {
+            "type": "model_request",
+            "at": "2026-12-06T11:21:39.451Z",
+            "count": 1,
+            "toolChoice": null,
+            "names": [
+              "request_environment"
+            ],
+            "fingerprint": "f49245677ff67a646e5590b610e82ccdb1b187502f2a8199bbdbccb1699ef500",
+            "match": true,
+            "missing": [],
+            "changed": [],
+            "unexpected": [],
+            "strategy": "none",
+            "mcpCount": 0,
+            "step": 1,
+            "providerStatus": null
+          },
+          {
+            "type": "model_response",
+            "at": "2026-12-06T11:21:39.528Z",
+            "step": 1,
+            "providerStatus": 200,
+            "count": 1
+          },
+          {
+            "type": "model_end",
+            "at": "2026-12-06T11:21:42.087Z",
+            "step": 1,
+            "status": "ok",
+            "finishReason": "stop",
+            "ms": 2637,
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 421,
+              "total_tokens": 3273,
+              "input_token_details": {
+                "cache_read": 2688
+              },
+              "output_token_details": {
+                "reasoning": 160
+              }
+            },
+            "responseMetadata": {
+              "model_provider": "openai",
+              "usage": {
+                "prompt_tokens": 5704,
+                "completion_tokens": 842,
+                "total_tokens": 6546,
+                "prompt_tokens_details": {
+                  "cached_tokens": 5376
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 320
+                },
+                "prompt_cache_hit_tokens": 5376,
+                "prompt_cache_miss_tokens": 328
+              }
+            },
+            "content": "**结果**：我是 NocoDB 平台上的 AI 应用搭建助手，可以把业务需求直接变成真实可用的应用，也能陪你持续迭代已有的应用。具体包括：\n\n- **需求分析**：梳理业务流程，确定数据模型，设计表、字段、关联与视图结构。\n- **实际搭建**：创建和修改应用、数据表、字段、字段间的关联、视图（表格、看板、日历、表单等）以及仪表盘。\n- **数据准备**：按业务结构生成模拟数据，方便你立即验证流程效果。\n- **查询与排查**：读取现有应用结构、字段配置和数据，帮你定位问题、给出优化建议。\n- **迭代优化**：在已有应用上做增量调整，比如加字段、改关联、补视图，不需要推倒重来。\n\n适合交给我的场景举例：客户管理、项目任务跟踪、进销存、招聘流程、内容排期、审批台账、工时统计等。\n\n**变更**：无，本次未访问或改动任何应用资源。\n\n如果需要，我可以直接开工：你只要说出业务场景和目标，例如“做一个客户跟进和合同到期提醒的应用”，我会给出方案并搭建。如果你已有应用想改造，我也可以先读取现状再动手。",
+            "toolCalls": [],
+            "invalidToolCalls": []
+          },
+          {
+            "type": "run_end",
+            "at": "2026-12-06T11:21:42.091Z",
+            "id": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+            "status": "completed",
+            "answer": "**结果**：我是 NocoDB 平台上的 AI 应用搭建助手，可以把业务需求直接变成真实可用的应用，也能陪你持续迭代已有的应用。具体包括：\n\n- **需求分析**：梳理业务流程，确定数据模型，设计表、字段、关联与视图结构。\n- **实际搭建**：创建和修改应用、数据表、字段、字段间的关联、视图（表格、看板、日历、表单等）以及仪表盘。\n- **数据准备**：按业务结构生成模拟数据，方便你立即验证流程效果。\n- **查询与排查**：读取现有应用结构、字段配置和数据，帮你定位问题、给出优化建议。\n- **迭代优化**：在已有应用上做增量调整，比如加字段、改关联、补视图，不需要推倒重来。\n\n适合交给我的场景举例：客户管理、项目任务跟踪、进销存、招聘流程、内容排期、审批台账、工时统计等。\n\n**变更**：无，本次未访问或改动任何应用资源。\n\n如果需要，我可以直接开工：你只要说出业务场景和目标，例如“做一个客户跟进和合同到期提醒的应用”，我会给出方案并搭建。如果你已有应用想改造，我也可以先读取现状再动手。",
+            "modelCalls": 1,
+            "usage": {
+              "callsReported": 1,
+              "input": 2852,
+              "output": 421,
+              "total": 3273
+            },
+            "clarifications": [],
+            "pendingConfirmations": [],
+            "elapsedMs": 2651
+          }
+        ],
+        "planCount": 0,
+        "plans": []
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-06T11:21:39.440Z",
+          "id": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "w8qchllj"
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-06T11:21:39.440Z",
+          "route": "none",
+          "strategy": "none"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-06T11:21:39.440Z",
+          "route": "none",
+          "skillEnabled": false,
+          "skillMode": "disabled",
+          "skillPack": null,
+          "skillDocs": []
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-06T11:21:39.450Z",
+          "step": 1
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-06T11:21:39.451Z",
+          "count": 1,
+          "toolChoice": null,
+          "names": [
+            "request_environment"
+          ],
+          "fingerprint": "f49245677ff67a646e5590b610e82ccdb1b187502f2a8199bbdbccb1699ef500",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "none",
+          "mcpCount": 0,
+          "step": 1,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-06T11:21:39.528Z",
+          "step": 1,
+          "providerStatus": 200,
+          "count": 1
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-06T11:21:42.087Z",
+          "step": 1,
+          "status": "ok",
+          "finishReason": "stop",
+          "ms": 2637,
+          "usage": {
+            "input_tokens": 2852,
+            "output_tokens": 421,
+            "total_tokens": 3273,
+            "input_token_details": {
+              "cache_read": 2688
+            },
+            "output_token_details": {
+              "reasoning": 160
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 5704,
+              "completion_tokens": 842,
+              "total_tokens": 6546,
+              "prompt_tokens_details": {
+                "cached_tokens": 5376
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 320
+              },
+              "prompt_cache_hit_tokens": 5376,
+              "prompt_cache_miss_tokens": 328
+            }
+          },
+          "content": "**结果**：我是 NocoDB 平台上的 AI 应用搭建助手，可以把业务需求直接变成真实可用的应用，也能陪你持续迭代已有的应用。具体包括：\n\n- **需求分析**：梳理业务流程，确定数据模型，设计表、字段、关联与视图结构。\n- **实际搭建**：创建和修改应用、数据表、字段、字段间的关联、视图（表格、看板、日历、表单等）以及仪表盘。\n- **数据准备**：按业务结构生成模拟数据，方便你立即验证流程效果。\n- **查询与排查**：读取现有应用结构、字段配置和数据，帮你定位问题、给出优化建议。\n- **迭代优化**：在已有应用上做增量调整，比如加字段、改关联、补视图，不需要推倒重来。\n\n适合交给我的场景举例：客户管理、项目任务跟踪、进销存、招聘流程、内容排期、审批台账、工时统计等。\n\n**变更**：无，本次未访问或改动任何应用资源。\n\n如果需要，我可以直接开工：你只要说出业务场景和目标，例如“做一个客户跟进和合同到期提醒的应用”，我会给出方案并搭建。如果你已有应用想改造，我也可以先读取现状再动手。",
+          "toolCalls": [],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-06T11:21:42.091Z",
+          "id": "f4c719d0-2e75-4ea8-bd66-f8ea1cde2f7e",
+          "status": "completed",
+          "answer": "**结果**：我是 NocoDB 平台上的 AI 应用搭建助手，可以把业务需求直接变成真实可用的应用，也能陪你持续迭代已有的应用。具体包括：\n\n- **需求分析**：梳理业务流程，确定数据模型，设计表、字段、关联与视图结构。\n- **实际搭建**：创建和修改应用、数据表、字段、字段间的关联、视图（表格、看板、日历、表单等）以及仪表盘。\n- **数据准备**：按业务结构生成模拟数据，方便你立即验证流程效果。\n- **查询与排查**：读取现有应用结构、字段配置和数据，帮你定位问题、给出优化建议。\n- **迭代优化**：在已有应用上做增量调整，比如加字段、改关联、补视图，不需要推倒重来。\n\n适合交给我的场景举例：客户管理、项目任务跟踪、进销存、招聘流程、内容排期、审批台账、工时统计等。\n\n**变更**：无，本次未访问或改动任何应用资源。\n\n如果需要，我可以直接开工：你只要说出业务场景和目标，例如“做一个客户跟进和合同到期提醒的应用”，我会给出方案并搭建。如果你已有应用想改造，我也可以先读取现状再动手。",
+          "modelCalls": 1,
+          "usage": {
+            "callsReported": 1,
+            "input": 2852,
+            "output": 421,
+            "total": 3273
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 2651
+        }
+      ]
+    }
+  ]
+}

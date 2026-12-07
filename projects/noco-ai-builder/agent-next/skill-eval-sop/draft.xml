@@ -1,0 +1,172 @@
+<title>Skill 评测与迭代 SOP</title>
+
+<p>本 SOP 用于回答两个问题：一个 Skill 是否真的可用，以及发现问题后如何改动而不越改越坏。适用于单技能、多技能及嵌入智能体后的各类 Skill，不限定具体模型、框架与评测平台。</p>
+
+<p><b>核心逻辑：</b>评测分层是为了让归因可判定，迭代约束是为了让改动可回滚。两件事同时成立，闭环才转得起来。</p>
+
+<h1 seq="auto">方法论：四条原则</h1>
+
+<table>
+<colgroup><col width="120"/><col width="280"/><col width="380"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>原则</p></th><th background-color="light-gray"><p>含义</p></th><th background-color="light-gray"><p>不这么做会发生什么</p></th></tr></thead>
+<tbody>
+<tr><td><p><b>分层隔离</b></p></td><td><p>每层评测只回答一个问题，变量尽量单一</p></td><td><p>端到端一次失败可能来自六处，归因退化为猜</p></td></tr>
+<tr><td><p><b>先归因后修改</b></p></td><td><p>先判定“是否 Skill 问题”，再定位改动位置</p></td><td><p>把工具、模型、上下文的问题当成 Skill 问题改，越改越差</p></td></tr>
+<tr><td><p><b>回归门禁</b></p></td><td><p>任何改动必须同时满足目标提升与回归不退化</p></td><td><p>修好一处、弄坏三处，且无法察觉</p></td></tr>
+<tr><td><p><b>冻结基线</p></p></td><td><p>评测集冻结为资产，Skill 可重写，基线集不可随手改</p></td><td><p>历史分数失去可比性，改十版才发现第三版最好</p></td></tr>
+</tbody>
+</table>
+
+<h1 seq="auto">评测分层：五层定义</h1>
+
+<p>静态评测只能给出结构基线，给不出效果基线。效果必须靠运行，且从隔离环境逐层向上，不要一上来就端到端。</p>
+
+<table>
+<colgroup><col width="90"/><col width="230"/><col width="230"/><col width="230"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>层</p></th><th background-color="light-gray"><p>只回答一个问题</p></th><th background-color="light-gray"><p>执行方式</p></th><th background-color="light-gray"><p>失败指向</p></th></tr></thead>
+<tbody>
+<tr><td><p>L0 结构</p></td><td><p>能否被正确发现与加载</p></td><td><p>静态检查：frontmatter、description、披露分层、步骤完整性</p></td><td><p>结构、元数据、分层设计</p></td></tr>
+<tr><td><p>L1 触发</p></td><td><p>该触发的触发，不该触发的不触发</p></td><td><p>批量 query 跑一遍，统计命中与误命中</p></td><td><p>description、触发词、边界表述</p></td></tr>
+<tr><td><p>L2 遵循</p></td><td><p>加载后是否按 SOP 执行</p></td><td><p>隔离环境，只提供该 Skill，固定模型与工具</p></td><td><p>正文步骤、约束措辞、详略分配</p></td></tr>
+<tr><td><p>L3 端到端</p></td><td><p>真实智能体下最终交付是否达标</p></td><td><p>全链路运行，按交付物验收</p></td><td><p>集成、上下文预算、工具协作</p></td></tr>
+<tr><td><p>L4 泛化</p></td><td><p>换说法、换输入形态是否退化</p></td><td><p>对抗用例抽检</p></td><td><p>过拟合、表述脆弱</p></td></tr>
+</tbody>
+</table>
+
+<p><b>准入门槛：</b>L0 不通过不进 L1；L1 触发准确率不达标不进 L2；L2 达标才允许进入集成评测。跳层评测的结论一律不作数。</p>
+
+<h1 seq="auto">评测集建设</h1>
+
+<h2 seq="auto">用例结构</h2>
+
+<p>每个 Skill 配一套独立用例集，分三类，数量按实际场景调整，但三类必须齐备。</p>
+
+<table>
+<colgroup><col width="130"/><col width="90"/><col width="280"/><col width="280"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>类别</p></th><th background-color="light-gray"><p>建议数量</p></th><th background-color="light-gray"><p>用途</p></th><th background-color="light-gray"><p>典型设计</p></th></tr></thead>
+<tbody>
+<tr><td><p>正向用例</p></td><td><p>10–20</p></td><td><p>主干场景，验证能否把事做对</p></td><td><p>覆盖主要工作流分支与典型输入</p></td></tr>
+<tr><td><p>负向与边界</p></td><td><p>5–10</p></td><td><p>验证边界判断与职责克制</p></td><td><p>不该触发的、该触发但信息残缺的、超出职责范围的</p></td></tr>
+<tr><td><p>对抗用例</p></td><td><p>5–10</p></td><td><p>验证表述鲁棒性，防过拟合</p></td><td><p>换说法、口语化、多轮分批补信息、带干扰项</p></td></tr>
+</tbody>
+</table>
+
+<h2 seq="auto">验收标准必须可判定</h2>
+
+<p>验收标准写成“看起来不错”等于没有标准。每条用例的验收项应当是二元可判定的陈述，例如必须调用某工具、输出必须包含某字段、统计口径必须为某方式、不得出现某行为。模糊项拆成多个原子检查项，不要把多个无关要求塞进一条。</p>
+
+<h2 seq="auto">稳定性口径</h2>
+
+<p>同一用例重复执行 3–5 次，记录单次通过率与多次之间的通过率波动。Skill 评测方差本身是信号：通过率不高且波动大，通常说明 Skill 表述存在歧义，模型在自由发挥，这属于 Skill 缺陷而非模型缺陷。</p>
+
+<h1 seq="auto">归因：先判断，再定位</h1>
+
+<h2 seq="auto">第一问：这真的是 Skill 的问题吗</h2>
+
+<p>按顺序排除三项，三项都通过才认定为 Skill 问题。</p>
+
+<table>
+<colgroup><col width="200"/><col width="300"/><col width="280"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>排除项</p></th><th background-color="light-gray"><p>判定方法</p></th><th background-color="light-gray"><p>结论</p></th></tr></thead>
+<tbody>
+<tr><td><p>工具能力边界</p></td><td><p>工具是否具备完成任务所需的操作</p></td><td><p>不具备则改 Skill 无效，应改能力或收窄职责</p></td></tr>
+<tr><td><p>模型能力边界</p></td><td><p>降低指令复杂度后同一任务是否可完成</p></td><td><p>可完成则属指令过载，需拆分步骤而非加规则</p></td></tr>
+<tr><td><p>上下文与加载</p></td><td><p>Trace 中 Skill 是否被加载、是否被截断</p></td><td><p>未加载属触发问题，被截断属篇幅问题</p></td></tr>
+</tbody>
+</table>
+
+<h2 seq="auto">第二问：属于哪一类失败</h2>
+
+<table>
+<colgroup><col width="180"/><col width="300"/><col width="300"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>失败现象</p></th><th background-color="light-gray"><p>证据位置</p></th><th background-color="light-gray"><p>改动位置</p></th></tr></thead>
+<tbody>
+<tr><td><p>没触发</p></td><td><p>加载记录中没有该 Skill</p></td><td><p>description 与触发词，不碰正文</p></td></tr>
+<tr><td><p>触发了没执行</p></td><td><p>已加载，但步骤在某处偏离</p></td><td><p>主文件步骤顺序与关键约束的措辞</p></td></tr>
+<tr><td><p>执行了但调用错</p></td><td><p>工具名、参数或前置条件错误</p></td><td><p>工具说明段与调用前置条件</p></td></tr>
+<tr><td><p>都对但结果不合格</p></td><td><p>流程完整，输出不达验收项</p></td><td><p>输出规范与质量标准段</p></td></tr>
+<tr><td><p>部分成功</p></td><td><p>特定分支或输入形态失败</p></td><td><p>补边界分支，不扩大通用规则</p></td></tr>
+</tbody>
+</table>
+
+<h2 seq="auto">归因方法：遮蔽对比优先</h2>
+
+<p>把 Skill 按段落回退到基线版本，逐段运行同一用例，观察哪一段回退后分数发生变化。这比让模型自由撰写诊断结论可靠得多。诊断与修改必须分两步产出：先出归因单，确认结论指向具体段落，再进入改动。</p>
+
+<h1 seq="auto">迭代约束：六条硬约束</h1>
+
+<ol seq="auto">
+<li><p><b>单一变量。</b>一次只改一个维度，触发词、步骤、工具说明、输出标准分开改。混改无法归因，也无法判断哪一处起了作用。</p></li>
+<li><p><b>膨胀预算。</b>给主文件设行数或 token 上限。每新增一条规则，必须回答能否合并进已有条目、能否删掉一条旧的。Skill 越长，指令遵循率越低，这是稳定的经验规律。</p></li>
+<li><p><b>补丁禁令。</b>只有一条用例失败时，先复跑多次排除采样随机性，先怀疑用例本身。至少三条同类失败才认定为系统性缺陷并修改 Skill。</p></li>
+<li><p><b>回归门禁。</b>改动必须同时满足：目标用例提升、回归集不退化、对抗用例抽检不退化。任一不满足即回滚。</p></li>
+<li><p><b>版本可回滚。</b>每次改动记录改了什么、为什么、哪些用例分数变了，保留基线快照，保证任何一版都能退回。</p></li>
+<li><p><b>采纳权在人。</b>迭代智能体只负责产出候选改动、归因结论与回归结果，是否采纳由人工或既定门禁规则决定，不自动上线。</p></li>
+</ol>
+
+<h1 seq="auto">执行 SOP：九步</h1>
+
+<table>
+<colgroup><col width="60"/><col width="200"/><col width="240"/><col width="280"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>步</p></th><th background-color="light-gray"><p>动作</p></th><th background-color="light-gray"><p>产出物</p></th><th background-color="light-gray"><p>通过条件</p></th></tr></thead>
+<tbody>
+<tr><td><p>1</p></td><td><p>立项：写清职责边界与成功定义</p></td><td><p>职责说明：负责什么、不负责什么、成功长什么样</p></td><td><p>边界清晰，成功标准可判定</p></td></tr>
+<tr><td><p>2</p></td><td><p>生成 v0：用 skill-creator 产出初版</p></td><td><p>SKILL.md 与配套引用文件</p></td><td><p>L0 结构检查通过</p></td></tr>
+<tr><td><p>3</p></td><td><p>建集：编写三类用例与验收标准</p></td><td><p>冻结的基线用例集</p></td><td><p>三类齐备，每条可判定</p></td></tr>
+<tr><td><p>4</p></td><td><p>隔离评测：跑 L1 与 L2</p></td><td><p>分层评测报告，含通过率与波动</p></td><td><p>触发准确率与遵循率达标</p></td></tr>
+<tr><td><p>5</p></td><td><p>集成评测：跑 L3</p></td><td><p>端到端评测报告</p></td><td><p>核心用例通过，无红线失败</p></td></tr>
+<tr><td><p>6</p></td><td><p>归因：三问排除加五类定位</p></td><td><p>归因单：结论指向具体段落</p></td><td><p>原因明确，可映射到改动位置</p></td></tr>
+<tr><td><p>7</p></td><td><p>候选改动：一次一个变量</p></td><td><p>改动草案与全量回归结果</p></td><td><p>目标提升且回归不退化</p></td></tr>
+<tr><td><p>8</p></td><td><p>门禁评审：人工或规则裁决</p></td><td><p>采纳或回滚决定，附记录</p></td><td><p>三项门禁全部满足</p></td></tr>
+<tr><td><p>9</p></td><td><p>上线回流：收集线上失败样本</p></td><td><p>增量用例集，标注来源与时间</p></td><td><p>不修改基线集，保持历史可比</p></td></tr>
+</tbody>
+</table>
+
+<h1 seq="auto">三个可直接填写的模板</h1>
+
+<h2 seq="auto">模板一：用例卡</h2>
+
+<table>
+<colgroup><col width="160"/><col width="580"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>字段</p></th><th background-color="light-gray"><p>填写要求</p></th></tr></thead>
+<tbody>
+<tr><td><p>case_id</p></td><td><p>唯一编号，含类别前缀，如 POS-001、NEG-002、ADV-003</p></td></tr>
+<tr><td><p>类别</p></td><td><p>正向、负向边界、对抗三选一</p></td></tr>
+<tr><td><p>输入</p></td><td><p>保留真实表达，不加工成规范需求文档</p></td></tr>
+<tr><td><p>前置条件</p></td><td><p>可访问的上下文、已有资源、环境状态</p></td></tr>
+<tr><td><p>预期行为</p></td><td><p>应做什么、不应做什么，含是否应触发</p></td></tr>
+<tr><td><p>验收项</p></td><td><p>逐条二元可判定，标注关键项与一般项</p></td></tr>
+<tr><td><p>禁止行为</p></td><td><p>出现即判失败的红线项</p></td></tr>
+</tbody>
+</table>
+
+<h2 seq="auto">模板二：归因单</h2>
+
+<table>
+<colgroup><col width="160"/><col width="580"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>字段</p></th><th background-color="light-gray"><p>填写要求</p></th></tr></thead>
+<tbody>
+<tr><td><p>失败用例</p></td><td><p>case_id 与失败次数</p></td></tr>
+<tr><td><p>三问结论</p></td><td><p>工具、模型、上下文逐项结论，写明是否排除</p></td></tr>
+<tr><td><p>失败类型</p></td><td><p>五类之一，不得同时勾选多个</p></td></tr>
+<tr><td><p>证据</p></td><td><p>Trace 位置、加载记录、具体偏离步骤</p></td></tr>
+<tr><td><p>目标段落</p></td><td><p>指向 Skill 中具体章节，不用“整体优化”这类表述</p></td></tr>
+<tr><td><p>遮蔽对比结果</p></td><td><p>回退哪一段后分数变化，用于佐证结论</p></td></tr>
+</tbody>
+</table>
+
+<h2 seq="auto">模板三：迭代记录</h2>
+
+<table>
+<colgroup><col width="160"/><col width="580"/></colgroup>
+<thead><tr><th background-color="light-gray"><p>字段</p></th><th background-color="light-gray"><p>填写要求</p></th></tr></thead>
+<tbody>
+<tr><td><p>版本</p></td><td><p>递增编号，附日期</p></td></tr>
+<tr><td><p>改动内容</p></td><td><p>改了哪一段、改成什么，一次只记一个变量</p></td></tr>
+<tr><td><p>改动依据</p></td><td><p>对应归因单编号</p></td></tr>
+<tr><td><p>分数变化</p></td><td><p>目标用例、回归集、对抗用例三组分数前后对比</p></td></tr>
+<tr><td><p>决策</p></td><td><p>采纳或回滚，附决定人</p></td></tr>
+</tbody>
+</table>
+
+<p><b>一句话执行原则：</b>先用隔离评测证明 Skill 被用上、照着做、做得对，再谈端到端；端到端失败先归因再动手；每次改动只动一处、必须过回归、必须可回滚。</p>

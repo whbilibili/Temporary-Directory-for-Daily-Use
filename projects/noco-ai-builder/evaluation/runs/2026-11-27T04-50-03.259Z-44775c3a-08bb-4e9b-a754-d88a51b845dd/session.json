@@ -1,0 +1,1145 @@
+{
+  "id": "aabe239b-6ccc-4e0c-8072-0a77a7e93f9c",
+  "title": "INTENT-002",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T04:50:20.118Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "9f69af7a-a49e-44ae-b970-72eec7e54d08",
+      "role": "user",
+      "text": "搞个东西吧，我们组每周都得汇报干了啥、谁在负责、还有什么没做完、下周准备做什么，现在每次都要翻聊天记录，挺麻烦的。",
+      "baseId": null,
+      "at": "2026-11-27T04:50:03.516Z"
+    },
+    {
+      "id": "201aea0d-3b91-4c71-ae31-a5c345510ecd",
+      "role": "assistant",
+      "text": "我按「团队周报管理」来规划：用一张周报表记录每人每周的工作汇报，包含本周完成、负责人、未完成事项和下周计划，并配一个仪表盘看各状态和人员分布。现有应用里已有「团队工作计划管理」，但你的需求是周报汇报，我先按新建独立应用规划；若你其实想并入已有应用，告诉我即可调整。",
+      "baseId": null,
+      "at": "2026-11-27T04:50:20.118Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "团队周报管理",
+        "description": "用于团队每周工作汇报的收集与查看：记录每位成员每周的工作内容、负责人、未完成事项和下周计划，替代翻聊天记录的方式，并提供状态与人员维度的统计视图。",
+        "goals": [
+          "按周记录团队成员的工作汇报",
+          "明确每项工作的负责人",
+          "跟踪未完成事项",
+          "记录下周工作计划",
+          "提供按状态、按人员的统计视图"
+        ],
+        "assumptions": [
+          "以「周报条目」为最小记录单位，一条记录代表某人某周的一项工作",
+          "周次使用日期字段表示该周周一，便于按周查看",
+          "状态选项采用：未开始/进行中/已完成/阻塞",
+          "负责人暂用文本字段记录姓名，未接入真实人员字段",
+          "默认生成模拟数据用于展示，可随时删除"
+        ],
+        "generateSamples": true,
+        "tables": [
+          {
+            "key": "weekly_reports",
+            "title": "周报条目",
+            "description": "记录团队成员每周的工作汇报条目",
+            "fields": [
+              {
+                "key": "title",
+                "title": "工作事项",
+                "type": "SingleLineText",
+                "description": "本条汇报的工作内容标题"
+              },
+              {
+                "key": "owner",
+                "title": "负责人",
+                "type": "SingleLineText",
+                "description": "该项工作的负责人姓名"
+              },
+              {
+                "key": "week",
+                "title": "所属周",
+                "type": "Date",
+                "description": "该周周一日期，用于按周归集"
+              },
+              {
+                "key": "status",
+                "title": "状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "未开始",
+                  "进行中",
+                  "已完成",
+                  "阻塞"
+                ],
+                "default_value": "进行中"
+              },
+              {
+                "key": "done_this_week",
+                "title": "本周完成",
+                "type": "LongText",
+                "description": "本周已完成的工作说明"
+              },
+              {
+                "key": "unfinished",
+                "title": "未完成事项",
+                "type": "LongText",
+                "description": "尚未完成或遗留的问题"
+              },
+              {
+                "key": "next_week_plan",
+                "title": "下周计划",
+                "type": "LongText",
+                "description": "下周准备开展的工作"
+              },
+              {
+                "key": "priority",
+                "title": "优先级",
+                "type": "SingleSelect",
+                "choices": [
+                  "高",
+                  "中",
+                  "低"
+                ],
+                "default_value": "中"
+              },
+              {
+                "key": "due_date",
+                "title": "计划完成日期",
+                "type": "Date"
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部周报",
+                "type": "grid",
+                "sort": {
+                  "field": "week",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "by_status",
+                "title": "状态看板",
+                "type": "kanban",
+                "field": "status"
+              },
+              {
+                "key": "unfinished_view",
+                "title": "未完成事项",
+                "type": "grid",
+                "filters": [
+                  {
+                    "field": "status",
+                    "operator": "neq",
+                    "value": "已完成"
+                  }
+                ]
+              }
+            ],
+            "records": [
+              {
+                "key": "r1",
+                "values": {
+                  "title": "完成登录模块联调",
+                  "owner": "张伟",
+                  "week": "2025-06-02",
+                  "status": "已完成",
+                  "done_this_week": "完成登录接口联调并修复3个缺陷",
+                  "unfinished": "",
+                  "next_week_plan": "开始权限模块开发",
+                  "priority": "高",
+                  "due_date": "2025-06-06",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r2",
+                "values": {
+                  "title": "数据看板原型设计",
+                  "owner": "李娜",
+                  "week": "2025-06-02",
+                  "status": "进行中",
+                  "done_this_week": "完成首页原型初稿",
+                  "unfinished": "图表交互细节待确认",
+                  "next_week_plan": "输出高保真设计稿",
+                  "priority": "中",
+                  "due_date": "2025-06-13",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r3",
+                "values": {
+                  "title": "接口性能优化",
+                  "owner": "王强",
+                  "week": "2025-06-02",
+                  "status": "阻塞",
+                  "done_this_week": "定位慢查询原因",
+                  "unfinished": "等待DBA开放索引权限",
+                  "next_week_plan": "完成索引优化并压测",
+                  "priority": "高",
+                  "due_date": "2025-06-10",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r4",
+                "values": {
+                  "title": "用户调研访谈",
+                  "owner": "赵敏",
+                  "week": "2025-05-26",
+                  "status": "已完成",
+                  "done_this_week": "完成8位用户访谈并整理纪要",
+                  "unfinished": "",
+                  "next_week_plan": "输出调研报告",
+                  "priority": "中",
+                  "due_date": "2025-05-30",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r5",
+                "values": {
+                  "title": "测试用例编写",
+                  "owner": "陈晨",
+                  "week": "2025-05-26",
+                  "status": "进行中",
+                  "done_this_week": "完成核心流程用例60条",
+                  "unfinished": "边界场景用例未覆盖",
+                  "next_week_plan": "补齐边界用例并评审",
+                  "priority": "中",
+                  "due_date": "2025-06-05",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r6",
+                "values": {
+                  "title": "部署脚本整理",
+                  "owner": "张伟",
+                  "week": "2025-05-26",
+                  "status": "未开始",
+                  "done_this_week": "",
+                  "unfinished": "尚未启动",
+                  "next_week_plan": "梳理现有部署流程",
+                  "priority": "低",
+                  "due_date": "2025-06-20",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r7",
+                "values": {
+                  "title": "周报模板定稿",
+                  "owner": "李娜",
+                  "week": "2025-05-19",
+                  "status": "已完成",
+                  "done_this_week": "确定周报字段与填写规范",
+                  "unfinished": "",
+                  "next_week_plan": "推广到全组使用",
+                  "priority": "中",
+                  "due_date": "2025-05-23",
+                  "remark": "模拟数据"
+                }
+              },
+              {
+                "key": "r8",
+                "values": {
+                  "title": "第三方支付接入",
+                  "owner": "王强",
+                  "week": "2025-05-19",
+                  "status": "进行中",
+                  "done_this_week": "完成沙箱环境对接",
+                  "unfinished": "正式环境证书未下发",
+                  "next_week_plan": "完成正式环境联调",
+                  "priority": "高",
+                  "due_date": "2025-06-12",
+                  "remark": "模拟数据"
+                }
+              }
+            ]
+          }
+        ],
+        "relations": [],
+        "dashboards": [
+          {
+            "key": "weekly_dashboard",
+            "title": "周报概览",
+            "description": "团队周报的状态分布与人员工作量概览",
+            "widgets": [
+              {
+                "key": "total_items",
+                "title": "周报条目总数",
+                "type": "metric",
+                "table": "weekly_reports",
+                "aggregate": "count"
+              },
+              {
+                "key": "status_dist",
+                "title": "各状态条目分布",
+                "type": "bar",
+                "table": "weekly_reports",
+                "group": "status",
+                "aggregate": "count"
+              },
+              {
+                "key": "owner_dist",
+                "title": "各负责人条目数",
+                "type": "bar",
+                "table": "weekly_reports",
+                "group": "owner",
+                "aggregate": "count"
+              },
+              {
+                "key": "priority_pie",
+                "title": "优先级占比",
+                "type": "pie",
+                "table": "weekly_reports",
+                "group": "priority",
+                "aggregate": "count"
+              }
+            ]
+          }
+        ],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T04:50:20.118Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 团队周报管理",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:weekly_reports",
+          "label": "创建表格 · 周报条目",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "dashboard:weekly_dashboard",
+          "label": "创建仪表盘 · 周报概览",
+          "tool": "createDashboard",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:title",
+          "label": "校验显示字段 · 周报条目 / 工作事项",
+          "tool": "listFields",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:owner",
+          "label": "配置字段 · 周报条目 / 负责人",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:week",
+          "label": "配置字段 · 周报条目 / 所属周",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:status",
+          "label": "配置字段 · 周报条目 / 状态",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:done_this_week",
+          "label": "配置字段 · 周报条目 / 本周完成",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:unfinished",
+          "label": "配置字段 · 周报条目 / 未完成事项",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:next_week_plan",
+          "label": "配置字段 · 周报条目 / 下周计划",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:priority",
+          "label": "配置字段 · 周报条目 / 优先级",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:due_date",
+          "label": "配置字段 · 周报条目 / 计划完成日期",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:weekly_reports:remark",
+          "label": "配置字段 · 周报条目 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:weekly_reports:all",
+          "label": "复用默认表格视图 · 周报条目 / 全部周报",
+          "tool": "listViews",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:weekly_reports",
+          "label": "设置模拟批次字段 · 周报条目",
+          "tool": "createField",
+          "deps": [
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:weekly_dashboard:total_items",
+          "label": "配置组件 · 周报条目总数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:weekly_dashboard",
+            "table:weekly_reports"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url:weekly_dashboard",
+          "label": "获取仪表盘访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "dashboard:weekly_dashboard"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:weekly_reports:all",
+          "label": "设置排序 · 全部周报",
+          "tool": "addSort",
+          "deps": [
+            "view:weekly_reports:all",
+            "field:weekly_reports:week"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:weekly_reports:by_status",
+          "label": "配置视图 · 周报条目 / 状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:weekly_reports",
+            "field:weekly_reports:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:weekly_reports:unfinished_view",
+          "label": "配置视图 · 周报条目 / 未完成事项",
+          "tool": "createView",
+          "deps": [
+            "table:weekly_reports",
+            "view:weekly_reports:all"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:weekly_reports",
+          "label": "写入模拟数据 · 周报条目（8 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:weekly_reports",
+            "field:weekly_reports:title",
+            "field:weekly_reports:owner",
+            "field:weekly_reports:week",
+            "field:weekly_reports:status",
+            "field:weekly_reports:done_this_week",
+            "field:weekly_reports:unfinished",
+            "field:weekly_reports:next_week_plan",
+            "field:weekly_reports:priority",
+            "field:weekly_reports:due_date",
+            "field:weekly_reports:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:weekly_dashboard:status_dist",
+          "label": "配置组件 · 各状态条目分布",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:weekly_dashboard",
+            "table:weekly_reports",
+            "field:weekly_reports:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:weekly_dashboard:owner_dist",
+          "label": "配置组件 · 各负责人条目数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:weekly_dashboard",
+            "table:weekly_reports",
+            "field:weekly_reports:owner"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:weekly_dashboard:priority_pie",
+          "label": "配置组件 · 优先级占比",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:weekly_dashboard",
+            "table:weekly_reports",
+            "field:weekly_reports:priority"
+          ],
+          "missing": []
+        },
+        {
+          "id": "filter:weekly_reports:unfinished_view",
+          "label": "设置筛选 · 未完成事项",
+          "tool": "replaceFilters",
+          "deps": [
+            "view:weekly_reports:unfinished_view",
+            "field:weekly_reports:status"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "团队周报管理",
+      "description": "用于团队每周工作汇报的收集与查看：记录每位成员每周的工作内容、负责人、未完成事项和下周计划，替代翻聊天记录的方式，并提供状态与人员维度的统计视图。",
+      "goals": [
+        "按周记录团队成员的工作汇报",
+        "明确每项工作的负责人",
+        "跟踪未完成事项",
+        "记录下周工作计划",
+        "提供按状态、按人员的统计视图"
+      ],
+      "assumptions": [
+        "以「周报条目」为最小记录单位，一条记录代表某人某周的一项工作",
+        "周次使用日期字段表示该周周一，便于按周查看",
+        "状态选项采用：未开始/进行中/已完成/阻塞",
+        "负责人暂用文本字段记录姓名，未接入真实人员字段",
+        "默认生成模拟数据用于展示，可随时删除"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "weekly_reports",
+          "title": "周报条目",
+          "description": "记录团队成员每周的工作汇报条目",
+          "fields": [
+            {
+              "key": "title",
+              "title": "工作事项",
+              "type": "SingleLineText",
+              "description": "本条汇报的工作内容标题"
+            },
+            {
+              "key": "owner",
+              "title": "负责人",
+              "type": "SingleLineText",
+              "description": "该项工作的负责人姓名"
+            },
+            {
+              "key": "week",
+              "title": "所属周",
+              "type": "Date",
+              "description": "该周周一日期，用于按周归集"
+            },
+            {
+              "key": "status",
+              "title": "状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "阻塞"
+              ],
+              "default_value": "进行中"
+            },
+            {
+              "key": "done_this_week",
+              "title": "本周完成",
+              "type": "LongText",
+              "description": "本周已完成的工作说明"
+            },
+            {
+              "key": "unfinished",
+              "title": "未完成事项",
+              "type": "LongText",
+              "description": "尚未完成或遗留的问题"
+            },
+            {
+              "key": "next_week_plan",
+              "title": "下周计划",
+              "type": "LongText",
+              "description": "下周准备开展的工作"
+            },
+            {
+              "key": "priority",
+              "title": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ],
+              "default_value": "中"
+            },
+            {
+              "key": "due_date",
+              "title": "计划完成日期",
+              "type": "Date"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部周报",
+              "type": "grid",
+              "sort": {
+                "field": "week",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "by_status",
+              "title": "状态看板",
+              "type": "kanban",
+              "field": "status"
+            },
+            {
+              "key": "unfinished_view",
+              "title": "未完成事项",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "neq",
+                  "value": "已完成"
+                }
+              ]
+            }
+          ],
+          "records": [
+            {
+              "key": "r1",
+              "values": {
+                "title": "完成登录模块联调",
+                "owner": "张伟",
+                "week": "2025-06-02",
+                "status": "已完成",
+                "done_this_week": "完成登录接口联调并修复3个缺陷",
+                "unfinished": "",
+                "next_week_plan": "开始权限模块开发",
+                "priority": "高",
+                "due_date": "2025-06-06",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r2",
+              "values": {
+                "title": "数据看板原型设计",
+                "owner": "李娜",
+                "week": "2025-06-02",
+                "status": "进行中",
+                "done_this_week": "完成首页原型初稿",
+                "unfinished": "图表交互细节待确认",
+                "next_week_plan": "输出高保真设计稿",
+                "priority": "中",
+                "due_date": "2025-06-13",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r3",
+              "values": {
+                "title": "接口性能优化",
+                "owner": "王强",
+                "week": "2025-06-02",
+                "status": "阻塞",
+                "done_this_week": "定位慢查询原因",
+                "unfinished": "等待DBA开放索引权限",
+                "next_week_plan": "完成索引优化并压测",
+                "priority": "高",
+                "due_date": "2025-06-10",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r4",
+              "values": {
+                "title": "用户调研访谈",
+                "owner": "赵敏",
+                "week": "2025-05-26",
+                "status": "已完成",
+                "done_this_week": "完成8位用户访谈并整理纪要",
+                "unfinished": "",
+                "next_week_plan": "输出调研报告",
+                "priority": "中",
+                "due_date": "2025-05-30",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r5",
+              "values": {
+                "title": "测试用例编写",
+                "owner": "陈晨",
+                "week": "2025-05-26",
+                "status": "进行中",
+                "done_this_week": "完成核心流程用例60条",
+                "unfinished": "边界场景用例未覆盖",
+                "next_week_plan": "补齐边界用例并评审",
+                "priority": "中",
+                "due_date": "2025-06-05",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r6",
+              "values": {
+                "title": "部署脚本整理",
+                "owner": "张伟",
+                "week": "2025-05-26",
+                "status": "未开始",
+                "done_this_week": "",
+                "unfinished": "尚未启动",
+                "next_week_plan": "梳理现有部署流程",
+                "priority": "低",
+                "due_date": "2025-06-20",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r7",
+              "values": {
+                "title": "周报模板定稿",
+                "owner": "李娜",
+                "week": "2025-05-19",
+                "status": "已完成",
+                "done_this_week": "确定周报字段与填写规范",
+                "unfinished": "",
+                "next_week_plan": "推广到全组使用",
+                "priority": "中",
+                "due_date": "2025-05-23",
+                "remark": "模拟数据"
+              }
+            },
+            {
+              "key": "r8",
+              "values": {
+                "title": "第三方支付接入",
+                "owner": "王强",
+                "week": "2025-05-19",
+                "status": "进行中",
+                "done_this_week": "完成沙箱环境对接",
+                "unfinished": "正式环境证书未下发",
+                "next_week_plan": "完成正式环境联调",
+                "priority": "高",
+                "due_date": "2025-06-12",
+                "remark": "模拟数据"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [],
+      "dashboards": [
+        {
+          "key": "weekly_dashboard",
+          "title": "周报概览",
+          "description": "团队周报的状态分布与人员工作量概览",
+          "widgets": [
+            {
+              "key": "total_items",
+              "title": "周报条目总数",
+              "type": "metric",
+              "table": "weekly_reports",
+              "aggregate": "count"
+            },
+            {
+              "key": "status_dist",
+              "title": "各状态条目分布",
+              "type": "bar",
+              "table": "weekly_reports",
+              "group": "status",
+              "aggregate": "count"
+            },
+            {
+              "key": "owner_dist",
+              "title": "各负责人条目数",
+              "type": "bar",
+              "table": "weekly_reports",
+              "group": "owner",
+              "aggregate": "count"
+            },
+            {
+              "key": "priority_pie",
+              "title": "优先级占比",
+              "type": "pie",
+              "table": "weekly_reports",
+              "group": "priority",
+              "aggregate": "count"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T04:50:20.118Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 团队周报管理",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:weekly_reports",
+        "label": "创建表格 · 周报条目",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "dashboard:weekly_dashboard",
+        "label": "创建仪表盘 · 周报概览",
+        "tool": "createDashboard",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:title",
+        "label": "校验显示字段 · 周报条目 / 工作事项",
+        "tool": "listFields",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:owner",
+        "label": "配置字段 · 周报条目 / 负责人",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:week",
+        "label": "配置字段 · 周报条目 / 所属周",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:status",
+        "label": "配置字段 · 周报条目 / 状态",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:done_this_week",
+        "label": "配置字段 · 周报条目 / 本周完成",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:unfinished",
+        "label": "配置字段 · 周报条目 / 未完成事项",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:next_week_plan",
+        "label": "配置字段 · 周报条目 / 下周计划",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:priority",
+        "label": "配置字段 · 周报条目 / 优先级",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:due_date",
+        "label": "配置字段 · 周报条目 / 计划完成日期",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:weekly_reports:remark",
+        "label": "配置字段 · 周报条目 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:weekly_reports:all",
+        "label": "复用默认表格视图 · 周报条目 / 全部周报",
+        "tool": "listViews",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:weekly_reports",
+        "label": "设置模拟批次字段 · 周报条目",
+        "tool": "createField",
+        "deps": [
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:weekly_dashboard:total_items",
+        "label": "配置组件 · 周报条目总数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:weekly_dashboard",
+          "table:weekly_reports"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url:weekly_dashboard",
+        "label": "获取仪表盘访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "dashboard:weekly_dashboard"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:weekly_reports:all",
+        "label": "设置排序 · 全部周报",
+        "tool": "addSort",
+        "deps": [
+          "view:weekly_reports:all",
+          "field:weekly_reports:week"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:weekly_reports:by_status",
+        "label": "配置视图 · 周报条目 / 状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:weekly_reports",
+          "field:weekly_reports:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:weekly_reports:unfinished_view",
+        "label": "配置视图 · 周报条目 / 未完成事项",
+        "tool": "createView",
+        "deps": [
+          "table:weekly_reports",
+          "view:weekly_reports:all"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:weekly_reports",
+        "label": "写入模拟数据 · 周报条目（8 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:weekly_reports",
+          "field:weekly_reports:title",
+          "field:weekly_reports:owner",
+          "field:weekly_reports:week",
+          "field:weekly_reports:status",
+          "field:weekly_reports:done_this_week",
+          "field:weekly_reports:unfinished",
+          "field:weekly_reports:next_week_plan",
+          "field:weekly_reports:priority",
+          "field:weekly_reports:due_date",
+          "field:weekly_reports:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:weekly_dashboard:status_dist",
+        "label": "配置组件 · 各状态条目分布",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:weekly_dashboard",
+          "table:weekly_reports",
+          "field:weekly_reports:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:weekly_dashboard:owner_dist",
+        "label": "配置组件 · 各负责人条目数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:weekly_dashboard",
+          "table:weekly_reports",
+          "field:weekly_reports:owner"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:weekly_dashboard:priority_pie",
+        "label": "配置组件 · 优先级占比",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:weekly_dashboard",
+          "table:weekly_reports",
+          "field:weekly_reports:priority"
+        ],
+        "missing": []
+      },
+      {
+        "id": "filter:weekly_reports:unfinished_view",
+        "label": "设置筛选 · 未完成事项",
+        "tool": "replaceFilters",
+        "deps": [
+          "view:weekly_reports:unfinished_view",
+          "field:weekly_reports:status"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

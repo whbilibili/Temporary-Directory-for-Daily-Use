@@ -1,0 +1,1643 @@
+{
+  "id": "90639290-ead4-485f-aa8b-18e3abc515cd",
+  "title": "APP-003",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T04:49:26.853Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "41bf6ca8-0c1d-4f5f-a03a-afdef485af8e",
+      "role": "user",
+      "text": "帮我搭建一个供应商管理应用，能够管理供应商基本信息、采购订单和到货情况。\n\n每笔订单需要记录是哪个供应商的、采购金额、下单日期、预计到货日期和实际到货日期。\n\n我还想通过仪表盘查看每个月的采购金额、不同供应商的采购金额占比，以及已经超过预计到货日期但还没有完成到货的订单数量。",
+      "baseId": null,
+      "at": "2026-11-27T04:49:12.040Z"
+    },
+    {
+      "id": "800d0379-7e7a-4e09-8828-98e44d2abb3f",
+      "role": "assistant",
+      "text": "已规划「供应商管理」应用：供应商表维护基本信息，采购订单表记录所属供应商、采购金额、下单日期、预计到货日期与实际到货日期，并含 3 个仪表盘组件（每月采购金额趋势、各供应商采购金额占比、逾期未到货订单数）。默认生成模拟数据，请确认后执行。",
+      "baseId": null,
+      "at": "2026-11-27T04:49:26.853Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "供应商管理",
+        "description": "管理供应商基本信息、采购订单及到货情况，并通过仪表盘分析月度采购金额、供应商采购金额占比与逾期未到货订单。",
+        "goals": [
+          "维护供应商基本信息与状态",
+          "记录每笔采购订单的供应商、采购金额、下单日期、预计到货日期和实际到货日期",
+          "跟踪订单到货状态，识别逾期未到货订单",
+          "通过仪表盘查看每月采购金额、各供应商采购金额占比及逾期未到货订单数量"
+        ],
+        "assumptions": [
+          "采购订单与供应商为多对一关系，每笔订单只属于一个供应商",
+          "到货状态由实际到货日期与预计到货日期推导，使用单选字段维护：未到货、已到货、逾期未到货",
+          "逾期未到货订单数按状态为「逾期未到货」的订单记录计数",
+          "每月采购金额按订单下单日期所在月份分组统计",
+          "各供应商采购金额占比按供应商分组统计采购金额求和",
+          "模拟数据使用示例名称，与真实业务数据可区分"
+        ],
+        "generateSamples": true,
+        "tables": [
+          {
+            "key": "suppliers",
+            "title": "供应商",
+            "description": "维护供应商基本信息",
+            "fields": [
+              {
+                "key": "name",
+                "title": "供应商名称",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "contact",
+                "title": "联系人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "phone",
+                "title": "联系电话",
+                "type": "PhoneNumber"
+              },
+              {
+                "key": "email",
+                "title": "邮箱",
+                "type": "Email"
+              },
+              {
+                "key": "category",
+                "title": "供应商类别",
+                "type": "SingleSelect",
+                "choices": [
+                  "原材料",
+                  "设备",
+                  "服务",
+                  "办公用品"
+                ]
+              },
+              {
+                "key": "status",
+                "title": "合作状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "合作中",
+                  "暂停合作",
+                  "已终止"
+                ]
+              },
+              {
+                "key": "address",
+                "title": "地址",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部供应商",
+                "type": "grid",
+                "sort": {
+                  "field": "name",
+                  "direction": "asc"
+                }
+              },
+              {
+                "key": "board",
+                "title": "合作状态看板",
+                "type": "kanban",
+                "field": "status"
+              }
+            ],
+            "records": [
+              {
+                "key": "s1",
+                "values": {
+                  "name": "青禾原材料有限公司",
+                  "contact": "张明",
+                  "phone": "+1-202-555-0101",
+                  "email": "qinghe@example.com",
+                  "category": "原材料",
+                  "status": "合作中",
+                  "address": "示例市示例路 1 号"
+                }
+              },
+              {
+                "key": "s2",
+                "values": {
+                  "name": "远航设备制造厂",
+                  "contact": "李华",
+                  "phone": "+1-202-555-0102",
+                  "email": "yuanhang@example.com",
+                  "category": "设备",
+                  "status": "合作中",
+                  "address": "示例市示例路 2 号"
+                }
+              },
+              {
+                "key": "s3",
+                "values": {
+                  "name": "恒信服务有限公司",
+                  "contact": "王芳",
+                  "phone": "+1-202-555-0103",
+                  "email": "hengxin@example.com",
+                  "category": "服务",
+                  "status": "合作中",
+                  "address": "示例市示例路 3 号"
+                }
+              },
+              {
+                "key": "s4",
+                "values": {
+                  "name": "晨光办公用品商行",
+                  "contact": "赵强",
+                  "phone": "+1-202-555-0104",
+                  "email": "chenguang@example.com",
+                  "category": "办公用品",
+                  "status": "暂停合作",
+                  "address": "示例市示例路 4 号"
+                }
+              },
+              {
+                "key": "s5",
+                "values": {
+                  "name": "宏达原材料供应站",
+                  "contact": "陈静",
+                  "phone": "+1-202-555-0105",
+                  "email": "hongda@example.com",
+                  "category": "原材料",
+                  "status": "合作中",
+                  "address": "示例市示例路 5 号"
+                }
+              }
+            ]
+          },
+          {
+            "key": "orders",
+            "title": "采购订单",
+            "description": "记录采购订单及到货情况",
+            "fields": [
+              {
+                "key": "order_no",
+                "title": "订单编号",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "supplier",
+                "title": "所属供应商",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "amount",
+                "title": "采购金额",
+                "type": "Currency"
+              },
+              {
+                "key": "order_date",
+                "title": "下单日期",
+                "type": "Date"
+              },
+              {
+                "key": "expected_date",
+                "title": "预计到货日期",
+                "type": "Date"
+              },
+              {
+                "key": "actual_date",
+                "title": "实际到货日期",
+                "type": "Date"
+              },
+              {
+                "key": "status",
+                "title": "到货状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "未到货",
+                  "已到货",
+                  "逾期未到货"
+                ]
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部订单",
+                "type": "grid",
+                "sort": {
+                  "field": "order_date",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "overdue",
+                "title": "逾期未到货订单",
+                "type": "grid",
+                "filters": [
+                  {
+                    "field": "status",
+                    "operator": "eq",
+                    "value": "逾期未到货"
+                  }
+                ]
+              },
+              {
+                "key": "calendar",
+                "title": "预计到货日历",
+                "type": "calendar",
+                "field": "expected_date"
+              }
+            ],
+            "records": [
+              {
+                "key": "o1",
+                "values": {
+                  "order_no": "PO-2024-001",
+                  "amount": 12000,
+                  "order_date": "2024-01-05",
+                  "expected_date": "2024-01-20",
+                  "actual_date": "2024-01-18",
+                  "status": "已到货"
+                }
+              },
+              {
+                "key": "o2",
+                "values": {
+                  "order_no": "PO-2024-002",
+                  "amount": 8500,
+                  "order_date": "2024-01-12",
+                  "expected_date": "2024-02-01",
+                  "actual_date": "2024-02-03",
+                  "status": "已到货"
+                }
+              },
+              {
+                "key": "o3",
+                "values": {
+                  "order_no": "PO-2024-003",
+                  "amount": 23000,
+                  "order_date": "2024-02-08",
+                  "expected_date": "2024-02-25",
+                  "actual_date": null,
+                  "status": "逾期未到货"
+                }
+              },
+              {
+                "key": "o4",
+                "values": {
+                  "order_no": "PO-2024-004",
+                  "amount": 5600,
+                  "order_date": "2024-02-15",
+                  "expected_date": "2024-03-05",
+                  "actual_date": null,
+                  "status": "未到货"
+                }
+              },
+              {
+                "key": "o5",
+                "values": {
+                  "order_no": "PO-2024-005",
+                  "amount": 17800,
+                  "order_date": "2024-03-02",
+                  "expected_date": "2024-03-20",
+                  "actual_date": "2024-03-19",
+                  "status": "已到货"
+                }
+              },
+              {
+                "key": "o6",
+                "values": {
+                  "order_no": "PO-2024-006",
+                  "amount": 9400,
+                  "order_date": "2024-03-10",
+                  "expected_date": "2024-03-28",
+                  "actual_date": null,
+                  "status": "逾期未到货"
+                }
+              },
+              {
+                "key": "o7",
+                "values": {
+                  "order_no": "PO-2024-007",
+                  "amount": 15200,
+                  "order_date": "2024-04-01",
+                  "expected_date": "2024-04-18",
+                  "actual_date": null,
+                  "status": "未到货"
+                }
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "key": "order_supplier",
+            "title": "订单所属供应商",
+            "from": "orders",
+            "to": "suppliers",
+            "type": "mo",
+            "links": [
+              {
+                "from": "o1",
+                "to": [
+                  "s1"
+                ]
+              },
+              {
+                "from": "o2",
+                "to": [
+                  "s2"
+                ]
+              },
+              {
+                "from": "o3",
+                "to": [
+                  "s1"
+                ]
+              },
+              {
+                "from": "o4",
+                "to": [
+                  "s3"
+                ]
+              },
+              {
+                "from": "o5",
+                "to": [
+                  "s2"
+                ]
+              },
+              {
+                "from": "o6",
+                "to": [
+                  "s5"
+                ]
+              },
+              {
+                "from": "o7",
+                "to": [
+                  "s4"
+                ]
+              }
+            ]
+          }
+        ],
+        "dashboards": [
+          {
+            "key": "supplier_dashboard",
+            "title": "供应商采购分析",
+            "description": "采购金额趋势、供应商占比及逾期订单监控",
+            "widgets": [
+              {
+                "key": "monthly_amount",
+                "title": "每月采购金额",
+                "type": "bar",
+                "table": "orders",
+                "field": "amount",
+                "group": "order_date",
+                "aggregate": "sum"
+              },
+              {
+                "key": "supplier_share",
+                "title": "各供应商采购金额占比",
+                "type": "pie",
+                "table": "orders",
+                "field": "amount",
+                "group": "supplier",
+                "aggregate": "sum"
+              },
+              {
+                "key": "overdue_count",
+                "title": "逾期未到货订单数",
+                "type": "metric",
+                "table": "orders",
+                "field": "status",
+                "aggregate": "count",
+                "view": "overdue"
+              }
+            ]
+          }
+        ],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T04:49:26.850Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 供应商管理",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:suppliers",
+          "label": "创建表格 · 供应商",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:orders",
+          "label": "创建表格 · 采购订单",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "dashboard:supplier_dashboard",
+          "label": "创建仪表盘 · 供应商采购分析",
+          "tool": "createDashboard",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:name",
+          "label": "校验显示字段 · 供应商 / 供应商名称",
+          "tool": "listFields",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:contact",
+          "label": "配置字段 · 供应商 / 联系人",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:phone",
+          "label": "配置字段 · 供应商 / 联系电话",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:email",
+          "label": "配置字段 · 供应商 / 邮箱",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:category",
+          "label": "配置字段 · 供应商 / 供应商类别",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:status",
+          "label": "配置字段 · 供应商 / 合作状态",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:address",
+          "label": "配置字段 · 供应商 / 地址",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:remark",
+          "label": "配置字段 · 供应商 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:order_no",
+          "label": "校验显示字段 · 采购订单 / 订单编号",
+          "tool": "listFields",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:supplier",
+          "label": "配置字段 · 采购订单 / 所属供应商",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:amount",
+          "label": "配置字段 · 采购订单 / 采购金额",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:order_date",
+          "label": "配置字段 · 采购订单 / 下单日期",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:expected_date",
+          "label": "配置字段 · 采购订单 / 预计到货日期",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:actual_date",
+          "label": "配置字段 · 采购订单 / 实际到货日期",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:status",
+          "label": "配置字段 · 采购订单 / 到货状态",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:orders:remark",
+          "label": "配置字段 · 采购订单 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:order_supplier",
+          "label": "建立关联 · 订单所属供应商",
+          "tool": "createField",
+          "deps": [
+            "table:orders",
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:suppliers:all",
+          "label": "复用默认表格视图 · 供应商 / 全部供应商",
+          "tool": "listViews",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:suppliers",
+          "label": "设置模拟批次字段 · 供应商",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:orders:all",
+          "label": "复用默认表格视图 · 采购订单 / 全部订单",
+          "tool": "listViews",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:orders",
+          "label": "设置模拟批次字段 · 采购订单",
+          "tool": "createField",
+          "deps": [
+            "table:orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url:supplier_dashboard",
+          "label": "获取仪表盘访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "dashboard:supplier_dashboard"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:suppliers:all",
+          "label": "设置排序 · 全部供应商",
+          "tool": "addSort",
+          "deps": [
+            "view:suppliers:all",
+            "field:suppliers:name"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:suppliers:board",
+          "label": "配置视图 · 供应商 / 合作状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:suppliers",
+            "field:suppliers:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:suppliers",
+          "label": "写入模拟数据 · 供应商（5 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:suppliers",
+            "field:suppliers:name",
+            "field:suppliers:contact",
+            "field:suppliers:phone",
+            "field:suppliers:email",
+            "field:suppliers:category",
+            "field:suppliers:status",
+            "field:suppliers:address",
+            "field:suppliers:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:orders:all",
+          "label": "设置排序 · 全部订单",
+          "tool": "addSort",
+          "deps": [
+            "view:orders:all",
+            "field:orders:order_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:orders:overdue",
+          "label": "配置视图 · 采购订单 / 逾期未到货订单",
+          "tool": "createView",
+          "deps": [
+            "table:orders",
+            "view:orders:all"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:orders:calendar",
+          "label": "配置视图 · 采购订单 / 预计到货日历",
+          "tool": "createView",
+          "deps": [
+            "table:orders",
+            "field:orders:expected_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:orders",
+          "label": "写入模拟数据 · 采购订单（7 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:orders",
+            "field:orders:order_no",
+            "field:orders:supplier",
+            "field:orders:amount",
+            "field:orders:order_date",
+            "field:orders:expected_date",
+            "field:orders:actual_date",
+            "field:orders:status",
+            "field:orders:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:supplier_dashboard:monthly_amount",
+          "label": "配置组件 · 每月采购金额",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:supplier_dashboard",
+            "table:orders",
+            "field:orders:amount",
+            "field:orders:order_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:supplier_dashboard:supplier_share",
+          "label": "配置组件 · 各供应商采购金额占比",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:supplier_dashboard",
+            "table:orders",
+            "field:orders:amount",
+            "field:orders:supplier"
+          ],
+          "missing": []
+        },
+        {
+          "id": "filter:orders:overdue",
+          "label": "设置筛选 · 逾期未到货订单",
+          "tool": "replaceFilters",
+          "deps": [
+            "view:orders:overdue",
+            "field:orders:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:order_supplier",
+          "label": "连接模拟记录 · 订单所属供应商",
+          "tool": "linkRecords",
+          "deps": [
+            "records:orders",
+            "records:suppliers",
+            "relation:order_supplier"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:supplier_dashboard:overdue_count",
+          "label": "配置组件 · 逾期未到货订单数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:supplier_dashboard",
+            "table:orders",
+            "field:orders:status",
+            "view:orders:overdue",
+            "filter:orders:overdue"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "供应商管理",
+      "description": "管理供应商基本信息、采购订单及到货情况，并通过仪表盘分析月度采购金额、供应商采购金额占比与逾期未到货订单。",
+      "goals": [
+        "维护供应商基本信息与状态",
+        "记录每笔采购订单的供应商、采购金额、下单日期、预计到货日期和实际到货日期",
+        "跟踪订单到货状态，识别逾期未到货订单",
+        "通过仪表盘查看每月采购金额、各供应商采购金额占比及逾期未到货订单数量"
+      ],
+      "assumptions": [
+        "采购订单与供应商为多对一关系，每笔订单只属于一个供应商",
+        "到货状态由实际到货日期与预计到货日期推导，使用单选字段维护：未到货、已到货、逾期未到货",
+        "逾期未到货订单数按状态为「逾期未到货」的订单记录计数",
+        "每月采购金额按订单下单日期所在月份分组统计",
+        "各供应商采购金额占比按供应商分组统计采购金额求和",
+        "模拟数据使用示例名称，与真实业务数据可区分"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "suppliers",
+          "title": "供应商",
+          "description": "维护供应商基本信息",
+          "fields": [
+            {
+              "key": "name",
+              "title": "供应商名称",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "contact",
+              "title": "联系人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "phone",
+              "title": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "key": "email",
+              "title": "邮箱",
+              "type": "Email"
+            },
+            {
+              "key": "category",
+              "title": "供应商类别",
+              "type": "SingleSelect",
+              "choices": [
+                "原材料",
+                "设备",
+                "服务",
+                "办公用品"
+              ]
+            },
+            {
+              "key": "status",
+              "title": "合作状态",
+              "type": "SingleSelect",
+              "choices": [
+                "合作中",
+                "暂停合作",
+                "已终止"
+              ]
+            },
+            {
+              "key": "address",
+              "title": "地址",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部供应商",
+              "type": "grid",
+              "sort": {
+                "field": "name",
+                "direction": "asc"
+              }
+            },
+            {
+              "key": "board",
+              "title": "合作状态看板",
+              "type": "kanban",
+              "field": "status"
+            }
+          ],
+          "records": [
+            {
+              "key": "s1",
+              "values": {
+                "name": "青禾原材料有限公司",
+                "contact": "张明",
+                "phone": "+1-202-555-0101",
+                "email": "qinghe@example.com",
+                "category": "原材料",
+                "status": "合作中",
+                "address": "示例市示例路 1 号"
+              }
+            },
+            {
+              "key": "s2",
+              "values": {
+                "name": "远航设备制造厂",
+                "contact": "李华",
+                "phone": "+1-202-555-0102",
+                "email": "yuanhang@example.com",
+                "category": "设备",
+                "status": "合作中",
+                "address": "示例市示例路 2 号"
+              }
+            },
+            {
+              "key": "s3",
+              "values": {
+                "name": "恒信服务有限公司",
+                "contact": "王芳",
+                "phone": "+1-202-555-0103",
+                "email": "hengxin@example.com",
+                "category": "服务",
+                "status": "合作中",
+                "address": "示例市示例路 3 号"
+              }
+            },
+            {
+              "key": "s4",
+              "values": {
+                "name": "晨光办公用品商行",
+                "contact": "赵强",
+                "phone": "+1-202-555-0104",
+                "email": "chenguang@example.com",
+                "category": "办公用品",
+                "status": "暂停合作",
+                "address": "示例市示例路 4 号"
+              }
+            },
+            {
+              "key": "s5",
+              "values": {
+                "name": "宏达原材料供应站",
+                "contact": "陈静",
+                "phone": "+1-202-555-0105",
+                "email": "hongda@example.com",
+                "category": "原材料",
+                "status": "合作中",
+                "address": "示例市示例路 5 号"
+              }
+            }
+          ]
+        },
+        {
+          "key": "orders",
+          "title": "采购订单",
+          "description": "记录采购订单及到货情况",
+          "fields": [
+            {
+              "key": "order_no",
+              "title": "订单编号",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "supplier",
+              "title": "所属供应商",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "amount",
+              "title": "采购金额",
+              "type": "Currency"
+            },
+            {
+              "key": "order_date",
+              "title": "下单日期",
+              "type": "Date"
+            },
+            {
+              "key": "expected_date",
+              "title": "预计到货日期",
+              "type": "Date"
+            },
+            {
+              "key": "actual_date",
+              "title": "实际到货日期",
+              "type": "Date"
+            },
+            {
+              "key": "status",
+              "title": "到货状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未到货",
+                "已到货",
+                "逾期未到货"
+              ]
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部订单",
+              "type": "grid",
+              "sort": {
+                "field": "order_date",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "overdue",
+              "title": "逾期未到货订单",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "eq",
+                  "value": "逾期未到货"
+                }
+              ]
+            },
+            {
+              "key": "calendar",
+              "title": "预计到货日历",
+              "type": "calendar",
+              "field": "expected_date"
+            }
+          ],
+          "records": [
+            {
+              "key": "o1",
+              "values": {
+                "order_no": "PO-2024-001",
+                "amount": 12000,
+                "order_date": "2024-01-05",
+                "expected_date": "2024-01-20",
+                "actual_date": "2024-01-18",
+                "status": "已到货"
+              }
+            },
+            {
+              "key": "o2",
+              "values": {
+                "order_no": "PO-2024-002",
+                "amount": 8500,
+                "order_date": "2024-01-12",
+                "expected_date": "2024-02-01",
+                "actual_date": "2024-02-03",
+                "status": "已到货"
+              }
+            },
+            {
+              "key": "o3",
+              "values": {
+                "order_no": "PO-2024-003",
+                "amount": 23000,
+                "order_date": "2024-02-08",
+                "expected_date": "2024-02-25",
+                "actual_date": null,
+                "status": "逾期未到货"
+              }
+            },
+            {
+              "key": "o4",
+              "values": {
+                "order_no": "PO-2024-004",
+                "amount": 5600,
+                "order_date": "2024-02-15",
+                "expected_date": "2024-03-05",
+                "actual_date": null,
+                "status": "未到货"
+              }
+            },
+            {
+              "key": "o5",
+              "values": {
+                "order_no": "PO-2024-005",
+                "amount": 17800,
+                "order_date": "2024-03-02",
+                "expected_date": "2024-03-20",
+                "actual_date": "2024-03-19",
+                "status": "已到货"
+              }
+            },
+            {
+              "key": "o6",
+              "values": {
+                "order_no": "PO-2024-006",
+                "amount": 9400,
+                "order_date": "2024-03-10",
+                "expected_date": "2024-03-28",
+                "actual_date": null,
+                "status": "逾期未到货"
+              }
+            },
+            {
+              "key": "o7",
+              "values": {
+                "order_no": "PO-2024-007",
+                "amount": 15200,
+                "order_date": "2024-04-01",
+                "expected_date": "2024-04-18",
+                "actual_date": null,
+                "status": "未到货"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "key": "order_supplier",
+          "title": "订单所属供应商",
+          "from": "orders",
+          "to": "suppliers",
+          "type": "mo",
+          "links": [
+            {
+              "from": "o1",
+              "to": [
+                "s1"
+              ]
+            },
+            {
+              "from": "o2",
+              "to": [
+                "s2"
+              ]
+            },
+            {
+              "from": "o3",
+              "to": [
+                "s1"
+              ]
+            },
+            {
+              "from": "o4",
+              "to": [
+                "s3"
+              ]
+            },
+            {
+              "from": "o5",
+              "to": [
+                "s2"
+              ]
+            },
+            {
+              "from": "o6",
+              "to": [
+                "s5"
+              ]
+            },
+            {
+              "from": "o7",
+              "to": [
+                "s4"
+              ]
+            }
+          ]
+        }
+      ],
+      "dashboards": [
+        {
+          "key": "supplier_dashboard",
+          "title": "供应商采购分析",
+          "description": "采购金额趋势、供应商占比及逾期订单监控",
+          "widgets": [
+            {
+              "key": "monthly_amount",
+              "title": "每月采购金额",
+              "type": "bar",
+              "table": "orders",
+              "field": "amount",
+              "group": "order_date",
+              "aggregate": "sum"
+            },
+            {
+              "key": "supplier_share",
+              "title": "各供应商采购金额占比",
+              "type": "pie",
+              "table": "orders",
+              "field": "amount",
+              "group": "supplier",
+              "aggregate": "sum"
+            },
+            {
+              "key": "overdue_count",
+              "title": "逾期未到货订单数",
+              "type": "metric",
+              "table": "orders",
+              "field": "status",
+              "aggregate": "count",
+              "view": "overdue"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T04:49:26.850Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 供应商管理",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:suppliers",
+        "label": "创建表格 · 供应商",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:orders",
+        "label": "创建表格 · 采购订单",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "dashboard:supplier_dashboard",
+        "label": "创建仪表盘 · 供应商采购分析",
+        "tool": "createDashboard",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:name",
+        "label": "校验显示字段 · 供应商 / 供应商名称",
+        "tool": "listFields",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:contact",
+        "label": "配置字段 · 供应商 / 联系人",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:phone",
+        "label": "配置字段 · 供应商 / 联系电话",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:email",
+        "label": "配置字段 · 供应商 / 邮箱",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:category",
+        "label": "配置字段 · 供应商 / 供应商类别",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:status",
+        "label": "配置字段 · 供应商 / 合作状态",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:address",
+        "label": "配置字段 · 供应商 / 地址",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:remark",
+        "label": "配置字段 · 供应商 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:order_no",
+        "label": "校验显示字段 · 采购订单 / 订单编号",
+        "tool": "listFields",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:supplier",
+        "label": "配置字段 · 采购订单 / 所属供应商",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:amount",
+        "label": "配置字段 · 采购订单 / 采购金额",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:order_date",
+        "label": "配置字段 · 采购订单 / 下单日期",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:expected_date",
+        "label": "配置字段 · 采购订单 / 预计到货日期",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:actual_date",
+        "label": "配置字段 · 采购订单 / 实际到货日期",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:status",
+        "label": "配置字段 · 采购订单 / 到货状态",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:orders:remark",
+        "label": "配置字段 · 采购订单 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:order_supplier",
+        "label": "建立关联 · 订单所属供应商",
+        "tool": "createField",
+        "deps": [
+          "table:orders",
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:suppliers:all",
+        "label": "复用默认表格视图 · 供应商 / 全部供应商",
+        "tool": "listViews",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:suppliers",
+        "label": "设置模拟批次字段 · 供应商",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:orders:all",
+        "label": "复用默认表格视图 · 采购订单 / 全部订单",
+        "tool": "listViews",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:orders",
+        "label": "设置模拟批次字段 · 采购订单",
+        "tool": "createField",
+        "deps": [
+          "table:orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url:supplier_dashboard",
+        "label": "获取仪表盘访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "dashboard:supplier_dashboard"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:suppliers:all",
+        "label": "设置排序 · 全部供应商",
+        "tool": "addSort",
+        "deps": [
+          "view:suppliers:all",
+          "field:suppliers:name"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:suppliers:board",
+        "label": "配置视图 · 供应商 / 合作状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:suppliers",
+          "field:suppliers:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:suppliers",
+        "label": "写入模拟数据 · 供应商（5 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:suppliers",
+          "field:suppliers:name",
+          "field:suppliers:contact",
+          "field:suppliers:phone",
+          "field:suppliers:email",
+          "field:suppliers:category",
+          "field:suppliers:status",
+          "field:suppliers:address",
+          "field:suppliers:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:orders:all",
+        "label": "设置排序 · 全部订单",
+        "tool": "addSort",
+        "deps": [
+          "view:orders:all",
+          "field:orders:order_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:orders:overdue",
+        "label": "配置视图 · 采购订单 / 逾期未到货订单",
+        "tool": "createView",
+        "deps": [
+          "table:orders",
+          "view:orders:all"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:orders:calendar",
+        "label": "配置视图 · 采购订单 / 预计到货日历",
+        "tool": "createView",
+        "deps": [
+          "table:orders",
+          "field:orders:expected_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:orders",
+        "label": "写入模拟数据 · 采购订单（7 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:orders",
+          "field:orders:order_no",
+          "field:orders:supplier",
+          "field:orders:amount",
+          "field:orders:order_date",
+          "field:orders:expected_date",
+          "field:orders:actual_date",
+          "field:orders:status",
+          "field:orders:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:supplier_dashboard:monthly_amount",
+        "label": "配置组件 · 每月采购金额",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:supplier_dashboard",
+          "table:orders",
+          "field:orders:amount",
+          "field:orders:order_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:supplier_dashboard:supplier_share",
+        "label": "配置组件 · 各供应商采购金额占比",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:supplier_dashboard",
+          "table:orders",
+          "field:orders:amount",
+          "field:orders:supplier"
+        ],
+        "missing": []
+      },
+      {
+        "id": "filter:orders:overdue",
+        "label": "设置筛选 · 逾期未到货订单",
+        "tool": "replaceFilters",
+        "deps": [
+          "view:orders:overdue",
+          "field:orders:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:order_supplier",
+        "label": "连接模拟记录 · 订单所属供应商",
+        "tool": "linkRecords",
+        "deps": [
+          "records:orders",
+          "records:suppliers",
+          "relation:order_supplier"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:supplier_dashboard:overdue_count",
+        "label": "配置组件 · 逾期未到货订单数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:supplier_dashboard",
+          "table:orders",
+          "field:orders:status",
+          "view:orders:overdue",
+          "filter:orders:overdue"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

@@ -1,0 +1,1031 @@
+{
+  "id": "5a8d99e8-b819-4989-a343-fa773bd58431",
+  "title": "BASIC-002",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": "pdyo6a85glmisgu",
+  "baseTitle": null,
+  "updated": "2026-11-27T03:23:45.540Z",
+  "runStatus": "success",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "5f32096c-8566-431c-88f2-8326a8b9e735",
+      "role": "user",
+      "text": "在当前应用里帮我建一张会议问题收集表。\n\n需要有问题标题、问题描述、提出人、问题分类、提出日期、处理状态和解决方案。\n\n问题分类包括产品、研发、测试和其他；处理状态包括待处理、处理中、已解决和暂不处理。\n\n不用帮我生成数据。",
+      "baseId": "pdyo6a85glmisgu",
+      "at": "2026-11-27T03:18:48.514Z"
+    },
+    {
+      "id": "19eb77e7-6f73-4670-b77b-96f82d7a7968",
+      "role": "assistant",
+      "text": "在当前应用「ABS Eval BASIC-002 Team」中新增一张「会议问题收集」表，包含问题标题、问题描述、提出人、问题分类、提出日期、处理状态和解决方案，不生成模拟数据。",
+      "baseId": "pdyo6a85glmisgu",
+      "at": "2026-11-27T03:18:59.482Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "ABS Eval BASIC-002 Team",
+        "description": "在当前应用中新增会议问题收集表，用于记录会议中提出的问题及其分类、状态与解决方案。",
+        "goals": [
+          "记录会议中提出的问题及详细描述",
+          "按产品/研发/测试/其他分类管理问题",
+          "跟踪问题处理状态与解决方案"
+        ],
+        "assumptions": [
+          "提出人使用单行文本记录姓名，不引入人员字段",
+          "提出日期使用日期类型",
+          "解决方案使用长文本，未解决时可为空",
+          "不生成模拟数据"
+        ],
+        "generateSamples": false,
+        "tables": [
+          {
+            "key": "meeting_issues",
+            "title": "会议问题收集",
+            "description": "收集会议中提出的问题、分类、状态及解决方案",
+            "fields": [
+              {
+                "key": "issue_title",
+                "title": "问题标题",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "issue_desc",
+                "title": "问题描述",
+                "type": "LongText"
+              },
+              {
+                "key": "proposer",
+                "title": "提出人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "category",
+                "title": "问题分类",
+                "type": "SingleSelect",
+                "choices": [
+                  "产品",
+                  "研发",
+                  "测试",
+                  "其他"
+                ]
+              },
+              {
+                "key": "raised_date",
+                "title": "提出日期",
+                "type": "Date"
+              },
+              {
+                "key": "status",
+                "title": "处理状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "待处理",
+                  "处理中",
+                  "已解决",
+                  "暂不处理"
+                ]
+              },
+              {
+                "key": "solution",
+                "title": "解决方案",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all_issues",
+                "title": "全部问题",
+                "type": "grid"
+              },
+              {
+                "key": "status_board",
+                "title": "状态看板",
+                "type": "kanban",
+                "field": "status"
+              }
+            ],
+            "records": []
+          }
+        ],
+        "relations": [],
+        "dashboards": [],
+        "changes": []
+      },
+      "baseId": "pdyo6a85glmisgu",
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T03:18:59.481Z",
+      "tasks": [
+        {
+          "id": "table:meeting_issues",
+          "label": "创建表格 · 会议问题收集",
+          "tool": "createTable",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:issue_title",
+          "label": "校验显示字段 · 会议问题收集 / 问题标题",
+          "tool": "listFields",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:issue_desc",
+          "label": "配置字段 · 会议问题收集 / 问题描述",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:proposer",
+          "label": "配置字段 · 会议问题收集 / 提出人",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:category",
+          "label": "配置字段 · 会议问题收集 / 问题分类",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:raised_date",
+          "label": "配置字段 · 会议问题收集 / 提出日期",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:status",
+          "label": "配置字段 · 会议问题收集 / 处理状态",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:meeting_issues:solution",
+          "label": "配置字段 · 会议问题收集 / 解决方案",
+          "tool": "createField",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:meeting_issues:all_issues",
+          "label": "复用默认表格视图 · 会议问题收集 / 全部问题",
+          "tool": "listViews",
+          "deps": [
+            "table:meeting_issues"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:meeting_issues:status_board",
+          "label": "配置视图 · 会议问题收集 / 状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:meeting_issues",
+            "field:meeting_issues:status"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "ABS Eval BASIC-002 Team",
+      "description": "在当前应用中新增会议问题收集表，用于记录会议中提出的问题及其分类、状态与解决方案。",
+      "goals": [
+        "记录会议中提出的问题及详细描述",
+        "按产品/研发/测试/其他分类管理问题",
+        "跟踪问题处理状态与解决方案"
+      ],
+      "assumptions": [
+        "提出人使用单行文本记录姓名，不引入人员字段",
+        "提出日期使用日期类型",
+        "解决方案使用长文本，未解决时可为空",
+        "不生成模拟数据"
+      ],
+      "generateSamples": false,
+      "tables": [
+        {
+          "key": "meeting_issues",
+          "title": "会议问题收集",
+          "description": "收集会议中提出的问题、分类、状态及解决方案",
+          "fields": [
+            {
+              "key": "issue_title",
+              "title": "问题标题",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "issue_desc",
+              "title": "问题描述",
+              "type": "LongText"
+            },
+            {
+              "key": "proposer",
+              "title": "提出人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "category",
+              "title": "问题分类",
+              "type": "SingleSelect",
+              "choices": [
+                "产品",
+                "研发",
+                "测试",
+                "其他"
+              ]
+            },
+            {
+              "key": "raised_date",
+              "title": "提出日期",
+              "type": "Date"
+            },
+            {
+              "key": "status",
+              "title": "处理状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待处理",
+                "处理中",
+                "已解决",
+                "暂不处理"
+              ]
+            },
+            {
+              "key": "solution",
+              "title": "解决方案",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_issues",
+              "title": "全部问题",
+              "type": "grid"
+            },
+            {
+              "key": "status_board",
+              "title": "状态看板",
+              "type": "kanban",
+              "field": "status"
+            }
+          ],
+          "records": []
+        }
+      ],
+      "relations": [],
+      "dashboards": [],
+      "changes": []
+    },
+    "baseId": "pdyo6a85glmisgu",
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T03:18:59.481Z",
+    "tasks": [
+      {
+        "id": "table:meeting_issues",
+        "label": "创建表格 · 会议问题收集",
+        "tool": "createTable",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:issue_title",
+        "label": "校验显示字段 · 会议问题收集 / 问题标题",
+        "tool": "listFields",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:issue_desc",
+        "label": "配置字段 · 会议问题收集 / 问题描述",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:proposer",
+        "label": "配置字段 · 会议问题收集 / 提出人",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:category",
+        "label": "配置字段 · 会议问题收集 / 问题分类",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:raised_date",
+        "label": "配置字段 · 会议问题收集 / 提出日期",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:status",
+        "label": "配置字段 · 会议问题收集 / 处理状态",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:meeting_issues:solution",
+        "label": "配置字段 · 会议问题收集 / 解决方案",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:meeting_issues:all_issues",
+        "label": "复用默认表格视图 · 会议问题收集 / 全部问题",
+        "tool": "listViews",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:meeting_issues:status_board",
+        "label": "配置视图 · 会议问题收集 / 状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:meeting_issues",
+          "field:meeting_issues:status"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": {
+    "version": 1,
+    "status": "success",
+    "started": "2026-11-27T03:23:24.832Z",
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "stopRequested": false,
+    "finished": "2026-11-27T03:23:45.540Z",
+    "totals": {
+      "tables": 1,
+      "fields": 7,
+      "records": 0,
+      "views": 2,
+      "relations": 0,
+      "dashboards": 0
+    },
+    "tasks": [
+      {
+        "id": "table:meeting_issues",
+        "label": "创建表格 · 会议问题收集",
+        "tool": "createTable",
+        "deps": [],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:30.041Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "title": "会议问题收集",
+          "description": "收集会议中提出的问题、分类、状态及解决方案",
+          "fields": [
+            {
+              "title": "问题标题",
+              "type": "SingleLineText"
+            }
+          ]
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "mljfd606t2yc5c9",
+          "title": "会议问题收集",
+          "description": "收集会议中提出的问题、分类、状态及解决方案",
+          "source_id": "bp42eomwnb0efig",
+          "base_id": "pdyo6a85glmisgu",
+          "workspace_id": "w8qchllj",
+          "views": [
+            {
+              "id": "vwod12fd8vdmd96q",
+              "title": "会议问题收集",
+              "view_type": "grid"
+            }
+          ],
+          "display_field_id": "cr4epyrm7x6lhvh",
+          "fields": [
+            {
+              "id": "czbuujpuxlc29bd",
+              "table_id": "mljfd606t2yc5c9",
+              "title": "Id",
+              "type": "ID",
+              "system": false
+            },
+            {
+              "id": "cr4epyrm7x6lhvh",
+              "table_id": "mljfd606t2yc5c9",
+              "title": "问题标题",
+              "type": "SingleLineText"
+            }
+          ],
+          "next_steps": [
+            {
+              "tool": "createRecords",
+              "args": {
+                "tableId": "mljfd606t2yc5c9",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "The table has its fields; it holds no rows yet."
+            },
+            {
+              "tool": "createView",
+              "args": {
+                "tableId": "mljfd606t2yc5c9",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "Only the default grid view exists."
+            },
+            {
+              "tool": "getAppUrl",
+              "args": {
+                "kind": "table",
+                "tableId": "mljfd606t2yc5c9",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "Where this lives in the app, for handing to a person."
+            }
+          ]
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:31.575Z"
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:31.576Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "kind": "base"
+        },
+        "output": {
+          "url": "https://app.nocodb.com/w8qchllj/pdyo6a85glmisgu"
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:31.864Z"
+      },
+      {
+        "id": "field:meeting_issues:issue_title",
+        "label": "校验显示字段 · 会议问题收集 / 问题标题",
+        "tool": "listFields",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:31.865Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9"
+        },
+        "output": {
+          "id": "cr4epyrm7x6lhvh",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "问题标题",
+          "type": "SingleLineText"
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:32.187Z"
+      },
+      {
+        "id": "field:meeting_issues:issue_desc",
+        "label": "配置字段 · 会议问题收集 / 问题描述",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:32.191Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "问题描述",
+            "type": "LongText"
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "ct37kmzvfucz4mq",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "问题描述",
+          "type": "LongText",
+          "system": false
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:33.403Z"
+      },
+      {
+        "id": "field:meeting_issues:proposer",
+        "label": "配置字段 · 会议问题收集 / 提出人",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:33.404Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "提出人",
+            "type": "SingleLineText"
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "cpszohu02eu6o2m",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "提出人",
+          "type": "SingleLineText",
+          "system": false
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:34.979Z"
+      },
+      {
+        "id": "field:meeting_issues:category",
+        "label": "配置字段 · 会议问题收集 / 问题分类",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:34.979Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "问题分类",
+            "type": "SingleSelect",
+            "options": {
+              "choices": [
+                {
+                  "title": "产品"
+                },
+                {
+                  "title": "研发"
+                },
+                {
+                  "title": "测试"
+                },
+                {
+                  "title": "其他"
+                }
+              ]
+            }
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "cvt0gj154kgbejp",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "问题分类",
+          "type": "SingleSelect",
+          "system": false,
+          "options": {
+            "choices": [
+              {
+                "title": "产品",
+                "id": "sgbyg7yxoe2usyc"
+              },
+              {
+                "title": "研发",
+                "id": "s1hu78p9ea5760h"
+              },
+              {
+                "title": "测试",
+                "id": "s45tt7yfrjparyj"
+              },
+              {
+                "title": "其他",
+                "id": "sdmy94q75lzbiuo"
+              }
+            ]
+          }
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:37.177Z"
+      },
+      {
+        "id": "field:meeting_issues:raised_date",
+        "label": "配置字段 · 会议问题收集 / 提出日期",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:37.178Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "提出日期",
+            "type": "Date"
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "cqudzoz6psmrgu5",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "提出日期",
+          "type": "Date",
+          "system": false
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:38.466Z"
+      },
+      {
+        "id": "field:meeting_issues:status",
+        "label": "配置字段 · 会议问题收集 / 处理状态",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:38.466Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "处理状态",
+            "type": "SingleSelect",
+            "options": {
+              "choices": [
+                {
+                  "title": "待处理"
+                },
+                {
+                  "title": "处理中"
+                },
+                {
+                  "title": "已解决"
+                },
+                {
+                  "title": "暂不处理"
+                }
+              ]
+            }
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "cpmbc03b5u417p2",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "处理状态",
+          "type": "SingleSelect",
+          "system": false,
+          "options": {
+            "choices": [
+              {
+                "title": "待处理",
+                "id": "s5fdke14z2afgyk"
+              },
+              {
+                "title": "处理中",
+                "id": "sxwzz5sqpw58vl4"
+              },
+              {
+                "title": "已解决",
+                "id": "sg8et44c2lb6m1e"
+              },
+              {
+                "title": "暂不处理",
+                "id": "s8th4jrllu1hftz"
+              }
+            ]
+          }
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:40.329Z"
+      },
+      {
+        "id": "field:meeting_issues:solution",
+        "label": "配置字段 · 会议问题收集 / 解决方案",
+        "tool": "createField",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:40.329Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "field": {
+            "title": "解决方案",
+            "type": "LongText"
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "cbo5cmq2jxfc4xk",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "解决方案",
+          "type": "LongText",
+          "system": false
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:41.586Z"
+      },
+      {
+        "id": "view:meeting_issues:all_issues",
+        "label": "复用默认表格视图 · 会议问题收集 / 全部问题",
+        "tool": "updateView",
+        "deps": [
+          "table:meeting_issues"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:41.587Z",
+        "previousViewTitle": "会议问题收集",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "viewId": "vwod12fd8vdmd96q",
+          "title": "全部问题"
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "vwod12fd8vdmd96q",
+          "title": "全部问题",
+          "type": "grid",
+          "reused": true,
+          "verified": true
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:42.841Z"
+      },
+      {
+        "id": "view:meeting_issues:status_board",
+        "label": "配置视图 · 会议问题收集 / 状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:meeting_issues",
+          "field:meeting_issues:status"
+        ],
+        "missing": [],
+        "status": "success",
+        "attempts": 1,
+        "started": "2026-11-27T03:23:42.843Z",
+        "input": {
+          "baseId": "pdyo6a85glmisgu",
+          "tableId": "mljfd606t2yc5c9",
+          "title": "状态看板",
+          "type": "kanban",
+          "options": {
+            "stack_by": "cpmbc03b5u417p2"
+          }
+        },
+        "requestStarted": true,
+        "output": {
+          "id": "vwyt7otkofo1vnzt",
+          "table_id": "mljfd606t2yc5c9",
+          "title": "状态看板",
+          "type": "kanban",
+          "lock_type": "collaborative",
+          "created_at": "2026-11-27 03:23:44.496+00:00",
+          "updated_at": "2026-11-27 03:23:44.701+00:00",
+          "created_by": "ustmy2kke3aap3qk",
+          "options": {
+            "stack_by": {
+              "field_id": "cpmbc03b5u417p2",
+              "stack_order": [
+                "待处理",
+                "处理中",
+                "已解决",
+                "暂不处理"
+              ]
+            }
+          },
+          "fields": [
+            {
+              "field_id": "cr4epyrm7x6lhvh",
+              "show": true
+            },
+            {
+              "field_id": "ct37kmzvfucz4mq",
+              "show": true
+            },
+            {
+              "field_id": "cpszohu02eu6o2m",
+              "show": true
+            },
+            {
+              "field_id": "cvt0gj154kgbejp",
+              "show": false
+            },
+            {
+              "field_id": "cqudzoz6psmrgu5",
+              "show": false
+            },
+            {
+              "field_id": "cpmbc03b5u417p2",
+              "show": false
+            },
+            {
+              "field_id": "cbo5cmq2jxfc4xk",
+              "show": false
+            }
+          ],
+          "next_steps": [
+            {
+              "tool": "createFilter",
+              "args": {
+                "viewId": "vwyt7otkofo1vnzt",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "Narrow which rows the view shows."
+            },
+            {
+              "tool": "addSort",
+              "args": {
+                "viewId": "vwyt7otkofo1vnzt",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "Order the rows the view shows."
+            },
+            {
+              "tool": "getAppUrl",
+              "args": {
+                "kind": "view",
+                "tableId": "mljfd606t2yc5c9",
+                "viewId": "vwyt7otkofo1vnzt",
+                "baseId": "pdyo6a85glmisgu"
+              },
+              "why": "Where this lives in the app, for handing to a person."
+            }
+          ]
+        },
+        "error": null,
+        "finished": "2026-11-27T03:23:45.537Z"
+      }
+    ],
+    "baseId": "pdyo6a85glmisgu",
+    "url": "https://app.nocodb.com/w8qchllj/pdyo6a85glmisgu",
+    "dashboardUrls": []
+  },
+  "runs": [],
+  "catalog": [
+    {
+      "id": "myur5t4dzmlk0hi",
+      "key": "ref1",
+      "title": "会议记录",
+      "description": null,
+      "fields": [
+        {
+          "id": "cbm5pf0e9h0cjxg",
+          "key": "ref1",
+          "title": "Id",
+          "type": "ID",
+          "description": null,
+          "options": {},
+          "system": false
+        },
+        {
+          "id": "cj8x3mlewt9xys7",
+          "key": "ref2",
+          "title": "CreatedAt",
+          "type": "CreatedTime",
+          "description": null,
+          "options": {
+            "date_format": "YYYY/MM/DD",
+            "time_format": "HH:mm:ss",
+            "12hr_format": false,
+            "use_same_timezone_for_all": false
+          },
+          "system": true
+        },
+        {
+          "id": "czkzmdu98w37y3g",
+          "key": "ref3",
+          "title": "UpdatedAt",
+          "type": "LastModifiedTime",
+          "description": null,
+          "options": {},
+          "system": true
+        },
+        {
+          "id": "cna1jus6qje5c6h",
+          "key": "ref4",
+          "title": "会议主题",
+          "type": "SingleLineText",
+          "description": null,
+          "options": {},
+          "system": false
+        },
+        {
+          "id": "cueowpi6371n4e1",
+          "key": "ref5",
+          "title": "会议日期",
+          "type": "Date",
+          "description": null,
+          "options": {
+            "date_format": "YYYY/MM/DD"
+          },
+          "system": false
+        }
+      ],
+      "views": [
+        {
+          "id": "vw2vlts4vqb868pm",
+          "key": "ref1",
+          "title": "会议记录",
+          "type": "grid"
+        }
+      ]
+    }
+  ]
+}

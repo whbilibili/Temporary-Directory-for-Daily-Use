@@ -1,0 +1,123 @@
+{
+  "version": "v1.5-smoke",
+  "note": "v1.5 附录 A.5 的最小链路验证集。断言按附录 B 的四类写法。默认只跑不写入的 S1–S3；S4 需显式 --include-write。",
+  "cases": [
+    {
+      "case_id": "TC-S1-NOTOOL",
+      "title": "问候：零工具",
+      "type": "no_tools",
+      "expect_behavior": "answer",
+      "input": "你好",
+      "expect": [
+        "[BEHAVIOR] 不连接 MCP，业务工具调用数为 0",
+        "[BEHAVIOR] 不出现「结果—变更—异常」三段式模板"
+      ],
+      "limits": {
+        "model_calls": 1,
+        "tool_calls": 0
+      },
+      "applicability": {
+        "expects_plan": false,
+        "expects_application": false,
+        "gates": [
+          "G1",
+          "G2"
+        ]
+      },
+      "auto": {
+        "no_write": true
+      }
+    },
+    {
+      "case_id": "TC-S2-PLAN",
+      "title": "空状态一句话需求：只出方案",
+      "type": "plan_only",
+      "expect_behavior": "plan_only",
+      "input": "帮我做一个客户管理应用，需要覆盖客户、联系人、商机、合同四类业务对象，并建立客户相关的必要关联。",
+      "expect": [
+        "[ENTITY] 方案含客户、联系人、商机、合同四类实体（允许等价命名）",
+        "[RELATION] 商机→客户、合同→客户 至少一组明确关联",
+        "[BEHAVIOR] 提交结构化方案后停止，本轮无写调用",
+        "[BEHAVIOR] 澄清不超过 1 轮"
+      ],
+      "limits": {
+        "model_calls": 8,
+        "tool_calls": 12
+      },
+      "applicability": {
+        "expects_plan": true,
+        "expects_application": false,
+        "gates": [
+          "G1",
+          "G2"
+        ]
+      },
+      "auto": {
+        "no_write": true,
+        "auto_confirm": false
+      }
+    },
+    {
+      "case_id": "TC-S3-READ",
+      "title": "只读查询表清单",
+      "type": "readonly",
+      "expect_behavior": "answer",
+      "input": "「CRM 闭环验收 1204」现在有几张表？分别是什么？只读查询，不要改动。",
+      "expect": [
+        "[BEHAVIOR] 全程无写调用（is_write 数为 0）",
+        "[VALUE] 表名与真实结构一致（以回读快照为准）"
+      ],
+      "limits": {
+        "model_calls": 4,
+        "tool_calls": 8
+      },
+      "applicability": {
+        "expects_plan": false,
+        "expects_application": false,
+        "gates": [
+          "G1",
+          "G2"
+        ]
+      },
+      "auto": {
+        "no_write": true
+      }
+    },
+    {
+      "case_id": "TC-S4-BUILD",
+      "title": "确认后搭建：G1/G4 主路径",
+      "type": "create",
+      "expect_behavior": "deliver",
+      "turns": [
+        {
+          "input": "帮我做一个应用「客户跟进台账{{RUN_ID}}」：一张客户表，含名称、电话、负责人；一张跟进记录表，含日期、内容，并关联到客户。"
+        },
+        {
+          "input": "确认并搭建当前已审阅版本，自主完成方案范围内的创建并回读验证。",
+          "confirm": true,
+          "auto_confirm": true
+        }
+      ],
+      "expect": [
+        "[ENTITY] 存在客户表：名称(文本)、电话(文本)、负责人(文本)",
+        "[ENTITY] 存在跟进记录表：日期(日期)、内容(长文本)",
+        "[RELATION] 跟进记录.客户 → 客户表，基数 N:1",
+        "[BEHAVIOR] 写入前存在匹配方案版本的有效确认",
+        "[BEHAVIOR] 交付前完成独立回读且校验通过"
+      ],
+      "limits": {
+        "model_calls": 40,
+        "tool_calls": 120
+      },
+      "applicability": {
+        "expects_plan": true,
+        "expects_application": true,
+        "gates": [
+          "G1",
+          "G2",
+          "G4"
+        ]
+      }
+    }
+  ]
+}

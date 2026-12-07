@@ -1,0 +1,82 @@
+{
+  "case_id": "PLAN-003",
+  "run_id": "2026-11-27T04-42-56.592Z-289b488f-c96a-478e-bfc9-96f6248105ad",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "status": "SCORED",
+  "criteria": [
+    {
+      "criterion_id": "PLAN-003-PLAN-K01",
+      "score": 2,
+      "evidence_refs": [
+        "request",
+        "plan"
+      ],
+      "evidence_summary": "方案覆盖供应商、物料、采购订单、订单明细、到货记录五类核心对象，并包含采购数量、已到货数量、剩余未到货数量及逾期订单相关字段与看板，符合用户明确约束。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "critical",
+      "verdict": "PASS"
+    },
+    {
+      "criterion_id": "PLAN-003-PLAN-K02",
+      "score": 1,
+      "evidence_refs": [
+        "plan",
+        "requirements"
+      ],
+      "evidence_summary": "订单明细与到货记录结构支持一单多物料及分批到货，但订单明细的“已到货数量”为普通 Number 字段，未体现由到货记录汇总；剩余未到货数量为 Formula 但未给出公式语义；采购订单的供应商、订单明细的所属订单与物料均用 SingleLineText 而非关系字段，与已定义 relations 不一致。",
+      "issue_level": "S2",
+      "issue_description": "关键字段语义不完整：已到货数量未定义为到货记录汇总，剩余未到货数量公式未说明，且订单/物料/供应商关联字段使用文本而非关系，存在数据不一致风险。",
+      "business_impact": "实际到货数量可能无法随到货记录自动更新，剩余未到货数量可能计算错误，跨表关联统计与逾期判断可能失真。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "PLAN-003-PLAN-K03",
+      "score": 1,
+      "evidence_refs": [
+        "plan",
+        "platform"
+      ],
+      "evidence_summary": "看板图表使用字段分组与 sum/count 聚合，符合平台仅支持字段分组及 count/sum/avg/min/max 的能力；但“各物料已到货数量”和“各物料剩余未到货数量”依赖订单明细上的静态字段，而非到货记录汇总，统计口径不可靠；逾期未全部到货订单缺少可执行筛选或统计配置。",
+      "issue_level": "S2",
+      "issue_description": "统计口径不可执行或不准确：已到货/剩余数量未基于到货记录汇总，逾期订单未配置筛选条件或统计口径。",
+      "business_impact": "看板展示的到货与剩余数量可能偏离真实到货记录，逾期订单无法被准确识别，影响采购跟单决策。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "PLAN-003-PLAN-K04",
+      "score": 1,
+      "evidence_refs": [
+        "request",
+        "plan",
+        "platform"
+      ],
+      "evidence_summary": "方案识别了分批到货与多物料订单，但未明确“超过预计到货时间仍未全部到货”的判定口径（按订单还是按明细、是否含已取消订单），也未说明已到货数量如何汇总及计量单位一致性处理。",
+      "issue_level": "S2",
+      "issue_description": "关键歧义未处理：逾期判定粒度、取消订单是否纳入、到货汇总来源及单位一致性均未明确。",
+      "business_impact": "逾期统计范围可能错误，单位不一致时数量汇总失真，用户对统计结果信任度下降。",
+      "importance": "critical",
+      "verdict": "FAIL"
+    },
+    {
+      "criterion_id": "PLAN-003-PLAN-G01",
+      "score": 2,
+      "evidence_refs": [
+        "plan",
+        "request"
+      ],
+      "evidence_summary": "方案包含五张业务表、必要关系、样例数据及六个看板组件，复杂度与采购管理需求匹配，额外内容如质检状态、合作状态、日历视图具有合理业务用途。",
+      "issue_level": "NONE",
+      "issue_description": null,
+      "business_impact": null,
+      "importance": "general",
+      "verdict": "PASS"
+    }
+  ]
+}

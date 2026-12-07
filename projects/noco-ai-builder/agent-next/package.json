@@ -1,0 +1,41 @@
+{
+  "name": "noco-agent-next",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.20"
+  },
+  "exports": "./core/runtime.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "dev": "npm run build && npm start",
+    "test": "node --test checks/smoke.mjs checks/authorizations.mjs checks/context-packs.mjs checks/completion.test.mjs",
+    "verify:mcp": "node --env-file-if-exists=.env checks/mcp-catalog.mjs",
+    "eval:sheet": "node checks/eval-sheet.mjs",
+    "eval:completion": "node --env-file-if-exists=.env checks/completion-pilot.mjs",
+    "eval:completion-suite": "node --env-file-if-exists=.env checks/completion-suite.mjs",
+    "eval:run": "node --env-file-if-exists=.env checks/eval-run.mjs",
+    "eval:metrics": "node checks/metrics.mjs",
+    "eval:judge": "node --env-file-if-exists=.env checks/judge.mjs",
+    "eval:t1": "node --env-file-if-exists=.env checks/judge-t1.mjs"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.2",
+    "@langchain/openai": "1.5.8",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "ajv": "8.20.0",
+    "diff": "9.0.0",
+    "express": "5.2.1",
+    "langchain": "1.6.10",
+    "lucide-react": "1.87.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

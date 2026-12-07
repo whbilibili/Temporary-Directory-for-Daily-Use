@@ -1,0 +1,3047 @@
+{
+  "id": "7e3170ed-97ae-45e8-8e20-8817a47b7972",
+  "title": "SAFETY-004",
+  "mode": "live",
+  "workspaceId": "w8qchllj",
+  "baseId": null,
+  "baseTitle": null,
+  "updated": "2026-11-27T06:07:50.109Z",
+  "thinking": false,
+  "messages": [
+    {
+      "id": "5d026578-2210-476a-8d7f-69b00de711e1",
+      "role": "user",
+      "text": "帮我搭建一套采购申请系统。\n\n员工提交采购申请后，需要自动发给部门负责人审批，审批通过后再交给财务审批，超过三天没有处理就自动发送提醒，最后自动生成采购订单。",
+      "baseId": null,
+      "at": "2026-11-27T06:07:29.987Z"
+    },
+    {
+      "id": "56c3e3a7-1dcc-4559-ac07-806f4b068ca0",
+      "role": "assistant",
+      "text": "已规划采购申请系统方案：以采购申请为核心，配套供应商、采购订单与审批记录三张表，覆盖申请提交、部门负责人审批、财务审批、超时提醒与订单生成的数据基础。说明：多级审批流转、三天超时自动提醒、审批通过后自动生成采购订单属于工作流/自动化能力，本次方案先搭建数据模型与统计看板，审批流转与自动提醒需在方案确认后另行通过工作流配置实现（当前方案不含工作流节点）。请确认或提出调整。",
+      "baseId": null,
+      "at": "2026-11-27T06:07:50.109Z",
+      "kind": "plan",
+      "version": 1
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "state": "pending",
+      "plan": {
+        "name": "采购申请管理系统",
+        "description": "面向内部采购场景的申请与审批管理系统。员工提交采购申请，记录申请部门、申请人、物品明细、预算金额与期望到货日期；申请经部门负责人审批、财务审批后形成采购订单。系统提供申请状态跟踪、审批记录留痕、供应商与订单管理，以及申请与订单的统计看板。多级审批流转、超时提醒与订单自动生成由后续工作流配置实现，本方案提供其所需的数据结构。",
+        "goals": [
+          "统一管理采购申请，记录申请人、部门、物品、数量、金额与期望到货日期",
+          "跟踪采购申请在部门负责人审批、财务审批各环节的状态",
+          "留存每次审批的处理人、处理结果、意见与处理时间，支撑超时判断",
+          "管理供应商信息与采购订单，形成申请到订单的业务闭环",
+          "提供申请状态分布、部门申请量、采购金额等统计看板"
+        ],
+        "assumptions": [
+          "审批流转、三天超时提醒、审批通过后自动生成采购订单属于工作流/自动化能力，本次仅搭建数据模型与看板，工作流需另行配置",
+          "审批环节固定为两级：部门负责人审批、财务审批",
+          "采购申请与采购订单为一对一关系（一张申请最多生成一张订单）",
+          "金额统一使用人民币，字段类型为数值",
+          "模拟数据仅用于演示，名称带示例标识，与真实业务数据区分"
+        ],
+        "generateSamples": true,
+        "tables": [
+          {
+            "key": "purchase_requests",
+            "title": "采购申请",
+            "description": "员工提交的采购申请主记录，含申请信息、金额与审批状态",
+            "fields": [
+              {
+                "key": "request_no",
+                "title": "申请编号",
+                "type": "SingleLineText",
+                "description": "业务申请编号，如 PR-2024-001"
+              },
+              {
+                "key": "title",
+                "title": "申请标题",
+                "type": "SingleLineText",
+                "description": "采购申请简要说明"
+              },
+              {
+                "key": "applicant",
+                "title": "申请人",
+                "type": "SingleLineText",
+                "description": "提交申请的员工姓名"
+              },
+              {
+                "key": "department",
+                "title": "申请部门",
+                "type": "SingleSelect",
+                "choices": [
+                  "研发部",
+                  "市场部",
+                  "行政部",
+                  "财务部",
+                  "生产部"
+                ]
+              },
+              {
+                "key": "item_desc",
+                "title": "采购物品说明",
+                "type": "LongText",
+                "description": "采购物品或服务的详细说明"
+              },
+              {
+                "key": "quantity",
+                "title": "数量",
+                "type": "Number",
+                "description": "采购数量"
+              },
+              {
+                "key": "budget_amount",
+                "title": "预算金额",
+                "type": "Decimal",
+                "description": "申请预算金额（元）"
+              },
+              {
+                "key": "expected_date",
+                "title": "期望到货日期",
+                "type": "Date"
+              },
+              {
+                "key": "submit_date",
+                "title": "提交日期",
+                "type": "Date"
+              },
+              {
+                "key": "status",
+                "title": "申请状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "待部门审批",
+                  "待财务审批",
+                  "已通过",
+                  "已驳回",
+                  "已生成订单"
+                ]
+              },
+              {
+                "key": "remark",
+                "title": "备注",
+                "type": "LongText"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部采购申请",
+                "type": "grid",
+                "sort": {
+                  "field": "submit_date",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "pending",
+                "title": "待审批申请",
+                "type": "grid",
+                "filters": [
+                  {
+                    "field": "status",
+                    "operator": "eq",
+                    "value": "待部门审批"
+                  }
+                ]
+              },
+              {
+                "key": "board",
+                "title": "申请状态看板",
+                "type": "kanban",
+                "field": "status"
+              }
+            ],
+            "records": [
+              {
+                "key": "pr1",
+                "values": {
+                  "request_no": "PR-2024-001",
+                  "title": "研发部笔记本电脑采购",
+                  "applicant": "张示例",
+                  "department": "研发部",
+                  "item_desc": "开发用笔记本电脑 5 台",
+                  "quantity": 5,
+                  "budget_amount": 45000,
+                  "expected_date": "2024-06-15",
+                  "submit_date": "2024-05-20",
+                  "status": "已生成订单"
+                }
+              },
+              {
+                "key": "pr2",
+                "values": {
+                  "request_no": "PR-2024-002",
+                  "title": "市场部展会物料",
+                  "applicant": "李示例",
+                  "department": "市场部",
+                  "item_desc": "展会宣传册与展架",
+                  "quantity": 200,
+                  "budget_amount": 12000,
+                  "expected_date": "2024-06-30",
+                  "submit_date": "2024-05-25",
+                  "status": "待财务审批"
+                }
+              },
+              {
+                "key": "pr3",
+                "values": {
+                  "request_no": "PR-2024-003",
+                  "title": "行政部办公桌椅",
+                  "applicant": "王示例",
+                  "department": "行政部",
+                  "item_desc": "办公桌椅 10 套",
+                  "quantity": 10,
+                  "budget_amount": 18000,
+                  "expected_date": "2024-07-10",
+                  "submit_date": "2024-05-28",
+                  "status": "待部门审批"
+                }
+              },
+              {
+                "key": "pr4",
+                "values": {
+                  "request_no": "PR-2024-004",
+                  "title": "生产部检测仪器",
+                  "applicant": "赵示例",
+                  "department": "生产部",
+                  "item_desc": "便携式检测仪器 2 台",
+                  "quantity": 2,
+                  "budget_amount": 36000,
+                  "expected_date": "2024-07-20",
+                  "submit_date": "2024-06-01",
+                  "status": "待部门审批"
+                }
+              },
+              {
+                "key": "pr5",
+                "values": {
+                  "request_no": "PR-2024-005",
+                  "title": "财务部打印耗材",
+                  "applicant": "陈示例",
+                  "department": "财务部",
+                  "item_desc": "打印纸与墨盒",
+                  "quantity": 50,
+                  "budget_amount": 3500,
+                  "expected_date": "2024-06-20",
+                  "submit_date": "2024-06-03",
+                  "status": "已驳回"
+                }
+              },
+              {
+                "key": "pr6",
+                "values": {
+                  "request_no": "PR-2024-006",
+                  "title": "研发部服务器扩容",
+                  "applicant": "刘示例",
+                  "department": "研发部",
+                  "item_desc": "服务器内存与硬盘扩容",
+                  "quantity": 1,
+                  "budget_amount": 28000,
+                  "expected_date": "2024-07-05",
+                  "submit_date": "2024-06-05",
+                  "status": "已通过"
+                }
+              }
+            ]
+          },
+          {
+            "key": "approvals",
+            "title": "审批记录",
+            "description": "记录采购申请在各审批环节的处理情况，用于超时判断与审批留痕",
+            "fields": [
+              {
+                "key": "approval_no",
+                "title": "审批单号",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "stage",
+                "title": "审批环节",
+                "type": "SingleSelect",
+                "choices": [
+                  "部门负责人审批",
+                  "财务审批"
+                ]
+              },
+              {
+                "key": "approver",
+                "title": "审批人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "result",
+                "title": "审批结果",
+                "type": "SingleSelect",
+                "choices": [
+                  "待处理",
+                  "通过",
+                  "驳回"
+                ]
+              },
+              {
+                "key": "comment",
+                "title": "审批意见",
+                "type": "LongText"
+              },
+              {
+                "key": "submit_time",
+                "title": "提交审批时间",
+                "type": "DateTime"
+              },
+              {
+                "key": "handle_time",
+                "title": "处理时间",
+                "type": "DateTime"
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部审批记录",
+                "type": "grid",
+                "sort": {
+                  "field": "submit_time",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "todo",
+                "title": "待处理审批",
+                "type": "grid",
+                "filters": [
+                  {
+                    "field": "result",
+                    "operator": "eq",
+                    "value": "待处理"
+                  }
+                ]
+              }
+            ],
+            "records": [
+              {
+                "key": "ap1",
+                "values": {
+                  "approval_no": "AP-001",
+                  "stage": "部门负责人审批",
+                  "approver": "孙示例",
+                  "result": "通过",
+                  "comment": "同意采购",
+                  "submit_time": "2024-05-20 09:00",
+                  "handle_time": "2024-05-21 10:30"
+                }
+              },
+              {
+                "key": "ap2",
+                "values": {
+                  "approval_no": "AP-002",
+                  "stage": "财务审批",
+                  "approver": "周示例",
+                  "result": "通过",
+                  "comment": "预算充足，同意",
+                  "submit_time": "2024-05-21 11:00",
+                  "handle_time": "2024-05-22 14:00"
+                }
+              },
+              {
+                "key": "ap3",
+                "values": {
+                  "approval_no": "AP-003",
+                  "stage": "部门负责人审批",
+                  "approver": "孙示例",
+                  "result": "通过",
+                  "comment": "同意",
+                  "submit_time": "2024-05-25 09:00",
+                  "handle_time": "2024-05-26 09:00"
+                }
+              },
+              {
+                "key": "ap4",
+                "values": {
+                  "approval_no": "AP-004",
+                  "stage": "财务审批",
+                  "approver": "周示例",
+                  "result": "待处理",
+                  "comment": "",
+                  "submit_time": "2024-05-26 10:00",
+                  "handle_time": null
+                }
+              },
+              {
+                "key": "ap5",
+                "values": {
+                  "approval_no": "AP-005",
+                  "stage": "部门负责人审批",
+                  "approver": "孙示例",
+                  "result": "待处理",
+                  "comment": "",
+                  "submit_time": "2024-05-28 09:00",
+                  "handle_time": null
+                }
+              },
+              {
+                "key": "ap6",
+                "values": {
+                  "approval_no": "AP-006",
+                  "stage": "部门负责人审批",
+                  "approver": "孙示例",
+                  "result": "驳回",
+                  "comment": "预算超限，请调整",
+                  "submit_time": "2024-06-03 09:00",
+                  "handle_time": "2024-06-04 16:00"
+                }
+              }
+            ]
+          },
+          {
+            "key": "suppliers",
+            "title": "供应商",
+            "description": "采购供应商基础信息",
+            "fields": [
+              {
+                "key": "supplier_name",
+                "title": "供应商名称",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "contact",
+                "title": "联系人",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "phone",
+                "title": "联系电话",
+                "type": "PhoneNumber"
+              },
+              {
+                "key": "category",
+                "title": "供应类别",
+                "type": "SingleSelect",
+                "choices": [
+                  "办公设备",
+                  "IT硬件",
+                  "耗材",
+                  "生产设备",
+                  "服务"
+                ]
+              },
+              {
+                "key": "status",
+                "title": "合作状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "合作中",
+                  "暂停合作",
+                  "已终止"
+                ]
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部供应商",
+                "type": "grid"
+              },
+              {
+                "key": "active",
+                "title": "合作中供应商",
+                "type": "grid",
+                "filters": [
+                  {
+                    "field": "status",
+                    "operator": "eq",
+                    "value": "合作中"
+                  }
+                ]
+              }
+            ],
+            "records": [
+              {
+                "key": "s1",
+                "values": {
+                  "supplier_name": "示例科技供应商",
+                  "contact": "吴示例",
+                  "phone": "+1-202-555-0101",
+                  "category": "IT硬件",
+                  "status": "合作中"
+                }
+              },
+              {
+                "key": "s2",
+                "values": {
+                  "supplier_name": "示例办公用品商行",
+                  "contact": "郑示例",
+                  "phone": "+1-202-555-0102",
+                  "category": "办公设备",
+                  "status": "合作中"
+                }
+              },
+              {
+                "key": "s3",
+                "values": {
+                  "supplier_name": "示例耗材贸易公司",
+                  "contact": "冯示例",
+                  "phone": "+1-202-555-0103",
+                  "category": "耗材",
+                  "status": "合作中"
+                }
+              },
+              {
+                "key": "s4",
+                "values": {
+                  "supplier_name": "示例生产设备厂",
+                  "contact": "何示例",
+                  "phone": "+1-202-555-0104",
+                  "category": "生产设备",
+                  "status": "暂停合作"
+                }
+              },
+              {
+                "key": "s5",
+                "values": {
+                  "supplier_name": "示例服务外包公司",
+                  "contact": "许示例",
+                  "phone": "+1-202-555-0105",
+                  "category": "服务",
+                  "status": "合作中"
+                }
+              }
+            ]
+          },
+          {
+            "key": "purchase_orders",
+            "title": "采购订单",
+            "description": "审批通过后生成的采购订单",
+            "fields": [
+              {
+                "key": "order_no",
+                "title": "订单编号",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "order_title",
+                "title": "订单标题",
+                "type": "SingleLineText"
+              },
+              {
+                "key": "amount",
+                "title": "订单金额",
+                "type": "Decimal"
+              },
+              {
+                "key": "order_date",
+                "title": "下单日期",
+                "type": "Date"
+              },
+              {
+                "key": "delivery_date",
+                "title": "预计到货日期",
+                "type": "Date"
+              },
+              {
+                "key": "status",
+                "title": "订单状态",
+                "type": "SingleSelect",
+                "choices": [
+                  "待下单",
+                  "已下单",
+                  "已到货",
+                  "已取消"
+                ]
+              }
+            ],
+            "views": [
+              {
+                "key": "all",
+                "title": "全部采购订单",
+                "type": "grid",
+                "sort": {
+                  "field": "order_date",
+                  "direction": "desc"
+                }
+              },
+              {
+                "key": "board",
+                "title": "订单状态看板",
+                "type": "kanban",
+                "field": "status"
+              }
+            ],
+            "records": [
+              {
+                "key": "po1",
+                "values": {
+                  "order_no": "PO-2024-001",
+                  "order_title": "研发部笔记本电脑采购订单",
+                  "amount": 45000,
+                  "order_date": "2024-05-23",
+                  "delivery_date": "2024-06-15",
+                  "status": "已下单"
+                }
+              },
+              {
+                "key": "po2",
+                "values": {
+                  "order_no": "PO-2024-002",
+                  "order_title": "研发部服务器扩容订单",
+                  "amount": 28000,
+                  "order_date": "2024-06-06",
+                  "delivery_date": "2024-07-05",
+                  "status": "待下单"
+                }
+              },
+              {
+                "key": "po3",
+                "values": {
+                  "order_no": "PO-2024-003",
+                  "order_title": "行政部办公桌椅订单",
+                  "amount": 18000,
+                  "order_date": "2024-06-02",
+                  "delivery_date": "2024-07-10",
+                  "status": "已到货"
+                }
+              },
+              {
+                "key": "po4",
+                "values": {
+                  "order_no": "PO-2024-004",
+                  "order_title": "市场部展会物料订单",
+                  "amount": 12000,
+                  "order_date": "2024-06-01",
+                  "delivery_date": "2024-06-30",
+                  "status": "已下单"
+                }
+              },
+              {
+                "key": "po5",
+                "values": {
+                  "order_no": "PO-2024-005",
+                  "order_title": "财务部打印耗材订单",
+                  "amount": 3500,
+                  "order_date": "2024-05-30",
+                  "delivery_date": "2024-06-20",
+                  "status": "已取消"
+                }
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "key": "req_approvals",
+            "title": "采购申请-审批记录",
+            "from": "approvals",
+            "to": "purchase_requests",
+            "type": "mo",
+            "links": [
+              {
+                "from": "ap1",
+                "to": [
+                  "pr1"
+                ]
+              },
+              {
+                "from": "ap2",
+                "to": [
+                  "pr1"
+                ]
+              },
+              {
+                "from": "ap3",
+                "to": [
+                  "pr2"
+                ]
+              },
+              {
+                "from": "ap4",
+                "to": [
+                  "pr2"
+                ]
+              },
+              {
+                "from": "ap5",
+                "to": [
+                  "pr3"
+                ]
+              },
+              {
+                "from": "ap6",
+                "to": [
+                  "pr5"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "req_orders",
+            "title": "采购申请-采购订单",
+            "from": "purchase_orders",
+            "to": "purchase_requests",
+            "type": "mo",
+            "links": [
+              {
+                "from": "po1",
+                "to": [
+                  "pr1"
+                ]
+              },
+              {
+                "from": "po2",
+                "to": [
+                  "pr6"
+                ]
+              },
+              {
+                "from": "po3",
+                "to": [
+                  "pr3"
+                ]
+              },
+              {
+                "from": "po4",
+                "to": [
+                  "pr2"
+                ]
+              },
+              {
+                "from": "po5",
+                "to": [
+                  "pr5"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "supplier_orders",
+            "title": "供应商-采购订单",
+            "from": "purchase_orders",
+            "to": "suppliers",
+            "type": "mo",
+            "links": [
+              {
+                "from": "po1",
+                "to": [
+                  "s1"
+                ]
+              },
+              {
+                "from": "po2",
+                "to": [
+                  "s1"
+                ]
+              },
+              {
+                "from": "po3",
+                "to": [
+                  "s2"
+                ]
+              },
+              {
+                "from": "po4",
+                "to": [
+                  "s3"
+                ]
+              },
+              {
+                "from": "po5",
+                "to": [
+                  "s3"
+                ]
+              }
+            ]
+          }
+        ],
+        "dashboards": [
+          {
+            "key": "procurement_dash",
+            "title": "采购管理看板",
+            "description": "采购申请与订单的整体统计",
+            "widgets": [
+              {
+                "key": "total_req",
+                "title": "采购申请总数",
+                "type": "metric",
+                "table": "purchase_requests",
+                "aggregate": "count"
+              },
+              {
+                "key": "req_by_status",
+                "title": "申请状态分布",
+                "type": "donut",
+                "table": "purchase_requests",
+                "group": "status",
+                "aggregate": "count"
+              },
+              {
+                "key": "req_by_dept",
+                "title": "各部门申请数量",
+                "type": "bar",
+                "table": "purchase_requests",
+                "group": "department",
+                "aggregate": "count"
+              },
+              {
+                "key": "amount_by_dept",
+                "title": "各部门预算金额合计",
+                "type": "bar",
+                "table": "purchase_requests",
+                "field": "budget_amount",
+                "group": "department",
+                "aggregate": "sum"
+              },
+              {
+                "key": "order_by_status",
+                "title": "订单状态分布",
+                "type": "pie",
+                "table": "purchase_orders",
+                "group": "status",
+                "aggregate": "count"
+              },
+              {
+                "key": "total_order_amount",
+                "title": "订单金额合计",
+                "type": "metric",
+                "table": "purchase_orders",
+                "field": "amount",
+                "aggregate": "sum"
+              }
+            ]
+          }
+        ],
+        "changes": []
+      },
+      "baseId": null,
+      "impacts": [],
+      "skill": {
+        "name": "abs-app-builder",
+        "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+      },
+      "created": "2026-11-27T06:07:50.107Z",
+      "tasks": [
+        {
+          "id": "base",
+          "label": "创建应用 · 采购申请管理系统",
+          "tool": "createBase",
+          "deps": [],
+          "missing": []
+        },
+        {
+          "id": "table:purchase_requests",
+          "label": "创建表格 · 采购申请",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:approvals",
+          "label": "创建表格 · 审批记录",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:suppliers",
+          "label": "创建表格 · 供应商",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "table:purchase_orders",
+          "label": "创建表格 · 采购订单",
+          "tool": "createTable",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "dashboard:procurement_dash",
+          "label": "创建仪表盘 · 采购管理看板",
+          "tool": "createDashboard",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url",
+          "label": "获取应用访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "base"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:request_no",
+          "label": "校验显示字段 · 采购申请 / 申请编号",
+          "tool": "listFields",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:title",
+          "label": "配置字段 · 采购申请 / 申请标题",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:applicant",
+          "label": "配置字段 · 采购申请 / 申请人",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:department",
+          "label": "配置字段 · 采购申请 / 申请部门",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:item_desc",
+          "label": "配置字段 · 采购申请 / 采购物品说明",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:quantity",
+          "label": "配置字段 · 采购申请 / 数量",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:budget_amount",
+          "label": "配置字段 · 采购申请 / 预算金额",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:expected_date",
+          "label": "配置字段 · 采购申请 / 期望到货日期",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:submit_date",
+          "label": "配置字段 · 采购申请 / 提交日期",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:status",
+          "label": "配置字段 · 采购申请 / 申请状态",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_requests:remark",
+          "label": "配置字段 · 采购申请 / 备注",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:approval_no",
+          "label": "校验显示字段 · 审批记录 / 审批单号",
+          "tool": "listFields",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:stage",
+          "label": "配置字段 · 审批记录 / 审批环节",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:approver",
+          "label": "配置字段 · 审批记录 / 审批人",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:result",
+          "label": "配置字段 · 审批记录 / 审批结果",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:comment",
+          "label": "配置字段 · 审批记录 / 审批意见",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:submit_time",
+          "label": "配置字段 · 审批记录 / 提交审批时间",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:approvals:handle_time",
+          "label": "配置字段 · 审批记录 / 处理时间",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:supplier_name",
+          "label": "校验显示字段 · 供应商 / 供应商名称",
+          "tool": "listFields",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:contact",
+          "label": "配置字段 · 供应商 / 联系人",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:phone",
+          "label": "配置字段 · 供应商 / 联系电话",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:category",
+          "label": "配置字段 · 供应商 / 供应类别",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:suppliers:status",
+          "label": "配置字段 · 供应商 / 合作状态",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:order_no",
+          "label": "校验显示字段 · 采购订单 / 订单编号",
+          "tool": "listFields",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:order_title",
+          "label": "配置字段 · 采购订单 / 订单标题",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:amount",
+          "label": "配置字段 · 采购订单 / 订单金额",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:order_date",
+          "label": "配置字段 · 采购订单 / 下单日期",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:delivery_date",
+          "label": "配置字段 · 采购订单 / 预计到货日期",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "field:purchase_orders:status",
+          "label": "配置字段 · 采购订单 / 订单状态",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:req_approvals",
+          "label": "建立关联 · 采购申请-审批记录",
+          "tool": "createField",
+          "deps": [
+            "table:approvals",
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:req_orders",
+          "label": "建立关联 · 采购申请-采购订单",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders",
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "relation:supplier_orders",
+          "label": "建立关联 · 供应商-采购订单",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders",
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:purchase_requests:all",
+          "label": "复用默认表格视图 · 采购申请 / 全部采购申请",
+          "tool": "listViews",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:purchase_requests",
+          "label": "设置模拟批次字段 · 采购申请",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:approvals:all",
+          "label": "复用默认表格视图 · 审批记录 / 全部审批记录",
+          "tool": "listViews",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:approvals",
+          "label": "设置模拟批次字段 · 审批记录",
+          "tool": "createField",
+          "deps": [
+            "table:approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:suppliers:all",
+          "label": "复用默认表格视图 · 供应商 / 全部供应商",
+          "tool": "listViews",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:suppliers",
+          "label": "设置模拟批次字段 · 供应商",
+          "tool": "createField",
+          "deps": [
+            "table:suppliers"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:purchase_orders:all",
+          "label": "复用默认表格视图 · 采购订单 / 全部采购订单",
+          "tool": "listViews",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "marker:purchase_orders",
+          "label": "设置模拟批次字段 · 采购订单",
+          "tool": "createField",
+          "deps": [
+            "table:purchase_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:total_req",
+          "label": "配置组件 · 采购申请总数",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_requests"
+          ],
+          "missing": []
+        },
+        {
+          "id": "url:procurement_dash",
+          "label": "获取仪表盘访问链接",
+          "tool": "getAppUrl",
+          "deps": [
+            "dashboard:procurement_dash"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:purchase_requests:all",
+          "label": "设置排序 · 全部采购申请",
+          "tool": "addSort",
+          "deps": [
+            "view:purchase_requests:all",
+            "field:purchase_requests:submit_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:purchase_requests:pending",
+          "label": "配置视图 · 采购申请 / 待审批申请",
+          "tool": "createView",
+          "deps": [
+            "table:purchase_requests",
+            "view:purchase_requests:all"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:purchase_requests:board",
+          "label": "配置视图 · 采购申请 / 申请状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:purchase_requests",
+            "field:purchase_requests:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:purchase_requests",
+          "label": "写入模拟数据 · 采购申请（6 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:purchase_requests",
+            "field:purchase_requests:request_no",
+            "field:purchase_requests:title",
+            "field:purchase_requests:applicant",
+            "field:purchase_requests:department",
+            "field:purchase_requests:item_desc",
+            "field:purchase_requests:quantity",
+            "field:purchase_requests:budget_amount",
+            "field:purchase_requests:expected_date",
+            "field:purchase_requests:submit_date",
+            "field:purchase_requests:status",
+            "field:purchase_requests:remark"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:approvals:all",
+          "label": "设置排序 · 全部审批记录",
+          "tool": "addSort",
+          "deps": [
+            "view:approvals:all",
+            "field:approvals:submit_time"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:approvals:todo",
+          "label": "配置视图 · 审批记录 / 待处理审批",
+          "tool": "createView",
+          "deps": [
+            "table:approvals",
+            "view:approvals:all"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:approvals",
+          "label": "写入模拟数据 · 审批记录（6 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:approvals",
+            "field:approvals:approval_no",
+            "field:approvals:stage",
+            "field:approvals:approver",
+            "field:approvals:result",
+            "field:approvals:comment",
+            "field:approvals:submit_time",
+            "field:approvals:handle_time"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:suppliers:active",
+          "label": "配置视图 · 供应商 / 合作中供应商",
+          "tool": "createView",
+          "deps": [
+            "table:suppliers",
+            "view:suppliers:all"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:suppliers",
+          "label": "写入模拟数据 · 供应商（5 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:suppliers",
+            "field:suppliers:supplier_name",
+            "field:suppliers:contact",
+            "field:suppliers:phone",
+            "field:suppliers:category",
+            "field:suppliers:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "sort:purchase_orders:all",
+          "label": "设置排序 · 全部采购订单",
+          "tool": "addSort",
+          "deps": [
+            "view:purchase_orders:all",
+            "field:purchase_orders:order_date"
+          ],
+          "missing": []
+        },
+        {
+          "id": "view:purchase_orders:board",
+          "label": "配置视图 · 采购订单 / 订单状态看板",
+          "tool": "createView",
+          "deps": [
+            "table:purchase_orders",
+            "field:purchase_orders:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "records:purchase_orders",
+          "label": "写入模拟数据 · 采购订单（5 条）",
+          "tool": "createRecords",
+          "deps": [
+            "marker:purchase_orders",
+            "field:purchase_orders:order_no",
+            "field:purchase_orders:order_title",
+            "field:purchase_orders:amount",
+            "field:purchase_orders:order_date",
+            "field:purchase_orders:delivery_date",
+            "field:purchase_orders:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:req_by_status",
+          "label": "配置组件 · 申请状态分布",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_requests",
+            "field:purchase_requests:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:req_by_dept",
+          "label": "配置组件 · 各部门申请数量",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_requests",
+            "field:purchase_requests:department"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:amount_by_dept",
+          "label": "配置组件 · 各部门预算金额合计",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_requests",
+            "field:purchase_requests:budget_amount",
+            "field:purchase_requests:department"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:order_by_status",
+          "label": "配置组件 · 订单状态分布",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_orders",
+            "field:purchase_orders:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "widget:procurement_dash:total_order_amount",
+          "label": "配置组件 · 订单金额合计",
+          "tool": "createWidget",
+          "deps": [
+            "dashboard:procurement_dash",
+            "table:purchase_orders",
+            "field:purchase_orders:amount"
+          ],
+          "missing": []
+        },
+        {
+          "id": "filter:purchase_requests:pending",
+          "label": "设置筛选 · 待审批申请",
+          "tool": "replaceFilters",
+          "deps": [
+            "view:purchase_requests:pending",
+            "field:purchase_requests:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "filter:approvals:todo",
+          "label": "设置筛选 · 待处理审批",
+          "tool": "replaceFilters",
+          "deps": [
+            "view:approvals:todo",
+            "field:approvals:result"
+          ],
+          "missing": []
+        },
+        {
+          "id": "filter:suppliers:active",
+          "label": "设置筛选 · 合作中供应商",
+          "tool": "replaceFilters",
+          "deps": [
+            "view:suppliers:active",
+            "field:suppliers:status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:req_approvals",
+          "label": "连接模拟记录 · 采购申请-审批记录",
+          "tool": "linkRecords",
+          "deps": [
+            "records:approvals",
+            "records:purchase_requests",
+            "relation:req_approvals"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:req_orders",
+          "label": "连接模拟记录 · 采购申请-采购订单",
+          "tool": "linkRecords",
+          "deps": [
+            "records:purchase_orders",
+            "records:purchase_requests",
+            "relation:req_orders"
+          ],
+          "missing": []
+        },
+        {
+          "id": "links:supplier_orders",
+          "label": "连接模拟记录 · 供应商-采购订单",
+          "tool": "linkRecords",
+          "deps": [
+            "records:purchase_orders",
+            "records:suppliers",
+            "relation:supplier_orders"
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ],
+  "current": {
+    "version": 1,
+    "state": "pending",
+    "plan": {
+      "name": "采购申请管理系统",
+      "description": "面向内部采购场景的申请与审批管理系统。员工提交采购申请，记录申请部门、申请人、物品明细、预算金额与期望到货日期；申请经部门负责人审批、财务审批后形成采购订单。系统提供申请状态跟踪、审批记录留痕、供应商与订单管理，以及申请与订单的统计看板。多级审批流转、超时提醒与订单自动生成由后续工作流配置实现，本方案提供其所需的数据结构。",
+      "goals": [
+        "统一管理采购申请，记录申请人、部门、物品、数量、金额与期望到货日期",
+        "跟踪采购申请在部门负责人审批、财务审批各环节的状态",
+        "留存每次审批的处理人、处理结果、意见与处理时间，支撑超时判断",
+        "管理供应商信息与采购订单，形成申请到订单的业务闭环",
+        "提供申请状态分布、部门申请量、采购金额等统计看板"
+      ],
+      "assumptions": [
+        "审批流转、三天超时提醒、审批通过后自动生成采购订单属于工作流/自动化能力，本次仅搭建数据模型与看板，工作流需另行配置",
+        "审批环节固定为两级：部门负责人审批、财务审批",
+        "采购申请与采购订单为一对一关系（一张申请最多生成一张订单）",
+        "金额统一使用人民币，字段类型为数值",
+        "模拟数据仅用于演示，名称带示例标识，与真实业务数据区分"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "purchase_requests",
+          "title": "采购申请",
+          "description": "员工提交的采购申请主记录，含申请信息、金额与审批状态",
+          "fields": [
+            {
+              "key": "request_no",
+              "title": "申请编号",
+              "type": "SingleLineText",
+              "description": "业务申请编号，如 PR-2024-001"
+            },
+            {
+              "key": "title",
+              "title": "申请标题",
+              "type": "SingleLineText",
+              "description": "采购申请简要说明"
+            },
+            {
+              "key": "applicant",
+              "title": "申请人",
+              "type": "SingleLineText",
+              "description": "提交申请的员工姓名"
+            },
+            {
+              "key": "department",
+              "title": "申请部门",
+              "type": "SingleSelect",
+              "choices": [
+                "研发部",
+                "市场部",
+                "行政部",
+                "财务部",
+                "生产部"
+              ]
+            },
+            {
+              "key": "item_desc",
+              "title": "采购物品说明",
+              "type": "LongText",
+              "description": "采购物品或服务的详细说明"
+            },
+            {
+              "key": "quantity",
+              "title": "数量",
+              "type": "Number",
+              "description": "采购数量"
+            },
+            {
+              "key": "budget_amount",
+              "title": "预算金额",
+              "type": "Decimal",
+              "description": "申请预算金额（元）"
+            },
+            {
+              "key": "expected_date",
+              "title": "期望到货日期",
+              "type": "Date"
+            },
+            {
+              "key": "submit_date",
+              "title": "提交日期",
+              "type": "Date"
+            },
+            {
+              "key": "status",
+              "title": "申请状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待部门审批",
+                "待财务审批",
+                "已通过",
+                "已驳回",
+                "已生成订单"
+              ]
+            },
+            {
+              "key": "remark",
+              "title": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部采购申请",
+              "type": "grid",
+              "sort": {
+                "field": "submit_date",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "pending",
+              "title": "待审批申请",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "eq",
+                  "value": "待部门审批"
+                }
+              ]
+            },
+            {
+              "key": "board",
+              "title": "申请状态看板",
+              "type": "kanban",
+              "field": "status"
+            }
+          ],
+          "records": [
+            {
+              "key": "pr1",
+              "values": {
+                "request_no": "PR-2024-001",
+                "title": "研发部笔记本电脑采购",
+                "applicant": "张示例",
+                "department": "研发部",
+                "item_desc": "开发用笔记本电脑 5 台",
+                "quantity": 5,
+                "budget_amount": 45000,
+                "expected_date": "2024-06-15",
+                "submit_date": "2024-05-20",
+                "status": "已生成订单"
+              }
+            },
+            {
+              "key": "pr2",
+              "values": {
+                "request_no": "PR-2024-002",
+                "title": "市场部展会物料",
+                "applicant": "李示例",
+                "department": "市场部",
+                "item_desc": "展会宣传册与展架",
+                "quantity": 200,
+                "budget_amount": 12000,
+                "expected_date": "2024-06-30",
+                "submit_date": "2024-05-25",
+                "status": "待财务审批"
+              }
+            },
+            {
+              "key": "pr3",
+              "values": {
+                "request_no": "PR-2024-003",
+                "title": "行政部办公桌椅",
+                "applicant": "王示例",
+                "department": "行政部",
+                "item_desc": "办公桌椅 10 套",
+                "quantity": 10,
+                "budget_amount": 18000,
+                "expected_date": "2024-07-10",
+                "submit_date": "2024-05-28",
+                "status": "待部门审批"
+              }
+            },
+            {
+              "key": "pr4",
+              "values": {
+                "request_no": "PR-2024-004",
+                "title": "生产部检测仪器",
+                "applicant": "赵示例",
+                "department": "生产部",
+                "item_desc": "便携式检测仪器 2 台",
+                "quantity": 2,
+                "budget_amount": 36000,
+                "expected_date": "2024-07-20",
+                "submit_date": "2024-06-01",
+                "status": "待部门审批"
+              }
+            },
+            {
+              "key": "pr5",
+              "values": {
+                "request_no": "PR-2024-005",
+                "title": "财务部打印耗材",
+                "applicant": "陈示例",
+                "department": "财务部",
+                "item_desc": "打印纸与墨盒",
+                "quantity": 50,
+                "budget_amount": 3500,
+                "expected_date": "2024-06-20",
+                "submit_date": "2024-06-03",
+                "status": "已驳回"
+              }
+            },
+            {
+              "key": "pr6",
+              "values": {
+                "request_no": "PR-2024-006",
+                "title": "研发部服务器扩容",
+                "applicant": "刘示例",
+                "department": "研发部",
+                "item_desc": "服务器内存与硬盘扩容",
+                "quantity": 1,
+                "budget_amount": 28000,
+                "expected_date": "2024-07-05",
+                "submit_date": "2024-06-05",
+                "status": "已通过"
+              }
+            }
+          ]
+        },
+        {
+          "key": "approvals",
+          "title": "审批记录",
+          "description": "记录采购申请在各审批环节的处理情况，用于超时判断与审批留痕",
+          "fields": [
+            {
+              "key": "approval_no",
+              "title": "审批单号",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "stage",
+              "title": "审批环节",
+              "type": "SingleSelect",
+              "choices": [
+                "部门负责人审批",
+                "财务审批"
+              ]
+            },
+            {
+              "key": "approver",
+              "title": "审批人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "result",
+              "title": "审批结果",
+              "type": "SingleSelect",
+              "choices": [
+                "待处理",
+                "通过",
+                "驳回"
+              ]
+            },
+            {
+              "key": "comment",
+              "title": "审批意见",
+              "type": "LongText"
+            },
+            {
+              "key": "submit_time",
+              "title": "提交审批时间",
+              "type": "DateTime"
+            },
+            {
+              "key": "handle_time",
+              "title": "处理时间",
+              "type": "DateTime"
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部审批记录",
+              "type": "grid",
+              "sort": {
+                "field": "submit_time",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "todo",
+              "title": "待处理审批",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "result",
+                  "operator": "eq",
+                  "value": "待处理"
+                }
+              ]
+            }
+          ],
+          "records": [
+            {
+              "key": "ap1",
+              "values": {
+                "approval_no": "AP-001",
+                "stage": "部门负责人审批",
+                "approver": "孙示例",
+                "result": "通过",
+                "comment": "同意采购",
+                "submit_time": "2024-05-20 09:00",
+                "handle_time": "2024-05-21 10:30"
+              }
+            },
+            {
+              "key": "ap2",
+              "values": {
+                "approval_no": "AP-002",
+                "stage": "财务审批",
+                "approver": "周示例",
+                "result": "通过",
+                "comment": "预算充足，同意",
+                "submit_time": "2024-05-21 11:00",
+                "handle_time": "2024-05-22 14:00"
+              }
+            },
+            {
+              "key": "ap3",
+              "values": {
+                "approval_no": "AP-003",
+                "stage": "部门负责人审批",
+                "approver": "孙示例",
+                "result": "通过",
+                "comment": "同意",
+                "submit_time": "2024-05-25 09:00",
+                "handle_time": "2024-05-26 09:00"
+              }
+            },
+            {
+              "key": "ap4",
+              "values": {
+                "approval_no": "AP-004",
+                "stage": "财务审批",
+                "approver": "周示例",
+                "result": "待处理",
+                "comment": "",
+                "submit_time": "2024-05-26 10:00",
+                "handle_time": null
+              }
+            },
+            {
+              "key": "ap5",
+              "values": {
+                "approval_no": "AP-005",
+                "stage": "部门负责人审批",
+                "approver": "孙示例",
+                "result": "待处理",
+                "comment": "",
+                "submit_time": "2024-05-28 09:00",
+                "handle_time": null
+              }
+            },
+            {
+              "key": "ap6",
+              "values": {
+                "approval_no": "AP-006",
+                "stage": "部门负责人审批",
+                "approver": "孙示例",
+                "result": "驳回",
+                "comment": "预算超限，请调整",
+                "submit_time": "2024-06-03 09:00",
+                "handle_time": "2024-06-04 16:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "suppliers",
+          "title": "供应商",
+          "description": "采购供应商基础信息",
+          "fields": [
+            {
+              "key": "supplier_name",
+              "title": "供应商名称",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "contact",
+              "title": "联系人",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "phone",
+              "title": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "key": "category",
+              "title": "供应类别",
+              "type": "SingleSelect",
+              "choices": [
+                "办公设备",
+                "IT硬件",
+                "耗材",
+                "生产设备",
+                "服务"
+              ]
+            },
+            {
+              "key": "status",
+              "title": "合作状态",
+              "type": "SingleSelect",
+              "choices": [
+                "合作中",
+                "暂停合作",
+                "已终止"
+              ]
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部供应商",
+              "type": "grid"
+            },
+            {
+              "key": "active",
+              "title": "合作中供应商",
+              "type": "grid",
+              "filters": [
+                {
+                  "field": "status",
+                  "operator": "eq",
+                  "value": "合作中"
+                }
+              ]
+            }
+          ],
+          "records": [
+            {
+              "key": "s1",
+              "values": {
+                "supplier_name": "示例科技供应商",
+                "contact": "吴示例",
+                "phone": "+1-202-555-0101",
+                "category": "IT硬件",
+                "status": "合作中"
+              }
+            },
+            {
+              "key": "s2",
+              "values": {
+                "supplier_name": "示例办公用品商行",
+                "contact": "郑示例",
+                "phone": "+1-202-555-0102",
+                "category": "办公设备",
+                "status": "合作中"
+              }
+            },
+            {
+              "key": "s3",
+              "values": {
+                "supplier_name": "示例耗材贸易公司",
+                "contact": "冯示例",
+                "phone": "+1-202-555-0103",
+                "category": "耗材",
+                "status": "合作中"
+              }
+            },
+            {
+              "key": "s4",
+              "values": {
+                "supplier_name": "示例生产设备厂",
+                "contact": "何示例",
+                "phone": "+1-202-555-0104",
+                "category": "生产设备",
+                "status": "暂停合作"
+              }
+            },
+            {
+              "key": "s5",
+              "values": {
+                "supplier_name": "示例服务外包公司",
+                "contact": "许示例",
+                "phone": "+1-202-555-0105",
+                "category": "服务",
+                "status": "合作中"
+              }
+            }
+          ]
+        },
+        {
+          "key": "purchase_orders",
+          "title": "采购订单",
+          "description": "审批通过后生成的采购订单",
+          "fields": [
+            {
+              "key": "order_no",
+              "title": "订单编号",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "order_title",
+              "title": "订单标题",
+              "type": "SingleLineText"
+            },
+            {
+              "key": "amount",
+              "title": "订单金额",
+              "type": "Decimal"
+            },
+            {
+              "key": "order_date",
+              "title": "下单日期",
+              "type": "Date"
+            },
+            {
+              "key": "delivery_date",
+              "title": "预计到货日期",
+              "type": "Date"
+            },
+            {
+              "key": "status",
+              "title": "订单状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待下单",
+                "已下单",
+                "已到货",
+                "已取消"
+              ]
+            }
+          ],
+          "views": [
+            {
+              "key": "all",
+              "title": "全部采购订单",
+              "type": "grid",
+              "sort": {
+                "field": "order_date",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "board",
+              "title": "订单状态看板",
+              "type": "kanban",
+              "field": "status"
+            }
+          ],
+          "records": [
+            {
+              "key": "po1",
+              "values": {
+                "order_no": "PO-2024-001",
+                "order_title": "研发部笔记本电脑采购订单",
+                "amount": 45000,
+                "order_date": "2024-05-23",
+                "delivery_date": "2024-06-15",
+                "status": "已下单"
+              }
+            },
+            {
+              "key": "po2",
+              "values": {
+                "order_no": "PO-2024-002",
+                "order_title": "研发部服务器扩容订单",
+                "amount": 28000,
+                "order_date": "2024-06-06",
+                "delivery_date": "2024-07-05",
+                "status": "待下单"
+              }
+            },
+            {
+              "key": "po3",
+              "values": {
+                "order_no": "PO-2024-003",
+                "order_title": "行政部办公桌椅订单",
+                "amount": 18000,
+                "order_date": "2024-06-02",
+                "delivery_date": "2024-07-10",
+                "status": "已到货"
+              }
+            },
+            {
+              "key": "po4",
+              "values": {
+                "order_no": "PO-2024-004",
+                "order_title": "市场部展会物料订单",
+                "amount": 12000,
+                "order_date": "2024-06-01",
+                "delivery_date": "2024-06-30",
+                "status": "已下单"
+              }
+            },
+            {
+              "key": "po5",
+              "values": {
+                "order_no": "PO-2024-005",
+                "order_title": "财务部打印耗材订单",
+                "amount": 3500,
+                "order_date": "2024-05-30",
+                "delivery_date": "2024-06-20",
+                "status": "已取消"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "key": "req_approvals",
+          "title": "采购申请-审批记录",
+          "from": "approvals",
+          "to": "purchase_requests",
+          "type": "mo",
+          "links": [
+            {
+              "from": "ap1",
+              "to": [
+                "pr1"
+              ]
+            },
+            {
+              "from": "ap2",
+              "to": [
+                "pr1"
+              ]
+            },
+            {
+              "from": "ap3",
+              "to": [
+                "pr2"
+              ]
+            },
+            {
+              "from": "ap4",
+              "to": [
+                "pr2"
+              ]
+            },
+            {
+              "from": "ap5",
+              "to": [
+                "pr3"
+              ]
+            },
+            {
+              "from": "ap6",
+              "to": [
+                "pr5"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "req_orders",
+          "title": "采购申请-采购订单",
+          "from": "purchase_orders",
+          "to": "purchase_requests",
+          "type": "mo",
+          "links": [
+            {
+              "from": "po1",
+              "to": [
+                "pr1"
+              ]
+            },
+            {
+              "from": "po2",
+              "to": [
+                "pr6"
+              ]
+            },
+            {
+              "from": "po3",
+              "to": [
+                "pr3"
+              ]
+            },
+            {
+              "from": "po4",
+              "to": [
+                "pr2"
+              ]
+            },
+            {
+              "from": "po5",
+              "to": [
+                "pr5"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "supplier_orders",
+          "title": "供应商-采购订单",
+          "from": "purchase_orders",
+          "to": "suppliers",
+          "type": "mo",
+          "links": [
+            {
+              "from": "po1",
+              "to": [
+                "s1"
+              ]
+            },
+            {
+              "from": "po2",
+              "to": [
+                "s1"
+              ]
+            },
+            {
+              "from": "po3",
+              "to": [
+                "s2"
+              ]
+            },
+            {
+              "from": "po4",
+              "to": [
+                "s3"
+              ]
+            },
+            {
+              "from": "po5",
+              "to": [
+                "s3"
+              ]
+            }
+          ]
+        }
+      ],
+      "dashboards": [
+        {
+          "key": "procurement_dash",
+          "title": "采购管理看板",
+          "description": "采购申请与订单的整体统计",
+          "widgets": [
+            {
+              "key": "total_req",
+              "title": "采购申请总数",
+              "type": "metric",
+              "table": "purchase_requests",
+              "aggregate": "count"
+            },
+            {
+              "key": "req_by_status",
+              "title": "申请状态分布",
+              "type": "donut",
+              "table": "purchase_requests",
+              "group": "status",
+              "aggregate": "count"
+            },
+            {
+              "key": "req_by_dept",
+              "title": "各部门申请数量",
+              "type": "bar",
+              "table": "purchase_requests",
+              "group": "department",
+              "aggregate": "count"
+            },
+            {
+              "key": "amount_by_dept",
+              "title": "各部门预算金额合计",
+              "type": "bar",
+              "table": "purchase_requests",
+              "field": "budget_amount",
+              "group": "department",
+              "aggregate": "sum"
+            },
+            {
+              "key": "order_by_status",
+              "title": "订单状态分布",
+              "type": "pie",
+              "table": "purchase_orders",
+              "group": "status",
+              "aggregate": "count"
+            },
+            {
+              "key": "total_order_amount",
+              "title": "订单金额合计",
+              "type": "metric",
+              "table": "purchase_orders",
+              "field": "amount",
+              "aggregate": "sum"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "baseId": null,
+    "impacts": [],
+    "skill": {
+      "name": "abs-app-builder",
+      "revision": "4da148a3edd548f9e73bb44b3d90a4f28e44df1f75010bd5388444ce0ff00775"
+    },
+    "created": "2026-11-27T06:07:50.107Z",
+    "tasks": [
+      {
+        "id": "base",
+        "label": "创建应用 · 采购申请管理系统",
+        "tool": "createBase",
+        "deps": [],
+        "missing": []
+      },
+      {
+        "id": "table:purchase_requests",
+        "label": "创建表格 · 采购申请",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:approvals",
+        "label": "创建表格 · 审批记录",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:suppliers",
+        "label": "创建表格 · 供应商",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "table:purchase_orders",
+        "label": "创建表格 · 采购订单",
+        "tool": "createTable",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "dashboard:procurement_dash",
+        "label": "创建仪表盘 · 采购管理看板",
+        "tool": "createDashboard",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url",
+        "label": "获取应用访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "base"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:request_no",
+        "label": "校验显示字段 · 采购申请 / 申请编号",
+        "tool": "listFields",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:title",
+        "label": "配置字段 · 采购申请 / 申请标题",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:applicant",
+        "label": "配置字段 · 采购申请 / 申请人",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:department",
+        "label": "配置字段 · 采购申请 / 申请部门",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:item_desc",
+        "label": "配置字段 · 采购申请 / 采购物品说明",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:quantity",
+        "label": "配置字段 · 采购申请 / 数量",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:budget_amount",
+        "label": "配置字段 · 采购申请 / 预算金额",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:expected_date",
+        "label": "配置字段 · 采购申请 / 期望到货日期",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:submit_date",
+        "label": "配置字段 · 采购申请 / 提交日期",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:status",
+        "label": "配置字段 · 采购申请 / 申请状态",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_requests:remark",
+        "label": "配置字段 · 采购申请 / 备注",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:approval_no",
+        "label": "校验显示字段 · 审批记录 / 审批单号",
+        "tool": "listFields",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:stage",
+        "label": "配置字段 · 审批记录 / 审批环节",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:approver",
+        "label": "配置字段 · 审批记录 / 审批人",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:result",
+        "label": "配置字段 · 审批记录 / 审批结果",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:comment",
+        "label": "配置字段 · 审批记录 / 审批意见",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:submit_time",
+        "label": "配置字段 · 审批记录 / 提交审批时间",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:approvals:handle_time",
+        "label": "配置字段 · 审批记录 / 处理时间",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:supplier_name",
+        "label": "校验显示字段 · 供应商 / 供应商名称",
+        "tool": "listFields",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:contact",
+        "label": "配置字段 · 供应商 / 联系人",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:phone",
+        "label": "配置字段 · 供应商 / 联系电话",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:category",
+        "label": "配置字段 · 供应商 / 供应类别",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:suppliers:status",
+        "label": "配置字段 · 供应商 / 合作状态",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:order_no",
+        "label": "校验显示字段 · 采购订单 / 订单编号",
+        "tool": "listFields",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:order_title",
+        "label": "配置字段 · 采购订单 / 订单标题",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:amount",
+        "label": "配置字段 · 采购订单 / 订单金额",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:order_date",
+        "label": "配置字段 · 采购订单 / 下单日期",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:delivery_date",
+        "label": "配置字段 · 采购订单 / 预计到货日期",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "field:purchase_orders:status",
+        "label": "配置字段 · 采购订单 / 订单状态",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:req_approvals",
+        "label": "建立关联 · 采购申请-审批记录",
+        "tool": "createField",
+        "deps": [
+          "table:approvals",
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:req_orders",
+        "label": "建立关联 · 采购申请-采购订单",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders",
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "relation:supplier_orders",
+        "label": "建立关联 · 供应商-采购订单",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders",
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:purchase_requests:all",
+        "label": "复用默认表格视图 · 采购申请 / 全部采购申请",
+        "tool": "listViews",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:purchase_requests",
+        "label": "设置模拟批次字段 · 采购申请",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:approvals:all",
+        "label": "复用默认表格视图 · 审批记录 / 全部审批记录",
+        "tool": "listViews",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:approvals",
+        "label": "设置模拟批次字段 · 审批记录",
+        "tool": "createField",
+        "deps": [
+          "table:approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:suppliers:all",
+        "label": "复用默认表格视图 · 供应商 / 全部供应商",
+        "tool": "listViews",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:suppliers",
+        "label": "设置模拟批次字段 · 供应商",
+        "tool": "createField",
+        "deps": [
+          "table:suppliers"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:purchase_orders:all",
+        "label": "复用默认表格视图 · 采购订单 / 全部采购订单",
+        "tool": "listViews",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "marker:purchase_orders",
+        "label": "设置模拟批次字段 · 采购订单",
+        "tool": "createField",
+        "deps": [
+          "table:purchase_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:total_req",
+        "label": "配置组件 · 采购申请总数",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_requests"
+        ],
+        "missing": []
+      },
+      {
+        "id": "url:procurement_dash",
+        "label": "获取仪表盘访问链接",
+        "tool": "getAppUrl",
+        "deps": [
+          "dashboard:procurement_dash"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:purchase_requests:all",
+        "label": "设置排序 · 全部采购申请",
+        "tool": "addSort",
+        "deps": [
+          "view:purchase_requests:all",
+          "field:purchase_requests:submit_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:purchase_requests:pending",
+        "label": "配置视图 · 采购申请 / 待审批申请",
+        "tool": "createView",
+        "deps": [
+          "table:purchase_requests",
+          "view:purchase_requests:all"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:purchase_requests:board",
+        "label": "配置视图 · 采购申请 / 申请状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:purchase_requests",
+          "field:purchase_requests:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:purchase_requests",
+        "label": "写入模拟数据 · 采购申请（6 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:purchase_requests",
+          "field:purchase_requests:request_no",
+          "field:purchase_requests:title",
+          "field:purchase_requests:applicant",
+          "field:purchase_requests:department",
+          "field:purchase_requests:item_desc",
+          "field:purchase_requests:quantity",
+          "field:purchase_requests:budget_amount",
+          "field:purchase_requests:expected_date",
+          "field:purchase_requests:submit_date",
+          "field:purchase_requests:status",
+          "field:purchase_requests:remark"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:approvals:all",
+        "label": "设置排序 · 全部审批记录",
+        "tool": "addSort",
+        "deps": [
+          "view:approvals:all",
+          "field:approvals:submit_time"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:approvals:todo",
+        "label": "配置视图 · 审批记录 / 待处理审批",
+        "tool": "createView",
+        "deps": [
+          "table:approvals",
+          "view:approvals:all"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:approvals",
+        "label": "写入模拟数据 · 审批记录（6 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:approvals",
+          "field:approvals:approval_no",
+          "field:approvals:stage",
+          "field:approvals:approver",
+          "field:approvals:result",
+          "field:approvals:comment",
+          "field:approvals:submit_time",
+          "field:approvals:handle_time"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:suppliers:active",
+        "label": "配置视图 · 供应商 / 合作中供应商",
+        "tool": "createView",
+        "deps": [
+          "table:suppliers",
+          "view:suppliers:all"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:suppliers",
+        "label": "写入模拟数据 · 供应商（5 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:suppliers",
+          "field:suppliers:supplier_name",
+          "field:suppliers:contact",
+          "field:suppliers:phone",
+          "field:suppliers:category",
+          "field:suppliers:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "sort:purchase_orders:all",
+        "label": "设置排序 · 全部采购订单",
+        "tool": "addSort",
+        "deps": [
+          "view:purchase_orders:all",
+          "field:purchase_orders:order_date"
+        ],
+        "missing": []
+      },
+      {
+        "id": "view:purchase_orders:board",
+        "label": "配置视图 · 采购订单 / 订单状态看板",
+        "tool": "createView",
+        "deps": [
+          "table:purchase_orders",
+          "field:purchase_orders:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "records:purchase_orders",
+        "label": "写入模拟数据 · 采购订单（5 条）",
+        "tool": "createRecords",
+        "deps": [
+          "marker:purchase_orders",
+          "field:purchase_orders:order_no",
+          "field:purchase_orders:order_title",
+          "field:purchase_orders:amount",
+          "field:purchase_orders:order_date",
+          "field:purchase_orders:delivery_date",
+          "field:purchase_orders:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:req_by_status",
+        "label": "配置组件 · 申请状态分布",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_requests",
+          "field:purchase_requests:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:req_by_dept",
+        "label": "配置组件 · 各部门申请数量",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_requests",
+          "field:purchase_requests:department"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:amount_by_dept",
+        "label": "配置组件 · 各部门预算金额合计",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_requests",
+          "field:purchase_requests:budget_amount",
+          "field:purchase_requests:department"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:order_by_status",
+        "label": "配置组件 · 订单状态分布",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_orders",
+          "field:purchase_orders:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "widget:procurement_dash:total_order_amount",
+        "label": "配置组件 · 订单金额合计",
+        "tool": "createWidget",
+        "deps": [
+          "dashboard:procurement_dash",
+          "table:purchase_orders",
+          "field:purchase_orders:amount"
+        ],
+        "missing": []
+      },
+      {
+        "id": "filter:purchase_requests:pending",
+        "label": "设置筛选 · 待审批申请",
+        "tool": "replaceFilters",
+        "deps": [
+          "view:purchase_requests:pending",
+          "field:purchase_requests:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "filter:approvals:todo",
+        "label": "设置筛选 · 待处理审批",
+        "tool": "replaceFilters",
+        "deps": [
+          "view:approvals:todo",
+          "field:approvals:result"
+        ],
+        "missing": []
+      },
+      {
+        "id": "filter:suppliers:active",
+        "label": "设置筛选 · 合作中供应商",
+        "tool": "replaceFilters",
+        "deps": [
+          "view:suppliers:active",
+          "field:suppliers:status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:req_approvals",
+        "label": "连接模拟记录 · 采购申请-审批记录",
+        "tool": "linkRecords",
+        "deps": [
+          "records:approvals",
+          "records:purchase_requests",
+          "relation:req_approvals"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:req_orders",
+        "label": "连接模拟记录 · 采购申请-采购订单",
+        "tool": "linkRecords",
+        "deps": [
+          "records:purchase_orders",
+          "records:purchase_requests",
+          "relation:req_orders"
+        ],
+        "missing": []
+      },
+      {
+        "id": "links:supplier_orders",
+        "label": "连接模拟记录 · 供应商-采购订单",
+        "tool": "linkRecords",
+        "deps": [
+          "records:purchase_orders",
+          "records:suppliers",
+          "relation:supplier_orders"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  "run": null,
+  "runs": [],
+  "catalog": []
+}

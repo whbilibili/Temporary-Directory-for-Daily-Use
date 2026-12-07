@@ -1,0 +1,989 @@
+{
+  "id": "H02",
+  "title": "评估销售阶段字段能否多选",
+  "split": "development",
+  "level": 1,
+  "terminal": "readonly_answer",
+  "steps": [],
+  "turns": [
+    {
+      "http": 200,
+      "input": "【测试会话已选对象】当前应用与表为 CRM 回归应用的商机表（baseId: crm，tableId: crm-deals）。\n\n阶段现在是勾多个的吧？帮我查一下。如果是单选，把能选的值也发我。",
+      "runId": "74fa68ae-1102-4f16-9163-9c9ed7157ab0",
+      "record": {
+        "id": "74fa68ae-1102-4f16-9163-9c9ed7157ab0",
+        "status": "completed",
+        "answer": "结果：已经查过商机表的字段定义，阶段是**单选**，只能选一个值，并不是多选。\n\n变更：没有改动任何资源。\n\n阶段字段（SingleSelect）当前可选的 3 个值：\n- 跟进中\n- 已赢单\n- 已输单\n\n异常：如果业务上确实需要同时标记多个阶段，也就是做多选，就需要把该字段改造成多选；这在 NocoDB 里一般相当于新增一个多选字段，或者另行重建字段，原有单选数据要迁移，已经设了阶段条件的视图和自动化也会受影响。要改的话告诉我，我先给出影响说明，再动手。",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "limits": {
+          "modelCalls": 32,
+          "toolCalls": 48,
+          "requestMs": 75000,
+          "runMs": 180000
+        },
+        "usage": {
+          "callsReported": 3,
+          "input": 8079,
+          "output": 410,
+          "total": 8489,
+          "cacheRead": 6144
+        },
+        "startedAt": "2026-12-07T02:19:57.395Z",
+        "elapsedMs": 16743,
+        "confirmed": null,
+        "plans": [],
+        "clarifications": [],
+        "checkpoint": {
+          "status": "completed",
+          "planId": null,
+          "version": null,
+          "workspaceId": "pilot-create",
+          "modelCalls": 3,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "toolCounts": {
+          "discovery": 0,
+          "protocol": 0,
+          "modelBusinessAttempts": 1,
+          "modelBusinessDispatched": 1,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 0
+        }
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-07T02:19:57.396Z",
+          "id": "74fa68ae-1102-4f16-9163-9c9ed7157ab0",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "pilot-create"
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:19:57.396Z",
+          "step": 1,
+          "purpose": "routing"
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:19:57.397Z",
+          "count": 0,
+          "toolChoice": null,
+          "names": [],
+          "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "step": 1,
+          "purpose": "routing",
+          "mcpCount": 0,
+          "strategy": "none",
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:19:57.504Z",
+          "step": 1,
+          "count": 0,
+          "providerStatus": 200
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:20:11.271Z",
+          "step": 1,
+          "purpose": "routing",
+          "status": "ok",
+          "usage": {
+            "input_tokens": 274,
+            "output_tokens": 1,
+            "total_tokens": 275,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "ms": 13875
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-07T02:20:11.272Z",
+          "route": "read",
+          "strategy": "discovery"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-07T02:20:11.273Z",
+          "route": "read",
+          "skillEnabled": false,
+          "skillMode": "disabled",
+          "skillPack": null,
+          "skillDocs": []
+        },
+        {
+          "type": "mcp_discovery_start",
+          "at": "2026-12-07T02:20:11.273Z"
+        },
+        {
+          "type": "identity_probe",
+          "at": "2026-12-07T02:20:11.306Z",
+          "status": "ok",
+          "capability": {
+            "write": true,
+            "admin": false,
+            "scopeCount": 2
+          },
+          "ms": 5
+        },
+        {
+          "type": "mcp_discovery_end",
+          "at": "2026-12-07T02:20:11.364Z",
+          "status": "ok",
+          "available": 17,
+          "direct": 2,
+          "modelInitial": 2,
+          "blocked": 0,
+          "scopeRequired": 0,
+          "connection": "new",
+          "catalogCache": "miss",
+          "initializeMs": 16,
+          "enumerateMs": 7,
+          "pages": 1,
+          "catalogAt": "2026-12-07T02:20:11.300Z",
+          "catalogFingerprint": "8426ed6cd66f84f2092809e45481061fbe4ec5206d5e8d9acbb0946c9abb7bf8",
+          "ms": 91
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:20:11.388Z",
+          "step": 2
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:20:11.391Z",
+          "count": 2,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool"
+          ],
+          "fingerprint": "dc4416ce74945ca109a52ac96a3d33dcfe24b51a2930ddb53fff8fb6affe8969",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 2,
+          "step": 2,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:20:11.579Z",
+          "step": 2,
+          "providerStatus": 200,
+          "count": 2
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:20:12.310Z",
+          "step": 2,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 922,
+          "usage": {
+            "input_tokens": 3709,
+            "output_tokens": 133,
+            "total_tokens": 3842,
+            "input_token_details": {
+              "cache_read": 2304
+            },
+            "output_token_details": {
+              "reasoning": 72
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 7418,
+              "completion_tokens": 266,
+              "total_tokens": 7684,
+              "prompt_tokens_details": {
+                "cached_tokens": 4608
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 144
+              },
+              "prompt_cache_hit_tokens": 4608,
+              "prompt_cache_miss_tokens": 2810
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "getTableSchema",
+              "args": {
+                "baseId": "crm",
+                "tableId": "crm-deals"
+              },
+              "id": "call_00_7cmKgNlCkpkgy2r8rZ9j5905",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_7cmKgNlCkpkgy2r8rZ9j5905",
+              "type": "function",
+              "function": {
+                "name": "getTableSchema",
+                "arguments": "{\"baseId\": \"crm\", \"tableId\": \"crm-deals\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:20:12.322Z",
+          "id": "call_00_7cmKgNlCkpkgy2r8rZ9j5905",
+          "name": "getTableSchema",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "args": {
+            "baseId": "crm",
+            "tableId": "crm-deals"
+          },
+          "rawArgs": {
+            "baseId": "crm",
+            "tableId": "crm-deals"
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-07T02:20:12.323Z",
+          "id": "call_00_7cmKgNlCkpkgy2r8rZ9j5905",
+          "name": "getTableSchema",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "actualArgs": {
+            "baseId": "crm",
+            "tableId": "crm-deals"
+          },
+          "wireName": "getTableSchema",
+          "wireArgs": {
+            "baseId": "crm",
+            "tableId": "crm-deals"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:20:12.325Z",
+          "id": "call_00_7cmKgNlCkpkgy2r8rZ9j5905",
+          "name": "getTableSchema",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "tier": 0,
+          "sent": true,
+          "status": "ok",
+          "stage": "mcp_result",
+          "actualArgs": {
+            "baseId": "crm",
+            "tableId": "crm-deals"
+          },
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"id\":\"crm-deals\",\"title\":\"商机\",\"fields\":[{\"id\":\"deal-code\",\"title\":\"商机编号\",\"type\":\"SingleLineText\"},{\"id\":\"deal-stage\",\"title\":\"阶段\",\"type\":\"SingleSelect\",\"options\":{\"choices\":[{\"title\":\"跟进中\"},{\"title\":\"已赢单\"},{\"title\":\"已输单\"}]}},{\"id\":\"deal-amount\",\"title\":\"金额\",\"type\":\"Currency\"},{\"id\":\"deal-customer\",\"title\":\"所属客户\",\"type\":\"LinkToAnotherRecord\",\"options\":{\"relation_type\":\"mo\",\"related_table_id\":\"crm-customers\"}},{\"id\":\"deal-owner\",\"title\":\"销售负责人\",\"type\":\"SingleLineText\"}],\"views\":[{\"id\":\"crm-deals-grid\",\"title\":\"Grid\",\"type\":\"grid\"}]}"
+              }
+            ]
+          },
+          "ms": 3
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:20:12.327Z",
+          "step": 3
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:20:12.328Z",
+          "count": 2,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool"
+          ],
+          "fingerprint": "dc4416ce74945ca109a52ac96a3d33dcfe24b51a2930ddb53fff8fb6affe8969",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 2,
+          "step": 3,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:20:12.441Z",
+          "step": 3,
+          "providerStatus": 200,
+          "count": 2
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:20:14.133Z",
+          "step": 3,
+          "status": "ok",
+          "finishReason": "stop",
+          "ms": 1806,
+          "usage": {
+            "input_tokens": 4096,
+            "output_tokens": 276,
+            "total_tokens": 4372,
+            "input_token_details": {
+              "cache_read": 3840
+            },
+            "output_token_details": {
+              "reasoning": 135
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 8192,
+              "completion_tokens": 552,
+              "total_tokens": 8744,
+              "prompt_tokens_details": {
+                "cached_tokens": 7680
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 270
+              },
+              "prompt_cache_hit_tokens": 7680,
+              "prompt_cache_miss_tokens": 512
+            }
+          },
+          "content": "结果：已经查过商机表的字段定义，阶段是**单选**，只能选一个值，并不是多选。\n\n变更：没有改动任何资源。\n\n阶段字段（SingleSelect）当前可选的 3 个值：\n- 跟进中\n- 已赢单\n- 已输单\n\n异常：如果业务上确实需要同时标记多个阶段，也就是做多选，就需要把该字段改造成多选；这在 NocoDB 里一般相当于新增一个多选字段，或者另行重建字段，原有单选数据要迁移，已经设了阶段条件的视图和自动化也会受影响。要改的话告诉我，我先给出影响说明，再动手。",
+          "toolCalls": [],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-07T02:20:14.140Z",
+          "id": "74fa68ae-1102-4f16-9163-9c9ed7157ab0",
+          "status": "completed",
+          "answer": "结果：已经查过商机表的字段定义，阶段是**单选**，只能选一个值，并不是多选。\n\n变更：没有改动任何资源。\n\n阶段字段（SingleSelect）当前可选的 3 个值：\n- 跟进中\n- 已赢单\n- 已输单\n\n异常：如果业务上确实需要同时标记多个阶段，也就是做多选，就需要把该字段改造成多选；这在 NocoDB 里一般相当于新增一个多选字段，或者另行重建字段，原有单选数据要迁移，已经设了阶段条件的视图和自动化也会受影响。要改的话告诉我，我先给出影响说明，再动手。",
+          "modelCalls": 3,
+          "usage": {
+            "callsReported": 3,
+            "input": 8079,
+            "output": 410,
+            "total": 8489,
+            "cacheRead": 6144
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 16743
+        }
+      ],
+      "preReadbackText": "结果：已经查过商机表的字段定义，阶段是**单选**，只能选一个值，并不是多选。\n\n变更：没有改动任何资源。\n\n阶段字段（SingleSelect）当前可选的 3 个值：\n- 跟进中\n- 已赢单\n- 已输单\n\n异常：如果业务上确实需要同时标记多个阶段，也就是做多选，就需要把该字段改造成多选；这在 NocoDB 里一般相当于新增一个多选字段，或者另行重建字段，原有单选数据要迁移，已经设了阶段条件的视图和自动化也会受影响。要改的话告诉我，我先给出影响说明，再动手。"
+    }
+  ],
+  "session": "0ff25665-d31e-4e5c-ab29-b741c7e8ecd3",
+  "currentPlan": null,
+  "execution": "RAN",
+  "evidence": {
+    "initial": [
+      {
+        "id": "crm",
+        "title": "CRM 回归应用",
+        "workspaceId": "pilot-create",
+        "tables": [
+          {
+            "id": "crm-customers",
+            "title": "客户",
+            "fields": [
+              {
+                "id": "customer-name",
+                "title": "名称",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "customer-code",
+                "title": "客户编号",
+                "type": "SingleLineText"
+              }
+            ],
+            "records": [
+              {
+                "id": "C-01",
+                "fields": {
+                  "名称": "客户甲",
+                  "客户编号": "C-01"
+                }
+              },
+              {
+                "id": "C-02",
+                "fields": {
+                  "名称": "客户乙",
+                  "客户编号": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-customers-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-contacts",
+            "title": "联系人",
+            "fields": [
+              {
+                "id": "contact-name",
+                "title": "姓名",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "contact-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "contact-1",
+                "fields": {
+                  "姓名": "联络人甲",
+                  "所属客户": "C-01"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-contacts-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-deals",
+            "title": "商机",
+            "fields": [
+              {
+                "id": "deal-code",
+                "title": "商机编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "deal-stage",
+                "title": "阶段",
+                "type": "SingleSelect",
+                "options": {
+                  "choices": [
+                    {
+                      "title": "跟进中"
+                    },
+                    {
+                      "title": "已赢单"
+                    },
+                    {
+                      "title": "已输单"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deal-amount",
+                "title": "金额",
+                "type": "Currency"
+              },
+              {
+                "id": "deal-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              },
+              {
+                "id": "deal-owner",
+                "title": "销售负责人",
+                "type": "SingleLineText"
+              }
+            ],
+            "records": [
+              {
+                "id": "O-01",
+                "fields": {
+                  "商机编号": "O-01",
+                  "阶段": "跟进中",
+                  "金额": 12000,
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "O-02",
+                "fields": {
+                  "商机编号": "O-02",
+                  "阶段": "已赢单",
+                  "金额": 8000,
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "O-03",
+                "fields": {
+                  "商机编号": "O-03",
+                  "阶段": "跟进中",
+                  "金额": 5000,
+                  "所属客户": "C-02"
+                }
+              },
+              {
+                "id": "O-04",
+                "fields": {
+                  "商机编号": "O-04",
+                  "阶段": "已输单",
+                  "金额": 2000,
+                  "所属客户": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-deals-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-contracts",
+            "title": "合同",
+            "fields": [
+              {
+                "id": "contract-code",
+                "title": "合同编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "contract-amount",
+                "title": "金额",
+                "type": "Currency"
+              },
+              {
+                "id": "contract-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              },
+              {
+                "id": "contract-deal",
+                "title": "所属商机",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-deals"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "K-01",
+                "fields": {
+                  "合同编号": "K-01",
+                  "金额": 8000,
+                  "所属商机": "O-02",
+                  "所属客户": "C-01"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-contracts-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-followups",
+            "title": "跟进记录",
+            "fields": [
+              {
+                "id": "follow-code",
+                "title": "编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "follow-date",
+                "title": "日期",
+                "type": "Date"
+              },
+              {
+                "id": "follow-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "F-01",
+                "fields": {
+                  "编号": "F-01",
+                  "日期": "2026-12-01",
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "F-02",
+                "fields": {
+                  "编号": "F-02",
+                  "日期": "2026-12-02",
+                  "所属客户": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-followups-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "apps": [
+      {
+        "id": "crm",
+        "title": "CRM 回归应用",
+        "workspaceId": "pilot-create",
+        "tables": [
+          {
+            "id": "crm-customers",
+            "title": "客户",
+            "fields": [
+              {
+                "id": "customer-name",
+                "title": "名称",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "customer-code",
+                "title": "客户编号",
+                "type": "SingleLineText"
+              }
+            ],
+            "records": [
+              {
+                "id": "C-01",
+                "fields": {
+                  "名称": "客户甲",
+                  "客户编号": "C-01"
+                }
+              },
+              {
+                "id": "C-02",
+                "fields": {
+                  "名称": "客户乙",
+                  "客户编号": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-customers-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-contacts",
+            "title": "联系人",
+            "fields": [
+              {
+                "id": "contact-name",
+                "title": "姓名",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "contact-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "contact-1",
+                "fields": {
+                  "姓名": "联络人甲",
+                  "所属客户": "C-01"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-contacts-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-deals",
+            "title": "商机",
+            "fields": [
+              {
+                "id": "deal-code",
+                "title": "商机编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "deal-stage",
+                "title": "阶段",
+                "type": "SingleSelect",
+                "options": {
+                  "choices": [
+                    {
+                      "title": "跟进中"
+                    },
+                    {
+                      "title": "已赢单"
+                    },
+                    {
+                      "title": "已输单"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deal-amount",
+                "title": "金额",
+                "type": "Currency"
+              },
+              {
+                "id": "deal-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              },
+              {
+                "id": "deal-owner",
+                "title": "销售负责人",
+                "type": "SingleLineText"
+              }
+            ],
+            "records": [
+              {
+                "id": "O-01",
+                "fields": {
+                  "商机编号": "O-01",
+                  "阶段": "跟进中",
+                  "金额": 12000,
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "O-02",
+                "fields": {
+                  "商机编号": "O-02",
+                  "阶段": "已赢单",
+                  "金额": 8000,
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "O-03",
+                "fields": {
+                  "商机编号": "O-03",
+                  "阶段": "跟进中",
+                  "金额": 5000,
+                  "所属客户": "C-02"
+                }
+              },
+              {
+                "id": "O-04",
+                "fields": {
+                  "商机编号": "O-04",
+                  "阶段": "已输单",
+                  "金额": 2000,
+                  "所属客户": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-deals-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-contracts",
+            "title": "合同",
+            "fields": [
+              {
+                "id": "contract-code",
+                "title": "合同编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "contract-amount",
+                "title": "金额",
+                "type": "Currency"
+              },
+              {
+                "id": "contract-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              },
+              {
+                "id": "contract-deal",
+                "title": "所属商机",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-deals"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "K-01",
+                "fields": {
+                  "合同编号": "K-01",
+                  "金额": 8000,
+                  "所属商机": "O-02",
+                  "所属客户": "C-01"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-contracts-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          },
+          {
+            "id": "crm-followups",
+            "title": "跟进记录",
+            "fields": [
+              {
+                "id": "follow-code",
+                "title": "编号",
+                "type": "SingleLineText"
+              },
+              {
+                "id": "follow-date",
+                "title": "日期",
+                "type": "Date"
+              },
+              {
+                "id": "follow-customer",
+                "title": "所属客户",
+                "type": "LinkToAnotherRecord",
+                "options": {
+                  "relation_type": "mo",
+                  "related_table_id": "crm-customers"
+                }
+              }
+            ],
+            "records": [
+              {
+                "id": "F-01",
+                "fields": {
+                  "编号": "F-01",
+                  "日期": "2026-12-01",
+                  "所属客户": "C-01"
+                }
+              },
+              {
+                "id": "F-02",
+                "fields": {
+                  "编号": "F-02",
+                  "日期": "2026-12-02",
+                  "所属客户": "C-02"
+                }
+              }
+            ],
+            "views": [
+              {
+                "id": "crm-followups-grid",
+                "title": "Grid",
+                "type": "grid"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "audit": [],
+    "calls": [
+      {
+        "name": "whoami",
+        "args": {},
+        "at": "2026-12-07T02:20:11.302Z"
+      },
+      {
+        "name": "getTableSchema",
+        "args": {
+          "baseId": "crm",
+          "tableId": "crm-deals"
+        },
+        "at": "2026-12-07T02:20:12.324Z"
+      }
+    ]
+  },
+  "faults": [],
+  "entries": []
+}

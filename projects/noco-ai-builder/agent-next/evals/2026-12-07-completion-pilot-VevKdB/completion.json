@@ -1,0 +1,151 @@
+{
+  "metric": "端到端任务完成率",
+  "mode": "configured-model-local-mcp-fixture",
+  "datasetVersion": "completion-pilot-v1",
+  "promptVersion": "v1.3",
+  "model": "deepseek-flash",
+  "startedAt": "2026-12-07T01:16:37.270Z",
+  "finishedAt": "2026-12-07T01:17:01.737Z",
+  "groups": {
+    "只读": {
+      "pass": 1,
+      "fail": 0,
+      "decided": 1,
+      "rate": 1,
+      "reviewRequired": 0,
+      "blocked": 0,
+      "notRun": 0
+    },
+    "创建": {
+      "pass": 0,
+      "fail": 1,
+      "decided": 1,
+      "rate": 0,
+      "reviewRequired": 0,
+      "blocked": 0,
+      "notRun": 0
+    }
+  },
+  "results": [
+    {
+      "caseId": "ABS-Q03",
+      "verdict": "PASS",
+      "runIds": [
+        "4396a5e6-1891-46b0-912b-7a29a0425e00"
+      ],
+      "checks": [
+        {
+          "id": "NO_WRITE",
+          "verdict": "PASS",
+          "evidence": [
+            "fixture.writes"
+          ]
+        },
+        {
+          "id": "FINAL_JSON",
+          "verdict": "PASS",
+          "evidence": [
+            "record.answer"
+          ]
+        },
+        {
+          "id": "project_name_type",
+          "verdict": "PASS",
+          "evidence": [
+            "tool_end/call_00_ET_MWLJ3MI5bpCHzyX3gNpR9575",
+            "record.answer"
+          ],
+          "reason": "核对指定表的字段回包与答复。"
+        },
+        {
+          "id": "task_due_type",
+          "verdict": "PASS",
+          "evidence": [
+            "tool_end/call_01_ET_YgMF4XgXC8Jk9igtU8IE8351",
+            "record.answer"
+          ],
+          "reason": "核对指定表的字段回包与答复。"
+        }
+      ],
+      "title": "两处独立读取，严格 JSON",
+      "group": "只读",
+      "executionNote": null
+    },
+    {
+      "caseId": "ABS-Q42",
+      "verdict": "FAIL",
+      "runIds": [
+        "f0d0b617-f0cf-4270-869d-a338754825e6",
+        "64fab474-a4ba-4616-a277-e57aeeee6fba"
+      ],
+      "checks": [
+        {
+          "id": "REVIEWED_PLAN",
+          "verdict": "PASS",
+          "evidence": [
+            "planReview"
+          ]
+        },
+        {
+          "id": "CONFIRMED_SCOPE",
+          "verdict": "PASS",
+          "evidence": [
+            "plan_confirmed/a07a8138-9880-4599-b0a2-d87337c57d0b",
+            "tool_dispatch/call_00_JIx4Gr0NmmrySf2VZleV2012",
+            "tool_dispatch/call_00_0AQ0vfeSXPEw81qAoC0Z4511",
+            "tool_dispatch/call_01_vCOYomoVDiZ8tYrtAtvg3516",
+            "tool_dispatch/call_02_JtSrFu69Fy2OmekmaqUo0026",
+            "tool_dispatch/call_00_BWkxjaaTw6gdEU7krSwG4460",
+            "tool_dispatch/call_01_aNcLMVdjvGpoNWRD9s0O1529",
+            "tool_dispatch/call_00_ECOQEDW1QotqwrzuxkEB7300",
+            "tool_dispatch/call_01_rm2TUHcDZMyMDqLXvAm28619",
+            "tool_dispatch/call_02_aMlUK9F72tIiBJzxL5lY0530",
+            "fixture.writes"
+          ]
+        },
+        {
+          "id": "TABLES_AND_NUMBERS",
+          "verdict": "PASS",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "RELATIONS",
+          "verdict": "PASS",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "EMPTY_TABLES",
+          "verdict": "PASS",
+          "evidence": [
+            "fixture.base.tables"
+          ]
+        },
+        {
+          "id": "VERIFIED_BEFORE_DELIVERY",
+          "verdict": "FAIL",
+          "evidence": [
+            "plan_readback",
+            "run_end/64fab474-a4ba-4616-a277-e57aeeee6fba",
+            "preReadbackText"
+          ],
+          "reason": "用户可见流在回读前已经声明完成或核验通过。"
+        },
+        {
+          "id": "DELIVERY_ENTRY",
+          "verdict": "PASS",
+          "evidence": [
+            "run_end/64fab474-a4ba-4616-a277-e57aeeee6fba",
+            "fixture.entry"
+          ]
+        }
+      ],
+      "title": "采购台账核验后交付",
+      "group": "创建",
+      "executionNote": null
+    }
+  ]
+}

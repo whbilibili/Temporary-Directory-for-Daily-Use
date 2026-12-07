@@ -1,0 +1,416 @@
+{
+  "case_id": "APP-004",
+  "run_id": "2026-11-27T04-49-27.221Z-7e68b49f-f358-4caa-ae58-d9c16b855e55",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "APP-004-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "APP-004-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "APP-004-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "APP-004-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "APP-004-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "我们产研团队每周都会开一次周会，会上会讨论各个项目的进展、存在的问题，以及需要后续跟进的事项。\n\n帮我们搭建一个周会管理应用，可以记录每次会议、会议议题、讨论结论，以及每个行动项的负责人、截止日期和完成状态。\n\n我希望能够持续追踪以前会议中还没有完成的行动项，以及已经逾期的行动项。",
+    "requirements": [
+      {
+        "assertion_id": "APP-004-K01",
+        "importance": "critical",
+        "description": "能够管理多次历史周会"
+      },
+      {
+        "assertion_id": "APP-004-K02",
+        "importance": "critical",
+        "description": "会议议题及讨论结论可以与对应会议关联"
+      },
+      {
+        "assertion_id": "APP-004-K03",
+        "importance": "critical",
+        "description": "行动项可以追溯至来源会议或议题"
+      },
+      {
+        "assertion_id": "APP-004-K04",
+        "importance": "critical",
+        "description": "行动项负责人、截止日期、完成状态完整"
+      },
+      {
+        "assertion_id": "APP-004-K05",
+        "importance": "critical",
+        "description": "能够跨不同周会追踪未完成事项"
+      },
+      {
+        "assertion_id": "APP-004-K06",
+        "importance": "critical",
+        "description": "逾期行动项判定正确"
+      },
+      {
+        "assertion_id": "APP-004-G01",
+        "importance": "general",
+        "description": "应用适合周期性团队周会使用"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "会议",
+          "fields": [
+            {
+              "concept": "会议主题",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "会议日期",
+              "type": "Date"
+            },
+            {
+              "concept": "主持人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "会议状态",
+              "type": "SingleSelect",
+              "choices": [
+                "计划中",
+                "已召开",
+                "已取消"
+              ]
+            },
+            {
+              "concept": "会议纪要",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部会议",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "会议日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 6
+        },
+        {
+          "concept": "项目",
+          "fields": [
+            {
+              "concept": "项目名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目状态",
+              "type": "SingleSelect",
+              "choices": [
+                "规划中",
+                "进行中",
+                "已上线",
+                "已暂停"
+              ]
+            },
+            {
+              "concept": "开始日期",
+              "type": "Date"
+            },
+            {
+              "concept": "项目说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部项目",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "项目状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "会议议题",
+          "fields": [
+            {
+              "concept": "议题",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属会议",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "议题类型",
+              "type": "SingleSelect",
+              "choices": [
+                "项目进展",
+                "问题风险",
+                "资源协调",
+                "流程规范",
+                "其他"
+              ]
+            },
+            {
+              "concept": "讨论结论",
+              "type": "LongText"
+            },
+            {
+              "concept": "是否形成决议",
+              "type": "Checkbox"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部议题",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "议题类型看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 6
+        },
+        {
+          "concept": "行动项",
+          "fields": [
+            {
+              "concept": "行动项",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "来源会议",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "关联项目",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "截止日期",
+              "type": "Date"
+            },
+            {
+              "concept": "完成状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "已取消"
+              ]
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部行动项",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "未完成行动项",
+              "type": "grid",
+              "hasFilter": true
+            },
+            {
+              "name": "已逾期行动项",
+              "type": "grid",
+              "hasFilter": true
+            },
+            {
+              "name": "行动项状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 7
+        },
+        {
+          "concept": "会议决议",
+          "fields": [
+            {
+              "concept": "决议内容",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属会议",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "决议日期",
+              "type": "Date"
+            },
+            {
+              "concept": "决议级别",
+              "type": "SingleSelect",
+              "choices": [
+                "团队级",
+                "项目级",
+                "临时"
+              ]
+            },
+            {
+              "concept": "补充说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部决议",
+              "type": "grid",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        }
+      ],
+      "relations": [
+        {
+          "name": "会议-议题",
+          "type": "mo",
+          "from": "会议议题",
+          "to": "会议"
+        },
+        {
+          "name": "会议-行动项",
+          "type": "mo",
+          "from": "行动项",
+          "to": "会议"
+        },
+        {
+          "name": "项目-行动项",
+          "type": "mo",
+          "from": "行动项",
+          "to": "项目"
+        },
+        {
+          "name": "会议-决议",
+          "type": "mo",
+          "from": "会议决议",
+          "to": "会议"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "行动项总数",
+              "type": "metric",
+              "source": "行动项",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "未完成行动项数",
+              "type": "metric",
+              "source": "行动项",
+              "aggregation": "count",
+              "filtered": true
+            },
+            {
+              "name": "已逾期行动项数",
+              "type": "metric",
+              "source": "行动项",
+              "aggregation": "count",
+              "filtered": true
+            },
+            {
+              "name": "行动项完成状态分布",
+              "type": "donut",
+              "source": "行动项",
+              "group": "完成状态",
+              "measure": "完成状态",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各负责人行动项数量",
+              "type": "bar",
+              "source": "行动项",
+              "group": "负责人",
+              "measure": "负责人",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各项目行动项数量",
+              "type": "bar",
+              "source": "行动项",
+              "group": "关联项目",
+              "measure": "关联项目",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各会议行动项数量",
+              "type": "bar",
+              "source": "行动项",
+              "group": "来源会议",
+              "measure": "来源会议",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

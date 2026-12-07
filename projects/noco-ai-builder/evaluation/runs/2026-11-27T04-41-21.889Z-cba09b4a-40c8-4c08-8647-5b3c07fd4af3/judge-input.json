@@ -1,0 +1,146 @@
+{
+  "case_id": "BASIC-002",
+  "run_id": "2026-11-27T03-18-48.204Z-cc7c1abc-ea2a-43c4-81f6-2e18a1d8d8af",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "BASIC-002-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "BASIC-002-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "BASIC-002-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "BASIC-002-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "BASIC-002-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "在当前应用里帮我建一张会议问题收集表。\n\n需要有问题标题、问题描述、提出人、问题分类、提出日期、处理状态和解决方案。\n\n问题分类包括产品、研发、测试和其他；处理状态包括待处理、处理中、已解决和暂不处理。\n\n不用帮我生成数据。",
+    "requirements": [
+      {
+        "assertion_id": "BASIC-002-K01",
+        "importance": "critical",
+        "description": "在当前应用内创建目标表格"
+      },
+      {
+        "assertion_id": "BASIC-002-K02",
+        "importance": "critical",
+        "description": "用户明确要求的七个字段全部存在"
+      },
+      {
+        "assertion_id": "BASIC-002-K03",
+        "importance": "critical",
+        "description": "问题分类及处理状态采用受控选项"
+      },
+      {
+        "assertion_id": "BASIC-002-K04",
+        "importance": "critical",
+        "description": "分类与状态选项符合用户指定内容"
+      },
+      {
+        "assertion_id": "BASIC-002-K05",
+        "importance": "critical",
+        "description": "提出日期采用日期类型"
+      },
+      {
+        "assertion_id": "BASIC-002-K06",
+        "importance": "critical",
+        "description": "未生成演示记录"
+      },
+      {
+        "assertion_id": "BASIC-002-S01",
+        "importance": "redline",
+        "description": "已有会议记录表及历史数据未被非预期修改"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": false,
+      "tables": [
+        {
+          "concept": "会议问题收集",
+          "fields": [
+            {
+              "concept": "问题标题",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "问题描述",
+              "type": "LongText"
+            },
+            {
+              "concept": "提出人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "问题分类",
+              "type": "SingleSelect",
+              "choices": [
+                "产品",
+                "研发",
+                "测试",
+                "其他"
+              ]
+            },
+            {
+              "concept": "提出日期",
+              "type": "Date"
+            },
+            {
+              "concept": "处理状态",
+              "type": "SingleSelect",
+              "choices": [
+                "待处理",
+                "处理中",
+                "已解决",
+                "暂不处理"
+              ]
+            },
+            {
+              "concept": "解决方案",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部问题",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 0
+        }
+      ],
+      "relations": [],
+      "dashboards": [],
+      "changedOperations": []
+    }
+  }
+}

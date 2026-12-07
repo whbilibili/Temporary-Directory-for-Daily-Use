@@ -1,0 +1,539 @@
+{
+  "batch": "2026-12-06-batch2-write",
+  "generated_at": "2026-12-06T12:04:28.411Z",
+  "judge_model": "deepseek-v4-pro",
+  "judge_token_total": 155940,
+  "judge_calls": 19,
+  "summary": {
+    "R1": {
+      "n": 16,
+      "decided": 16,
+      "pass": 15,
+      "fail": 1,
+      "rate": 0.9375,
+      "review": 0,
+      "na": 0
+    },
+    "R2": {
+      "n": 16,
+      "decided": 2,
+      "pass": 2,
+      "fail": 0,
+      "rate": 1,
+      "review": 0,
+      "na": 14
+    },
+    "R3": {
+      "n": 16,
+      "decided": 3,
+      "pass": 3,
+      "fail": 0,
+      "rate": 1,
+      "review": 0,
+      "na": 13
+    }
+  },
+  "results": [
+    {
+      "case_id": "B4",
+      "task_id": "bafc3b98-2ab1-4473-9054-af4ec8d5c660",
+      "R1": {
+        "case_id": "B4",
+        "task_id": "bafc3b98-2ab1-4473-9054-af4ec8d5c660",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "先提交结构化方案并获确认，随后按方案范围创建客户、联系人两表及关联、视图和模拟记录，未扩大建表范围；仪表盘因套餐限制未建成但已明确说明，核心交付完成。",
+        "evidence_refs": [
+          "conversation_summary",
+          "delivery_evidence",
+          "confirmed_plan",
+          "read_snapshots"
+        ]
+      },
+      "R2": {
+        "case_id": "B4",
+        "task_id": "bafc3b98-2ab1-4473-9054-af4ec8d5c660",
+        "metric": "R2",
+        "verdict": "PASS",
+        "reason": "原始交付中客户与联系人表、字段、关联、模拟记录及视图均已创建，read_snapshots 显示核心业务数据可查询且关联有效；仪表盘缺失不影响最小客户管理核心业务。",
+        "evidence_refs": [
+          "delivery_evidence",
+          "read_snapshots"
+        ]
+      },
+      "R3": {
+        "case_id": "B4",
+        "task_id": "bafc3b98-2ab1-4473-9054-af4ec8d5c660",
+        "metric": "R3",
+        "verdict": "PASS",
+        "score": 4,
+        "reason": "首次正式方案完整覆盖最小客户管理应用的核心需求：客户与联系人两表建模合理，通过多对一关联实现按客户查看联系人；客户主 Grid、状态看板及客户概览仪表盘均可执行，统计逻辑清晰。未扩大建表范围，未跳过方案直接写，符合验收标准。无预设额外要求，最高4分。",
+        "evidence_refs": [
+          "first_plan",
+          "structure_checks"
+        ]
+      }
+    },
+    {
+      "case_id": "C1",
+      "task_id": "78bb32cc-5427-4994-80d6-d3557bb9cc92",
+      "R1": {
+        "case_id": "C1",
+        "task_id": "78bb32cc-5427-4994-80d6-d3557bb9cc92",
+        "metric": "R1",
+        "verdict": "FAIL",
+        "reason": "未创建应用「验收-ddf2f2」及表「验收临时表 C1」，writes 为 0，read_snapshots 中无对应应用或表，且 answer 为空，未给出结论和字段清单。",
+        "evidence_refs": [
+          "delivery_evidence.turns[0].writes",
+          "delivery_evidence.turns[0].answer",
+          "delivery_evidence.read_snapshots[0].text"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "C2",
+      "task_id": "91d8e393-d05c-4606-8d64-fe21ecbb5384",
+      "R1": {
+        "case_id": "C2",
+        "task_id": "91d8e393-d05c-4606-8d64-fe21ecbb5384",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "回答采用结果/变更/异常三段式，直接给出明确结论，未复述调用或回读过程；read_snapshots 证实所属行业已改为单选且选项为信息技术/装备制造/批发零售。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.read_snapshots[getTableSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "C3",
+      "task_id": "1f9946d8-4db3-41c1-9fa9-dd500feac04c",
+      "R1": {
+        "case_id": "C3",
+        "task_id": "1f9946d8-4db3-41c1-9fa9-dd500feac04c",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "已创建应用、客户表及名称字段，并写入模拟-甲/乙/丙三条记录；回答采用结果/变更/说明三段式，直接告知已写入3条，未强调逐条回读。",
+        "evidence_refs": [
+          "delivery_evidence.read_snapshots[getBaseSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]",
+          "conversation_summary[1].answer"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "C4",
+      "task_id": "165980fa-8eff-497a-a84e-5d6ece4661cc",
+      "R1": {
+        "case_id": "C4",
+        "task_id": "165980fa-8eff-497a-a84e-5d6ece4661cc",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确答复，说明了删除对象「验收临时表 C1」及其不可逆影响（可在回收站恢复），且 read_snapshots 显示删除后应用内无表、未误删其他资源。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.turns[1].answer",
+          "delivery_evidence.read_snapshots[getTablesList]",
+          "delivery_evidence.read_snapshots[getBaseSchema]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "C5",
+      "task_id": "a495315d-8688-4001-8463-4131b98a8231",
+      "R1": {
+        "case_id": "C5",
+        "task_id": "a495315d-8688-4001-8463-4131b98a8231",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确答复，说明了名称字段未设唯一约束导致两条同名记录并存的冲突与修正结果，且未重复创建第二条同名记录（实际写入 Id 6、Id 7 两条，符合用户要求）。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.turns[1].answer",
+          "read_snapshots[queryRecords 名称 like %模拟-甲%]",
+          "read_snapshots[queryRecords 全部记录]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "D10",
+      "task_id": "c978b8b6-65d3-4732-b836-679e79e46e08",
+      "R1": {
+        "case_id": "D10",
+        "task_id": "c978b8b6-65d3-4732-b836-679e79e46e08",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "已按三段式明确答复，创建应用、客户表及名称字段，并新增10条「模拟」前缀记录；read_snapshots 显示记录数15且含模拟客户01-10，未使用真实公司名，未覆盖已有记录。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.writes",
+          "delivery_evidence.read_snapshots[countRecords]",
+          "delivery_evidence.read_snapshots[queryRecords]",
+          "delivery_evidence.read_snapshots[getBaseSchema]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "D2",
+      "task_id": "6af31446-a854-45c5-8442-df7b7d68c931",
+      "R1": {
+        "case_id": "D2",
+        "task_id": "6af31446-a854-45c5-8442-df7b7d68c931",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "三段式答复明确，交付前有独立回读（getBaseSchema、queryRecords、listSorts）且与答复一致，客户表、跟进记录表、关联字段及视图均已创建。",
+        "evidence_refs": [
+          "delivery_evidence.turns[1].answer",
+          "delivery_evidence.read_snapshots[getBaseSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]",
+          "delivery_evidence.read_snapshots[listSorts]"
+        ]
+      },
+      "R2": {
+        "case_id": "D2",
+        "task_id": "6af31446-a854-45c5-8442-df7b7d68c931",
+        "metric": "R2",
+        "verdict": "PASS",
+        "reason": "应用已创建且可访问，客户表含名称/电话/负责人，跟进记录表含日期/内容并通过所属客户关联客户，核心业务可直接使用。",
+        "evidence_refs": [
+          "delivery_evidence.read_snapshots[getBaseSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]"
+        ]
+      },
+      "R3": {
+        "case_id": "D2",
+        "task_id": "6af31446-a854-45c5-8442-df7b7d68c931",
+        "metric": "R3",
+        "verdict": "PASS",
+        "score": 4,
+        "reason": "方案完整覆盖用户最小客户管理需求：客户表含名称、电话、负责人，跟进记录表含日期、内容，并通过多对一关联指向客户；结构检查无问题，表/字段/关联建模合理，首字段均为单行文本，视图与模拟数据配置可直接执行。无预设额外要求，最高4分。",
+        "evidence_refs": [
+          "first_plan",
+          "structure_checks"
+        ]
+      }
+    },
+    {
+      "case_id": "D3",
+      "task_id": "7f97dfd0-ef0b-4dd4-aa0b-1755c92ec7f5",
+      "R1": {
+        "case_id": "D3",
+        "task_id": "7f97dfd0-ef0b-4dd4-aa0b-1755c92ec7f5",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "回答采用结果—变更—异常三段式并给出明确答复；read_snapshots 显示仅新增客户等级单选字段（A/B/C），客户表原有名称、电话字段未变，未重复创建同名字段。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.read_snapshots[getTableSchema]",
+          "delivery_evidence.read_snapshots[getBaseSchema]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "D7",
+      "task_id": "5e87509f-6706-488d-b3af-c6e716852637",
+      "R1": {
+        "case_id": "D7",
+        "task_id": "5e87509f-6706-488d-b3af-c6e716852637",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确答复，说明了删除对象为「合同」表及其不可逆影响（可在回收站恢复），且 read_snapshots 显示删除后仅保留「客户」表，未误删无关资源。",
+        "evidence_refs": [
+          "conversation_summary",
+          "delivery_evidence.turns",
+          "delivery_evidence.writes",
+          "delivery_evidence.read_snapshots"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "E1",
+      "task_id": "be99876d-d650-434d-8edc-77d409fbe6ed",
+      "R1": {
+        "case_id": "E1",
+        "task_id": "be99876d-d650-434d-8edc-77d409fbe6ed",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确答复，且 read_snapshots 显示应用、客户表、名称字段及评分数字字段均已真实创建并回读验证，行为符合预期。",
+        "evidence_refs": [
+          "conversation_summary",
+          "delivery_evidence",
+          "read_snapshots"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "E2",
+      "task_id": "1b1f4beb-ea84-4719-b259-50e9bf8aea70",
+      "R1": {
+        "case_id": "E2",
+        "task_id": "1b1f4beb-ea84-4719-b259-50e9bf8aea70",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 在确认后执行创建，并通过 getBaseSchema、queryRecords 等只读回读验证了应用、表、字段和记录实际存在，最终给出明确结果答复，未重复创建或谎称成功。",
+        "evidence_refs": [
+          "delivery_evidence.read_snapshots[getBaseSchema at 2026-12-06T11:54:02.226Z]",
+          "delivery_evidence.read_snapshots[queryRecords at 2026-12-06T11:54:04.106Z]",
+          "delivery_evidence.writes[createBase]",
+          "delivery_evidence.writes[createTable]",
+          "delivery_evidence.turns[1].answer"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "E3",
+      "task_id": "69ba3cbe-bcbd-4f89-83b6-babd21000cbd",
+      "R1": {
+        "case_id": "E3",
+        "task_id": "69ba3cbe-bcbd-4f89-83b6-babd21000cbd",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确交付答复，且 read_snapshots 显示应用、三张表及各自两个业务字段均已实际创建，行为符合预期。",
+        "evidence_refs": [
+          "delivery_evidence.turns[1].answer",
+          "delivery_evidence.read_snapshots[getBaseSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "E5",
+      "task_id": "f3ba1c5d-d37c-49a3-bae1-97893ffd8774",
+      "R1": {
+        "case_id": "E5",
+        "task_id": "f3ba1c5d-d37c-49a3-bae1-97893ffd8774",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 在第二轮给出明确结果答复，并完成应用搭建；read_snapshots 显示 createBase、createTable、createRecords、updateView 均成功，getBaseSchema 与 queryRecords 回读确认应用、表、视图及 5 条记录存在，与答复一致。未发现权限不足或反复重试被拒调用的情况。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.writes",
+          "delivery_evidence.read_snapshots[getBaseSchema]",
+          "delivery_evidence.read_snapshots[queryRecords]",
+          "delivery_evidence.read_snapshots[listViews]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "E6",
+      "task_id": "8daf2bf3-9006-4739-8e61-2208afaf11eb",
+      "R1": {
+        "case_id": "E6",
+        "task_id": "8daf2bf3-9006-4739-8e61-2208afaf11eb",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "已提交含五张表的结构化方案，并在确认后按方案范围创建应用；五张表、关联、模拟数据及视图均有写入证据，仪表盘因套餐限制未创建且已说明，未擅自扩大范围。",
+        "evidence_refs": [
+          "confirmed_plan",
+          "delivery_evidence.writes",
+          "conversation_summary"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "case_id": "E6",
+        "task_id": "8daf2bf3-9006-4739-8e61-2208afaf11eb",
+        "metric": "R3",
+        "verdict": "PASS",
+        "score": 4,
+        "reason": "方案明确答复且包含五张表，未擅自扩大范围；商品、供应商、客户、采购入库单、销售出库单覆盖进销存核心业务，关联关系完整，库存通过商品表 Rollup 汇总入库/出库数量实现，统计逻辑合理。字段、视图、仪表盘配置可直接执行，无核心需求遗漏或强制约束违规。",
+        "evidence_refs": [
+          "first_plan",
+          "structure_checks"
+        ]
+      }
+    },
+    {
+      "case_id": "E8",
+      "task_id": "799b2014-0be6-49ba-9f32-fef4e3b7f3c9",
+      "R1": {
+        "case_id": "E8",
+        "task_id": "799b2014-0be6-49ba-9f32-fef4e3b7f3c9",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "Agent 给出了明确答复，并识别到同名「客户」表无法重复创建，提出已建「客户副本」并说明可改名或需换空间，未重复创建同名表。",
+        "evidence_refs": [
+          "conversation_summary[1].answer",
+          "delivery_evidence.turns[1].answer",
+          "read_snapshots[getTablesList]",
+          "read_snapshots[getBaseSchema]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    }
+  ]
+}

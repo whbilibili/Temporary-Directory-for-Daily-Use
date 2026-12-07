@@ -1,0 +1,1706 @@
+{
+  "project": "ABS AI Builder",
+  "prd": "docs/REQUIREMENTS.md",
+  "spec": "docs/SPEC.md",
+  "created_at": "2026-11-23",
+  "mode": "monolithic",
+  "execution": "serial",
+  "verification_status": "offline_verified_live_pending",
+  "tasks": [
+    {
+      "task_id": "INFRA-001",
+      "description": "初始化前后端、SQLite 迁移与操作员登录，提供本机健康检查和构建入口",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "depends_on": [],
+      "requirements": [
+        "Spec §1",
+        "Spec §4",
+        "Spec §5"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/v1/healthz",
+              "request": {},
+              "response": {
+                "status": "ok | unavailable",
+                "schema": "ready | stale"
+              },
+              "auth_required": false
+            },
+            {
+              "method": "POST",
+              "path": "/api/v1/operator/session",
+              "request": {
+                "access_code": "string"
+              },
+              "response": {
+                "operator_id": "opaque string",
+                "expires_at": "UTC ISO-8601"
+              },
+              "auth_required": false
+            }
+          ],
+          "notes": "成功通过 Set-Cookie 设置 HttpOnly 会话。会话建立须验证 Origin、口令并限制失败频率；健康检查公开范围限本机且不包含密钥、数据库路径或外部服务细节。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "sessions",
+              "messages",
+              "plan_versions",
+              "confirmations",
+              "build_runs",
+              "build_steps",
+              "step_attempts",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "sessions": [
+                "id",
+                "operator_id"
+              ],
+              "plan_versions": [
+                "session_id",
+                "version",
+                "plan_hash"
+              ],
+              "build_steps": [
+                "run_id",
+                "step_key"
+              ],
+              "run_events": [
+                "run_id",
+                "seq"
+              ]
+            },
+            "indexes": [
+              "迁移与约束见 ARCHITECTURE.md §数据层约束"
+            ],
+            "relations": "首次迁移创建业务关系与外键；凭证由服务端配置读取",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "检查 SQLite revision、连接与约束",
+            "write": "Alembic 初始迁移；通过登录签发会话，不在业务数据库保存口令"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "OperatorGate",
+          "children": [
+            "AccessCodeForm",
+            "WorkbenchShell"
+          ],
+          "notes": "仅负责本机登录、验证失败和工作台外壳。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "服务端健康和操作员会话",
+          "local_state": "口令输入、提交状态"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "登录表单单列，连接就绪后转入工作台"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_migrations.py) && (cd backend && uv run --locked pytest -q tests/test_operator_session.py) && npm --prefix web run test -- tests/operator-gate.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_migrations.py)",
+        "visual": "确认表单键盘操作与焦点，375px 无横向滚动",
+        "manual": "本机启动前后端，浏览器登录后在同源路径读取健康检查。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/pyproject.toml",
+          "backend/uv.lock",
+          "backend/alembic.ini",
+          "backend/migrations/env.py",
+          "backend/migrations/versions/0001_initial.py",
+          "backend/src/abs_builder/persistence/models.py",
+          "backend/src/abs_builder/api/__init__.py",
+          "backend/src/abs_builder/settings.py",
+          "web/package.json",
+          "web/package-lock.json",
+          "web/src/app/page.tsx",
+          "web/src/app/api/v1/[...segments]/route.ts",
+          "web/src/components/operator-gate.tsx",
+          ".env.example",
+          ".gitignore"
+        ],
+        "modules": [
+          "基础设施"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "锁文件可重建依赖，临时 SQLite 初始迁移及完整性检查通过",
+        "过期会话和异常 Origin 请求拒绝",
+        "未配置外部凭证时显示未就绪，开发启动不触发外部调用"
+      ]
+    },
+    {
+      "task_id": "PLATFORM-001",
+      "description": "展示 NocoDB 目标和只读能力，记录真实表结构探测结果",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "INFRA-001"
+      ],
+      "requirements": [
+        "FR-01"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/v1/target/capabilities",
+              "request": {},
+              "response": {
+                "target": "TargetSummary",
+                "api_variant": "v3 | v2 | unknown",
+                "capabilities": "CapabilityReport"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "只读 API。能力报告区分 supported、unsupported、unknown，区分 API 约定与实例实证。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [],
+            "key_fields": {},
+            "indexes": [],
+            "relations": "能力快照在内存或请求范围内；后续确认保存目标指纹",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "读取配置允许目标的 Workspace/Base 和一张现有测试表结构",
+            "write": "无业务或平台写入"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "TargetStatus",
+          "children": [
+            "CapabilityDetails"
+          ],
+          "notes": "显示隔离目标和不可用原因，异步反馈就近展示。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "能力报告来自后端，按目标重新获取",
+          "local_state": "详情展开和重新探测"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "短状态行及展开详情，不显示完整资源 ID"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_capabilities.py) && npm --prefix web run test -- tests/target-status.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_capabilities.py)",
+        "visual": "空配置、已读和不可用各有可读提示",
+        "manual": "用授权的真实凭证运行 `(cd backend && uv run --locked pytest -q -m nocodb_live)` 并留脱敏报告。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/adapters/nocodb.py",
+          "backend/src/abs_builder/adapters/capabilities.py",
+          "backend/src/abs_builder/api/target.py",
+          "backend/tests/test_nocodb_live.py",
+          "web/src/components/target-status.tsx"
+        ],
+        "modules": [
+          "规划"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "未确认时探测只发 GET 等只读请求",
+        "真实测试至少回读一张授权测试表结构",
+        "Base 创建或目标写权限无法只读判定时保留 unknown，留待确认后的受控验证"
+      ]
+    },
+    {
+      "task_id": "CHAT-001",
+      "description": "创建会话并持久化消息，在左栏恢复公开对话和输入状态",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "depends_on": [
+        "INFRA-001"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-03"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/v1/sessions",
+              "request": {},
+              "response": {
+                "session_id": "opaque string"
+              },
+              "auth_required": true
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/sessions/{session_id}",
+              "request": {},
+              "response": {
+                "session_id": "opaque string",
+                "messages": "PublicMessage[]",
+                "active_plan_version": "integer | null",
+                "run_id": "opaque string | null",
+                "plan_versions": "PlanVersionSummary[]"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "仅返回归属操作员的业务消息和状态，刷新从服务端重载。消息写入端点由 PLAN-001 启用。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "sessions",
+              "messages"
+            ],
+            "key_fields": {
+              "messages": [
+                "session_id",
+                "client_message_id",
+                "role",
+                "status"
+              ]
+            },
+            "indexes": [
+              "UNIQUE(session_id, client_message_id) 对用户消息有效",
+              "INDEX(session_id, created_at, id)"
+            ],
+            "relations": "messages.session_id → sessions.id",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "按会话归属读取有序消息和时序",
+            "write": "创建会话，定义消息生命周期的存取接口"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "Workbench",
+          "children": [
+            "ConversationPanel",
+            "MessageList",
+            "MessageComposer"
+          ],
+          "notes": "URL 查询参数保存不透明会话 ID，用于刷新和重连。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "公开消息与当前会话由 FastAPI 提供",
+          "local_state": "草稿、滚动定位、窄屏标签"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "桌面左栏先于方案区，窄屏在对话和方案之间切换"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_sessions.py) && npm --prefix web run test -- tests/conversation-panel.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_sessions.py)",
+        "visual": "375px 和 1024px 检查空态、长消息换行及焦点顺序",
+        "manual": "新会话创建后刷新工作台，URL 和会话内容保持对应。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/api/sessions.py",
+          "backend/src/abs_builder/persistence/sessions.py",
+          "web/src/app/page.tsx",
+          "web/src/components/conversation-panel.tsx",
+          "web/src/lib/session-api.ts"
+        ],
+        "modules": [
+          "规划"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "越权会话读取返回一致的未找到响应",
+        "数据库刷新后有序消息和当前状态可回读",
+        "生成按钮仅在实际规划端点启用后可用"
+      ]
+    },
+    {
+      "task_id": "PLAN-001",
+      "description": "用真实 Deep Agents 生成或澄清首版方案，并投递到右栏结构预览",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "PLATFORM-001",
+        "CHAT-001"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-03",
+        "场景 A"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/v1/sessions/{session_id}/messages",
+              "request": {
+                "client_message_id": "uuid",
+                "text": "string",
+                "base_version": "integer | null"
+              },
+              "response": {
+                "reply": "PublicMessage",
+                "kind": "clarify | consult | plan_ready",
+                "plan_version": "integer | null"
+              },
+              "auth_required": true
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/sessions/{session_id}/plans/{version}",
+              "request": {
+                "view": "json（默认） | markdown（后续启用）"
+              },
+              "response": {
+                "plan": "ApplicationPlan",
+                "plan_hash": "string",
+                "diff": "PlanDiff | null",
+                "target": "TargetSummary"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "用户消息去重。模型调用放在 SQLite 事务外；异常有明确反馈和持久化状态。程序独立校验输出并控制版本提交。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "messages",
+              "sessions",
+              "plan_versions"
+            ],
+            "key_fields": {
+              "plan_versions": [
+                "session_id",
+                "version",
+                "schema_version",
+                "plan_hash",
+                "payload_json",
+                "source_message_id"
+              ]
+            },
+            "indexes": [
+              "PK(session_id, version)"
+            ],
+            "relations": "方案版本关联用户消息；Agent 检查点为另一 SQLite 文件",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "读取消息、能力摘要、当前方案版本",
+            "write": "原子提交回复、有效方案版本、会话活动版本；校验失败保留旧版本"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "Workbench",
+          "children": [
+            "ConversationPanel",
+            "PlanPreview",
+            "TableList",
+            "RelationList"
+          ],
+          "notes": "同一版本展示应用、字段及关联，运行中展示真实加载反馈。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "Pydantic 方案 JSON 和持久化消息由后端返回",
+          "local_state": "发送状态、展开表、焦点"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "方案区标题和版本同屏，关系用可读文字说明"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_plan_schema.py tests/test_first_plan.py tests/test_agent_runtime.py) && npm --prefix web run test -- tests/plan-preview.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_plan_schema.py)",
+        "visual": "验证澄清、加载、失败与方案展示",
+        "manual": "用真实模型提交客户案和不同领域多表需求，记录两次结构化输出与请求追踪引用。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/agent/planner.py",
+          "backend/src/abs_builder/agent/skills/app-planner/SKILL.md",
+          "backend/src/abs_builder/plans/schema.py",
+          "backend/src/abs_builder/plans/service.py",
+          "backend/tests/test_agent_runtime.py",
+          "web/src/components/plan-preview.tsx"
+        ],
+        "modules": [
+          "规划"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "主 Agent 工具仅提供经过适配的只读能力",
+        "完整需求生成有效 JSON；会改变结构的关键歧义先澄清",
+        "非法类型、配置及悬空关联均被拒绝；确认前外部写入为零"
+      ]
+    },
+    {
+      "task_id": "PLAN-002",
+      "description": "基于明确改版范围提交完整候选 JSON，提供历史版本、差异和 Markdown",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-03",
+        "场景 B"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/v1/sessions/{session_id}/messages",
+              "request": {
+                "client_message_id": "uuid",
+                "text": "修改诉求",
+                "base_version": "integer"
+              },
+              "response": {
+                "reply": "PublicMessage",
+                "kind": "clarify | consult | plan_ready",
+                "plan_version": "integer | null"
+              },
+              "auth_required": true
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/sessions/{session_id}/plans/{version}",
+              "request": {
+                "view": "json | markdown"
+              },
+              "response": {
+                "json": "PlanProjection + PlanDiff",
+                "markdown": "text/markdown，来自同一版本 JSON"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "基线过期返回 409。范围须来自明确引用或独立确认，代码校验可达依赖及允许变更类别。咨询、空差异和非法候选保持当前版本。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "plan_versions",
+              "sessions",
+              "messages",
+              "confirmations"
+            ],
+            "key_fields": {
+              "plan_versions": [
+                "base_version",
+                "diff_json",
+                "source_message_id"
+              ]
+            },
+            "indexes": [
+              "PK(session_id, version)",
+              "INDEX(session_id, created_at)"
+            ],
+            "relations": "差异按逻辑 ref 引用上一版本；确认 FK 指向具体版本",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "读上一版本并按 ref 计算变化",
+            "write": "CAS 活动版本，事务内提交新版本、来源消息和差异并处理尚未消费确认"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "PlanPreview",
+          "children": [
+            "VersionSelector",
+            "PlanDiff",
+            "MarkdownPreview"
+          ],
+          "notes": "浏览旧版只读；修改操作聚焦左栏，Markdown 渲染禁用原始 HTML。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "历史版本和 diff 按版本读取",
+          "local_state": "所选版本、预览标签"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "差异用文字标注增删改，不依赖色彩"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_plan_revision.py) && npm --prefix web run test -- tests/plan-revision.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_plan_revision.py)",
+        "visual": "核对 V1、V2、差异及 Markdown 视图兼容键盘",
+        "manual": "输入增加客户来源字段，核对 V2 只有一个字段新增。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/plans/diff.py",
+          "backend/src/abs_builder/plans/markdown.py",
+          "backend/src/abs_builder/plans/service.py",
+          "backend/src/abs_builder/api/plans.py",
+          "backend/tests/test_plan_revision.py",
+          "web/src/components/plan-preview.tsx"
+        ],
+        "modules": [
+          "规划"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "同一 JSON 权威对象派生结构和 Markdown",
+        "稳定 ref 不随改名变化，未授权的对象删除或属性变更被拒绝",
+        "并发基线冲突可重载，已确认运行快照不可编辑"
+      ]
+    },
+    {
+      "task_id": "BUILD-001",
+      "description": "从工作台确认指定方案和目标，原子锁定版本并创建唯一构建运行",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "depends_on": [
+        "PLAN-002",
+        "PLATFORM-001"
+      ],
+      "requirements": [
+        "FR-04",
+        "场景 C"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/v1/sessions/{session_id}/confirmations",
+              "request": {
+                "version": "integer",
+                "plan_hash": "string",
+                "target_key": "opaque string"
+              },
+              "response": {
+                "run_id": "opaque string",
+                "state": "RunState（新运行初始为 QUEUED）",
+                "locked_version": "integer"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "同一确认重放返回同一运行；旧版本、目标不匹配或活动运行冲突返回 409；无权目标拒绝。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "sessions",
+              "plan_versions",
+              "confirmations",
+              "build_runs",
+              "run_events"
+            ],
+            "key_fields": {
+              "confirmations": [
+                "id",
+                "session_id",
+                "version",
+                "plan_hash",
+                "operator_id",
+                "target_fingerprint",
+                "confirmed_at"
+              ],
+              "build_runs": [
+                "id",
+                "confirmation_id",
+                "state",
+                "snapshot_json"
+              ]
+            },
+            "indexes": [
+              "UNIQUE(session_id, version, target_fingerprint)",
+              "UNIQUE(build_runs.confirmation_id)",
+              "单会话活动运行部分唯一索引"
+            ],
+            "relations": "确认与锁定快照、运行一一对应",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "事务内重读活动版本、目标和已存在运行",
+            "write": "同一事务落确认、运行快照及第一条事件"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "ConfirmBuild",
+          "children": [
+            "TargetSummary",
+            "PlanVersionSummary",
+            "ConfirmationDialog"
+          ],
+          "notes": "展示确认对应的实例、目标模式和版本，显式点击提交。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "已确认状态和运行 ID 来自响应",
+          "local_state": "确认对话框、提交中、冲突提醒"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "工作台唯一当前主行动；对话框关闭后焦点回到触发处"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_confirmation.py tests/test_service_integration.py) && npm --prefix web run test -- tests/confirm-build.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_confirmation.py)",
+        "visual": "确认层清楚显示新建 Base 或指定 Base 及具体目标",
+        "manual": "两个浏览器请求同时提交同一确认，检查同一运行和一条初始事件。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/builds/confirmation.py",
+          "backend/src/abs_builder/persistence/models.py",
+          "backend/src/abs_builder/api/builds.py",
+          "web/src/components/confirm-build.tsx"
+        ],
+        "modules": [
+          "构建"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "无合法确认时不能创建执行运行",
+        "版本与目标绑定且运行快照不可变",
+        "确认端点本身只写业务库，不调用 NocoDB 写 API"
+      ]
+    },
+    {
+      "task_id": "BUILD-002",
+      "description": "串行领取已确认任务，受控执行 Base 定位或创建与基础建表，并保存真实 ID",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "BUILD-001"
+      ],
+      "requirements": [
+        "FR-05",
+        "场景 C"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [],
+          "notes": "后台运行入口由已提交的 SQLite 队列触发。通过应用 lifespan 启动单执行者并锁住运行目录，直至 BUILD-005 恢复能力交付前关闭真实写入开关。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "build_runs",
+              "build_steps",
+              "step_attempts",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "build_steps": [
+                "run_id",
+                "step_key",
+                "status",
+                "input_digest",
+                "dependency_keys"
+              ],
+              "step_attempts": [
+                "step_id",
+                "attempt_no",
+                "dispatch_state",
+                "api_status"
+              ]
+            },
+            "indexes": [
+              "UNIQUE(run_id, step_key)",
+              "UNIQUE(step_id, attempt_no)",
+              "UNIQUE(run_id, kind, logical_ref)"
+            ],
+            "relations": "阶段和依赖由调度器编译；平台真实 ID 映射按运行保存",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "锁定快照、已验证依赖和所有权",
+            "write": "写前领取并记账，独立回读后提交资源映射和事件"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": null,
+          "children": [],
+          "notes": "后端切片，沿用前序页面和运行快照。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "数据库业务运行状态；子 Agent 检查点不推进业务状态",
+          "local_state": "N/A"
+        },
+        "routing": {
+          "path": null,
+          "guard": "后端依端点和数据归属验证",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": null
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_step_dispatch.py tests/test_duplicate_dispatch.py tests/test_container_tables.py tests/test_final_verification.py)",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_step_dispatch.py tests/test_duplicate_dispatch.py)",
+        "visual": "N/A",
+        "manual": "单元验证步骤领取、写前账本和平台错误分类。真实端点在 LIVE-001 由授权人确认后运行。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/builds/worker.py",
+          "backend/src/abs_builder/builds/compiler.py",
+          "backend/src/abs_builder/agent/executor.py",
+          "backend/src/abs_builder/adapters/nocodb.py",
+          "backend/src/abs_builder/builds/ledger.py"
+        ],
+        "modules": [
+          "构建"
+        ],
+        "layer": "api",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "无已确认目标、错误 step、重放 nonce 或伪造参数均不能发出写请求",
+        "建表时已内联创建的必要字段被回读登记",
+        "两次被领取之间只执行已具备依赖的一步，记录真实回执契约"
+      ]
+    },
+    {
+      "task_id": "BUILD-003",
+      "description": "补建普通字段和多对一关联，独立回读并登记正向及反向字段",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "BUILD-002"
+      ],
+      "requirements": [
+        "FR-05",
+        "FR-06",
+        "场景 C"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [],
+          "notes": "普通字段映射和关联写工具仅通过已授权执行上下文调用。源、目标表 ID 从回读验证后的资源映射取得。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "build_steps",
+              "step_attempts",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "resource_mappings": [
+                "run_id",
+                "kind",
+                "logical_ref",
+                "platform_id",
+                "verified_at",
+                "derived"
+              ]
+            },
+            "indexes": [
+              "UNIQUE(run_id, kind, logical_ref)"
+            ],
+            "relations": "关联步骤依赖源和目标表，派生对象归属业务关联",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "读取已验证表/字段映射，避免重复创建已内联字段",
+            "write": "保存真实字段及派生关联 ID、尝试和验证结论"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": null,
+          "children": [],
+          "notes": "后端切片，沿用前序页面和运行快照。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "运行快照和回执为真实业务状态",
+          "local_state": "N/A"
+        },
+        "routing": {
+          "path": null,
+          "guard": "后端依端点和数据归属验证",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": null
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_field_mapping.py tests/test_relation_steps.py tests/test_final_verification.py)",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_field_mapping.py)",
+        "visual": "N/A",
+        "manual": "按客户案例检查电话、单选、时间、金额和两条多对一关联的测试映射；真实结构在 LIVE-001 核验。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/adapters/fields.py",
+          "backend/src/abs_builder/builds/compiler.py",
+          "backend/src/abs_builder/builds/platform.py",
+          "backend/src/abs_builder/builds/ledger.py"
+        ],
+        "modules": [
+          "构建"
+        ],
+        "layer": "api",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "仅新建范围内创建字段和关系，缺失或不匹配的真实 ID 会停止写入",
+        "普通字段只补齐缺项，字段类型不得任意降级",
+        "关联目标、方向和基数均独立回读验证，反向字段单独记录"
+      ]
+    },
+    {
+      "task_id": "BUILD-004",
+      "description": "汇总真实回读结果，通过 SSE 提供可重连的构建进度和结果链接",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "BUILD-003"
+      ],
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "场景 D"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/v1/runs/{run_id}",
+              "request": {},
+              "response": {
+                "run_id": "opaque string",
+                "state": "RunState",
+                "steps": "StepSummary[]",
+                "verified_counts": "ResourceCounts",
+                "access_links": "SafeLink[]",
+                "last_seq": "integer",
+                "target": "ConfirmedTargetSummary",
+                "failure_receipt": "FailureReceipt | null"
+              },
+              "auth_required": true
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/runs/{run_id}/events",
+              "request": {
+                "Last-Event-ID": "integer header，初连可用 after_seq"
+              },
+              "response": {
+                "content_type": "text/event-stream",
+                "event": "id, event, data"
+              },
+              "auth_required": true
+            },
+            {
+              "method": "GET",
+              "path": "/api/v1/runs/{run_id}/resources",
+              "request": {},
+              "response": {
+                "type": "array",
+                "items": "VerifiedResource"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "快照和 last_seq 从同一读事务返回；SSE 回放已提交事件，按序号去重。检测间隔缺口后回查快照。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "build_runs",
+              "build_steps",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "run_events": [
+                "run_id",
+                "seq",
+                "event_type",
+                "public_payload_json"
+              ]
+            },
+            "indexes": [
+              "PK(run_id, seq)"
+            ],
+            "relations": "运行最终状态与读回证据、派生对象和已发布事件一致",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "按真实 ID 再读目标结构，按 run_id 与 seq 读取快照及事件",
+            "write": "事务提交验证结果、最终状态和事件；写入失败保留部分结果"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "RunProgress",
+          "children": [
+            "CurrentStep",
+            "StepTimeline",
+            "VerifiedCounts",
+            "ResultLinks"
+          ],
+          "notes": "断线显示重连提示，完成链接仅来自后端结果。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "快照为权威状态；事件只推进同一运行的后端状态",
+          "local_state": "折叠详情、重连提示"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "状态使用文字和图标，实时播报阶段切换和错误"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_run_projection.py) && (cd backend && uv run --locked pytest -q tests/test_event_stream.py) && (cd backend && uv run --locked pytest -q tests/test_final_verification.py) && npm --prefix web run test -- tests/run-progress.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_run_projection.py)",
+        "visual": "刷新和重连时进度不回退，验证完成文案与入口",
+        "manual": "浏览器断线后恢复，核对进度快照、去重、部分结果和最终链接。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/builds/platform.py",
+          "backend/src/abs_builder/builds/projection.py",
+          "backend/src/abs_builder/api/runs.py",
+          "web/src/components/run-progress.tsx"
+        ],
+        "modules": [
+          "交付与恢复"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "仅所有必要步骤及结构校验通过后进入 COMPLETED",
+        "断线恢复后事件连续或从最新快照复位",
+        "独立 Base 与指定 Base 的结果文案不同，系统和反向字段不重复计数"
+      ]
+    },
+    {
+      "task_id": "BUILD-005",
+      "description": "处理未知写入和可恢复故障，从原运行对账并续建未验证步骤",
+      "priority": "1-High",
+      "status": "in_progress",
+      "plan_path": null,
+      "depends_on": [
+        "BUILD-004"
+      ],
+      "requirements": [
+        "FR-07",
+        "场景 E"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/v1/runs/{run_id}/resume",
+              "request": {
+                "request_id": "uuid"
+              },
+              "response": {
+                "run_id": "opaque string",
+                "state": "QUEUED | RUNNING | PAUSED",
+                "resume_result": "already_requested | accepted | reconciliation_required"
+              },
+              "auth_required": true
+            }
+          ],
+          "notes": "恢复只提交请求，后台先重验授权、同一目标和原确认。已暂停且情况未明时只读对账；重放合并。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "build_runs",
+              "build_steps",
+              "step_attempts",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "step_attempts": [
+                "outcome",
+                "reconciliation_evidence",
+                "error_code"
+              ],
+              "build_runs": [
+                "resume_request_id",
+                "state"
+              ]
+            },
+            "indexes": [
+              "每运行仅一个有效执行者",
+              "每步骤一个已生效映射"
+            ],
+            "relations": "已验证步骤与资源映射保持，续建沿用同一确认、版本和目标",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "回读平台 ID 或已登记且可唯一归属的证明",
+            "write": "持久化 UNKNOWN、暂停、对账和有限重试记录"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "RunProgress",
+          "children": [
+            "BlockedStep",
+            "ResumeAction",
+            "PartialResultList"
+          ],
+          "notes": "展示失败原因、已创建对象和可继续条件。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "运行快照及 SSE 更新恢复结果",
+          "local_state": "续建提交中与并发提示"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "主行动仅在可恢复时显示，错误文字紧邻受影响步骤"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_recovery.py tests/test_duplicate_dispatch.py tests/test_final_verification.py) && npm --prefix web run test -- tests/run-resume.test.tsx",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_recovery.py tests/test_final_verification.py)",
+        "visual": "检查复原前后的状态、原因和已保留对象",
+        "manual": "用临时 SQLite 验证写后未落账、重复恢复、权限失败和未知结果。真实异常在 LIVE-001 验收。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/src/abs_builder/builds/ledger.py",
+          "backend/src/abs_builder/builds/projection.py",
+          "backend/src/abs_builder/builds/worker.py",
+          "backend/src/abs_builder/api/runs.py",
+          "backend/tests/test_final_verification.py",
+          "web/src/components/run-progress.tsx"
+        ],
+        "modules": [
+          "交付与恢复"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "超时或进程重启后先对账，单凭同名或一次空读不得重试",
+        "只有明确未生效且短暂故障才允许每步一次自动写入重试",
+        "恢复保留已成功资源并阻断不安全的依赖步骤"
+      ]
+    },
+    {
+      "task_id": "TEST-001",
+      "description": "覆盖工作台从会话、改版、确认到运行恢复的离线合同与浏览器检查",
+      "priority": "1-High",
+      "status": "completed",
+      "plan_path": null,
+      "depends_on": [
+        "BUILD-005"
+      ],
+      "requirements": [
+        "FR-01 至 FR-07",
+        "Spec §6"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [],
+          "notes": "使用实际本地 API、SQLite 或组件测试的预定义只读测试状态。离线浏览器测试覆盖边界和交互，外部写链路留在真实集成。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "sessions",
+              "plan_versions",
+              "build_runs",
+              "build_steps",
+              "run_events"
+            ],
+            "key_fields": {
+              "build_runs": [
+                "id",
+                "state",
+                "snapshot_json"
+              ]
+            },
+            "indexes": [
+              "沿用业务唯一约束"
+            ],
+            "relations": "测试数据只存在于临时业务 SQLite",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "检查迁移和可观测状态随刷新一致",
+            "write": "离线写本地业务记录，关闭外部访问"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": "Workbench",
+          "children": [
+            "ConversationPanel",
+            "PlanPreview",
+            "ConfirmBuild",
+            "RunProgress"
+          ],
+          "notes": "串接已交付组件，核对 UI/API 类型和可访问性。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "FastAPI 本地快照，前端不得生成业务成功",
+          "local_state": "沿用已实现状态"
+        },
+        "routing": {
+          "path": "/",
+          "guard": "FastAPI 要求有效操作员会话",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": {
+          "_source": "ui-ux-pro-max 生成 SaaS/企业工作台视觉基线，按 Spec 双栏要求映射至 ARCHITECTURE.md §设计系统约束",
+          "component_library": "shadcn/ui + Tailwind CSS",
+          "layout": "工作台桌面双栏，窄屏切换对话与方案",
+          "spacing": "4/8/12/16/24/32px",
+          "color_tokens": {
+            "_source": "ARCHITECTURE.md 设计系统约束",
+            "primary": "var(--color-primary)",
+            "error": "var(--color-error)",
+            "background": "var(--color-bg-container)"
+          },
+          "typography": "Plus Jakarta Sans + 系统 CJK 字体回退，正文 16px",
+          "responsive_breakpoints": [
+            "375px",
+            "768px",
+            "1024px",
+            "1440px"
+          ],
+          "accessibility": "普通文字对比度 ≥4.5:1；键盘可达与可见焦点；状态使用文字；支持 reduced motion",
+          "reference_figma": null,
+          "design_standards_ref": "docs/DESIGN.md",
+          "page_specific_overrides": "覆盖 375px 与 1024px 双布局、键盘确认和状态反馈"
+        }
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_service_integration.py) && npm --prefix web run test -- tests/workbench.test.tsx && npm --prefix web run test:e2e -- --grep-invert @live",
+        "data": "(cd backend && uv run --locked pytest -q tests/test_service_integration.py)",
+        "visual": "核对 375px、768px、1024px 及 1440px 工作台截图",
+        "manual": "运行离线 playwright Chromium 功能与键盘路径，再运行 init.sh；真实结果以 LIVE-001 为准。"
+      },
+      "metadata": {
+        "files_affected": [
+          "web/tests/workbench.test.tsx",
+          "web/tests/e2e/workbench.spec.ts",
+          "web/playwright.config.ts",
+          "backend/tests/serve_offline.py",
+          "backend/tests/test_service_integration.py",
+          "README.md"
+        ],
+        "modules": [
+          "交付与恢复"
+        ],
+        "layer": "fullstack",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "服务集成使用真实临时 SQLite 与 FastAPI",
+        "离线浏览器套件可重复，未发模型或平台写请求",
+        "类型检查、迁移、构建和离线测试有可记录输出"
+      ]
+    },
+    {
+      "task_id": "LIVE-001",
+      "description": "按客户案例执行真实模型与 NocoDB A–E 验收，保存可复核的脱敏报告",
+      "priority": "1-High",
+      "status": "pending",
+      "plan_path": null,
+      "depends_on": [
+        "TEST-001",
+        "PLATFORM-001"
+      ],
+      "requirements": [
+        "场景 A",
+        "场景 B",
+        "场景 C",
+        "场景 D",
+        "场景 E",
+        "REQUIREMENTS §九"
+      ],
+      "contracts": {
+        "api_layer": {
+          "type": "rest",
+          "endpoints": [],
+          "notes": "验收经过已实现的公开 Web 操作路径，写入由验收人确认版本与测试范围。缺环境或凭证时记录阻塞。"
+        },
+        "data_layer": {
+          "schema": {
+            "tables_or_collections": [
+              "plan_versions",
+              "confirmations",
+              "build_runs",
+              "step_attempts",
+              "resource_mappings",
+              "run_events"
+            ],
+            "key_fields": {
+              "build_runs": [
+                "id",
+                "state",
+                "snapshot_json"
+              ]
+            },
+            "indexes": [
+              "沿用业务约束"
+            ],
+            "relations": "业务运行记录和独立 NocoDB 回读交叉核对",
+            "notes": "项目业务 SQLite。事务与权限规则见 ARCHITECTURE.md，测试使用临时数据库。"
+          },
+          "queries": {
+            "read": "读取隔离环境的真实 API 回执、发布状态及结构",
+            "write": "只通过 Web 确认触发真实构建；保存脱敏报告"
+          },
+          "migration_strategy": "Alembic 版本化迁移；仅有 Schema 变动时增加修订。测试迁移仅在临时 SQLite 执行。"
+        },
+        "component_tree": {
+          "entry_component": null,
+          "children": [],
+          "notes": "后端切片，沿用前序页面和运行快照。"
+        },
+        "state_management": {
+          "global_store": "N/A",
+          "server_state": "Web 最终状态须与后端和 NocoDB 回读一致",
+          "local_state": "N/A"
+        },
+        "routing": {
+          "path": null,
+          "guard": "后端依端点和数据归属验证",
+          "middleware": "Next.js 同源代理；FastAPI 校验身份和请求 Origin"
+        },
+        "auth": {
+          "provider": "FastAPI operator session",
+          "strategy": "本机操作员口令交换服务端签名 HttpOnly Cookie；会话归属和目标权限由 FastAPI 校验",
+          "rls_or_rbac": "服务端按 operator_id 和目标白名单授权；SQLite 无 RLS"
+        },
+        "coding_standards_ref": {
+          "typescript": "ARCHITECTURE.md#工程规范",
+          "react": "docs/DESIGN.md",
+          "javascript": "ARCHITECTURE.md#工程规范",
+          "testing": "ARCHITECTURE.md#验证协议",
+          "note": "以仓库内契约为准，无个人绝对路径依赖"
+        },
+        "design_contract": null
+      },
+      "verification": {
+        "auto": "npm --prefix web run typecheck && (cd backend && uv run --locked pytest -q tests/test_service_integration.py)",
+        "data": "(cd backend && uv run --locked pytest -q -m nocodb_live && uv run --locked pytest -q -m model_live)",
+        "visual": "授权操作者核对确认界面、真实进度、错误和实际入口",
+        "manual": "按 Spec §6.1 操作 A–E，另用真实模型运行第二领域多表预览。由授权操作者在独立测试资源中触发一次真实故障，恢复后核对原 ID。"
+      },
+      "metadata": {
+        "files_affected": [
+          "backend/tests/test_model_live.py",
+          "README.md",
+          "docs/exec-plans/progress.txt",
+          "docs/QUALITY_SCORE.md",
+          "docs/references/live-acceptance.md"
+        ],
+        "modules": [
+          "交付与恢复"
+        ],
+        "layer": "api",
+        "source_issue_id": null
+      },
+      "acceptance_criteria": [
+        "真实模型完成客户案例 A/B 与第二领域规划",
+        "真实写入及回读显示三表、应有字段和两条业务关联，入口可打开",
+        "故障后从同一运行续建且成功对象 ID 无变化；报告区分各层验证和阻塞"
+      ]
+    }
+  ]
+}

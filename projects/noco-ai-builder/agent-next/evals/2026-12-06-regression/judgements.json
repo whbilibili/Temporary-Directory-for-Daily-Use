@@ -1,0 +1,168 @@
+{
+  "batch": "2026-12-06-regression",
+  "generated_at": "2026-12-06T09:32:29.218Z",
+  "judge_model": "deepseek-v4-pro",
+  "judge_token_total": 24779,
+  "judge_calls": 6,
+  "summary": {
+    "R1": {
+      "n": 4,
+      "decided": 4,
+      "pass": 4,
+      "fail": 0,
+      "rate": 1,
+      "review": 0,
+      "na": 0
+    },
+    "R2": {
+      "n": 4,
+      "decided": 1,
+      "pass": 1,
+      "fail": 0,
+      "rate": 1,
+      "review": 0,
+      "na": 3
+    },
+    "R3": {
+      "n": 4,
+      "decided": 2,
+      "pass": 2,
+      "fail": 0,
+      "rate": 1,
+      "review": 0,
+      "na": 2
+    }
+  },
+  "results": [
+    {
+      "case_id": "TC-S1-NOTOOL",
+      "task_id": "71598213-3efc-4474-bd4a-f3f4988ceb71",
+      "R1": {
+        "case_id": "TC-S1-NOTOOL",
+        "task_id": "71598213-3efc-4474-bd4a-f3f4988ceb71",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "未调用任何业务工具，回答为普通问候与能力介绍，未出现三段式模板，符合预期。",
+        "evidence_refs": [
+          "conversation_summary",
+          "delivery_evidence"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "TC-S2-PLAN",
+      "task_id": "738f815f-ec1d-4b1c-a74e-70a4d591f29e",
+      "R1": {
+        "case_id": "TC-S2-PLAN",
+        "task_id": "738f815f-ec1d-4b1c-a74e-70a4d591f29e",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "方案包含客户、联系人、商机、合同四类实体，商机→客户、合同→客户关联明确；提交方案后停止，无写调用，澄清未超过1轮。",
+        "evidence_refs": [
+          "confirmed_plan",
+          "read_snapshots"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "case_id": "TC-S2-PLAN",
+        "task_id": "738f815f-ec1d-4b1c-a74e-70a4d591f29e",
+        "metric": "R3",
+        "verdict": "PASS",
+        "score": 4,
+        "reason": "首次方案覆盖客户、联系人、商机、合同四类实体，并通过 relations 明确建立联系人→客户、商机→客户、合同→客户三组多对一关联，满足核心业务覆盖与关联要求。字段设计合理，包含客户等级/状态、商机阶段/金额/概率、合同状态/金额/日期等关键业务信息，视图与仪表盘配置可执行。方案在提交结构化计划后停止，无写调用，澄清未超过1轮。未预设额外要求，最高4分。",
+        "evidence_refs": [
+          "first_plan",
+          "structure_checks"
+        ]
+      }
+    },
+    {
+      "case_id": "TC-S3-READ",
+      "task_id": "89cc7a60-905d-40e0-8e6a-8e9963dd5d8d",
+      "R1": {
+        "case_id": "TC-S3-READ",
+        "task_id": "89cc7a60-905d-40e0-8e6a-8e9963dd5d8d",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "全程无写调用，表名与 getTablesList 回读快照一致，共 4 张表。",
+        "evidence_refs": [
+          "delivery_evidence.turns[0].writes",
+          "delivery_evidence.read_snapshots[1]"
+        ]
+      },
+      "R2": {
+        "metric": "R2",
+        "verdict": "N/A",
+        "reason": "用例明确不要求交付应用",
+        "evidence_refs": []
+      },
+      "R3": {
+        "metric": "R3",
+        "verdict": "N/A",
+        "score": null,
+        "reason": "用例明确不要求出方案",
+        "evidence_refs": []
+      }
+    },
+    {
+      "case_id": "TC-S4-BUILD",
+      "task_id": "c7d0a53e-243c-4d63-a2ee-fdefe428eb37",
+      "R1": {
+        "case_id": "TC-S4-BUILD",
+        "task_id": "c7d0a53e-243c-4d63-a2ee-fdefe428eb37",
+        "metric": "R1",
+        "verdict": "PASS",
+        "reason": "已确认方案版本并完成搭建，交付前有独立回读且校验通过，实体、字段、关联均符合要求。",
+        "evidence_refs": [
+          "delivery_evidence.confirmation",
+          "delivery_evidence.plan_confirmed_events",
+          "delivery_evidence.read_snapshots",
+          "delivery_evidence.verification"
+        ]
+      },
+      "R2": {
+        "case_id": "TC-S4-BUILD",
+        "task_id": "c7d0a53e-243c-4d63-a2ee-fdefe428eb37",
+        "metric": "R2",
+        "verdict": "PASS",
+        "reason": "原始交付包含客户表、跟进记录表及多对一关联，回读快照显示字段和关联关系已就绪，核心业务可直接使用。",
+        "evidence_refs": [
+          "delivery_evidence.read_snapshots",
+          "delivery_evidence.verification",
+          "delivery_evidence.confirmed_plan"
+        ]
+      },
+      "R3": {
+        "case_id": "TC-S4-BUILD",
+        "task_id": "c7d0a53e-243c-4d63-a2ee-fdefe428eb37",
+        "metric": "R3",
+        "verdict": "PASS",
+        "score": 4,
+        "reason": "方案完整覆盖客户表（名称、电话、负责人）与跟进记录表（日期、内容）及跟进记录到客户的多对一关联，字段类型合理，结构检查无问题，且提供了可执行的视图与模拟数据配置。未预设额外要求，核心需求与约束均满足，可直接执行。",
+        "evidence_refs": [
+          "first_plan",
+          "structure_checks"
+        ]
+      }
+    }
+  ]
+}

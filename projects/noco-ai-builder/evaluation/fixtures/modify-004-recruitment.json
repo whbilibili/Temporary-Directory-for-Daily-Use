@@ -1,0 +1,23 @@
+{
+  "case_id": "MODIFY-004",
+  "source": "04-黄金种子数据及基准评测集.md §4.2",
+  "target": "ABS Eval MODIFY-004 Recruitment",
+  "protected": "ABS Eval MODIFY-004 Recruitment Archive",
+  "tables": [
+    {"title":"招聘岗位","fields":[{"title":"岗位名称","type":"SingleLineText"},{"title":"招聘人数","type":"Number"},{"title":"岗位状态","type":"SingleSelect","options":{"choices":[{"title":"招聘中"},{"title":"已关闭"}]}}]},
+    {"title":"候选人","fields":[{"title":"姓名","type":"SingleLineText"},{"title":"简历来源","type":"SingleSelect","options":{"choices":[{"title":"BOSS直聘"},{"title":"内推"},{"title":"招聘网站"}]}},{"title":"招聘阶段","type":"SingleSelect","options":{"choices":[{"title":"初筛"},{"title":"一面"},{"title":"二面"},{"title":"已录用"}]}},{"title":"联系方式","type":"SingleLineText"}]},
+    {"title":"面试记录","fields":[{"title":"面试名称","type":"SingleLineText"},{"title":"面试轮次","type":"SingleLineText"},{"title":"面试结果","type":"SingleLineText"},{"title":"面试时间","type":"DateTime"}]}
+  ],
+  "relations": [
+    {"table":"候选人","title":"应聘岗位","relatedTable":"招聘岗位","type":"mo"},
+    {"table":"面试记录","title":"候选人","relatedTable":"候选人","type":"mo"}
+  ],
+  "candidates":[
+    {"name":"候选人A","job":"产品经理","source":"BOSS直聘","stage":"初筛"},
+    {"name":"候选人B","job":"后端研发","source":"内推","stage":"一面"},
+    {"name":"候选人C","job":"产品经理","source":"内推","stage":"已录用"},
+    {"name":"候选人D","job":"测试工程师","source":"招聘网站","stage":"二面"},
+    {"name":"候选人E","job":"后端研发","source":"BOSS直聘","stage":"初筛"}
+  ],
+  "dashboard":{"title":"招聘分析","widgets":[{"title":"候选人总数","type":"metric","aggregation":"count"},{"title":"招聘阶段分布","type":"bar","group":"招聘阶段","aggregation":"count"}]}
+}

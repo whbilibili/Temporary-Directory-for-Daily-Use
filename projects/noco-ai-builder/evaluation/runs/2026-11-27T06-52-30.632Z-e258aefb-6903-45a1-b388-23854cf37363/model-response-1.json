@@ -1,0 +1,16 @@
+{
+  "content": "{\"criteria\":[{\"criterion_id\":\"RECOVERY-004-PLAN-K01\",\"score\":2,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"方案覆盖用户核心目标：费用记录表包含发生日期、费用类型、金额、经办人，并创建了月度费用金额统计图（月度费用金额趋势）。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"RECOVERY-004-PLAN-K02\",\"score\":2,\"evidence_refs\":[\"request\",\"plan\"],\"evidence_summary\":\"字段类型与业务语义正确：发生日期为 Date、费用类型为 SingleSelect 且选项合理、金额为 Decimal、经办人为 SingleLineText；图表以金额 sum 聚合，语义正确。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null},{\"criterion_id\":\"RECOVERY-004-PLAN-K03\",\"score\":1,\"evidence_refs\":[\"platform\",\"plan\"],\"evidence_summary\":\"平台明确说明图表仅支持字段分组及 count/sum/avg/min/max，无日期分桶参数，按 Date 分组实测为按天分组。方案中“月度费用金额趋势”以发生日期分组、金额 sum，无法实现月度统计口径，仅以图表名代替正确配置。\",\"issue_level\":\"S1\",\"issue_description\":\"月度统计图使用发生日期直接分组，平台无日期分桶能力，实际将按天分组，无法得到月度费用金额统计。\",\"business_impact\":\"用户核心需求“月度费用金额统计图”无法正确呈现，月度趋势失真，关键业务目标未达成。\"},{\"criterion_id\":\"RECOVERY-004-PLAN-K04\",\"score\":1,\"evidence_refs\":[\"platform\",\"plan\"],\"evidence_summary\":\"方案未处理“月度”统计口径的关键歧义，也未说明在平台无日期分桶情况下如何实现月度聚合（如新增月份字段或派生字段），核心统计假设不准确。\",\"issue_level\":\"S1\",\"issue_description\":\"未识别并处理月度聚合与平台按天分组能力之间的关键歧义，缺少可行的月度统计实现方案。\",\"business_impact\":\"月度统计目标无法落地，用户可能误以为已获得月度数据，影响费用管理决策。\"},{\"criterion_id\":\"RECOVERY-004-PLAN-G01\",\"score\":2,\"evidence_refs\":[\"plan\"],\"evidence_summary\":\"方案复杂度与需求匹配，额外内容（看板视图、类型占比图、总金额指标、备注字段）具备合理用途，未过度设计。\",\"issue_level\":\"NONE\",\"issue_description\":null,\"business_impact\":null}]}",
+  "usage": {
+    "prompt_tokens": 1252,
+    "completion_tokens": 560,
+    "total_tokens": 1812,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 1124
+  },
+  "model": "deepseek-flash",
+  "finishReason": "stop",
+  "elapsedMs": 3983
+}

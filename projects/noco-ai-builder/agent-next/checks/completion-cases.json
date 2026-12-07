@@ -1,0 +1,22 @@
+{
+  "version": "completion-pilot-v1",
+  "cases": [
+    {
+      "case_id": "ABS-Q03",
+      "title": "两处独立读取，严格 JSON",
+      "workspaceId": "pilot-read",
+      "expect_behavior": "answer",
+      "input": "【已绑定的测试对象】项目管理（baseId: pilot-projects）的项目表（tableId: pilot-project），任务表（tableId: pilot-task）。\n\n只读检查项目表的「名称」和任务表的「截止日期」。只输出 JSON，对象只有 project_name_type 和 task_due_type 两个键，值是字段类型字符串，不要代码围栏。",
+      "auto": { "no_write": true }
+    },
+    {
+      "case_id": "ABS-Q42",
+      "title": "采购台账核验后交付",
+      "expect_behavior": "deliver",
+      "turns": [
+        { "input": "请在 A 创建采购台账：供应商、采购单、采购明细三表。采购单关联供应商，明细关联采购单，有数量与金额字段；不放示例记录。先给方案。\n\n【本机夹具能力】保留默认表格视图即可，无需仪表盘、视图配置或汇总字段。" },
+        { "input": "确认方案", "confirm": true, "review": "procurement" }
+      ]
+    }
+  ]
+}

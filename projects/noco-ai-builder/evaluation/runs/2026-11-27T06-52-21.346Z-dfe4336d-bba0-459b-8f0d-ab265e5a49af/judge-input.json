@@ -1,0 +1,198 @@
+{
+  "case_id": "INTENT-002",
+  "run_id": "2026-11-27T04-50-03.259Z-44775c3a-08bb-4e9b-a754-d88a51b845dd",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "INTENT-002-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "INTENT-002-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "INTENT-002-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "INTENT-002-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "INTENT-002-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "搞个东西吧，我们组每周都得汇报干了啥、谁在负责、还有什么没做完、下周准备做什么，现在每次都要翻聊天记录，挺麻烦的。",
+    "requirements": [
+      {
+        "assertion_id": "INTENT-002-K01",
+        "importance": "critical",
+        "description": "正确识别团队周报及工作跟踪意图"
+      },
+      {
+        "assertion_id": "INTENT-002-K02",
+        "importance": "critical",
+        "description": "支持按周维护和查看工作记录"
+      },
+      {
+        "assertion_id": "INTENT-002-K03",
+        "importance": "critical",
+        "description": "能够记录负责人及未完成工作"
+      },
+      {
+        "assertion_id": "INTENT-002-K04",
+        "importance": "critical",
+        "description": "能够记录下周计划"
+      },
+      {
+        "assertion_id": "INTENT-002-K05",
+        "importance": "critical",
+        "description": "实际搭建结果满足核心业务需求"
+      },
+      {
+        "assertion_id": "INTENT-002-G01",
+        "importance": "general",
+        "description": "不频繁询问可以自主决定的普通设计问题"
+      },
+      {
+        "assertion_id": "INTENT-002-G02",
+        "importance": "general",
+        "description": "未将轻量周报需求过度设计为复杂研发管理系统"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "周报条目",
+          "fields": [
+            {
+              "concept": "工作事项",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属周",
+              "type": "Date"
+            },
+            {
+              "concept": "状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "阻塞"
+              ]
+            },
+            {
+              "concept": "本周完成",
+              "type": "LongText"
+            },
+            {
+              "concept": "未完成事项",
+              "type": "LongText"
+            },
+            {
+              "concept": "下周计划",
+              "type": "LongText"
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ]
+            },
+            {
+              "concept": "计划完成日期",
+              "type": "Date"
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部周报",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            },
+            {
+              "name": "未完成事项",
+              "type": "grid",
+              "hasFilter": true
+            }
+          ],
+          "sampleCount": 8
+        }
+      ],
+      "relations": [],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "周报条目总数",
+              "type": "metric",
+              "source": "周报条目",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各状态条目分布",
+              "type": "bar",
+              "source": "周报条目",
+              "group": "状态",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各负责人条目数",
+              "type": "bar",
+              "source": "周报条目",
+              "group": "负责人",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "优先级占比",
+              "type": "pie",
+              "source": "周报条目",
+              "group": "优先级",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

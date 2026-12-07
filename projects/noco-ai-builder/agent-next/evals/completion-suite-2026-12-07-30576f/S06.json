@@ -1,0 +1,4802 @@
+{
+  "id": "S06",
+  "title": "培训报名开放建模",
+  "split": "holdout",
+  "level": 4,
+  "terminal": "plan_awaiting_confirmation",
+  "steps": [],
+  "turns": [
+    {
+      "http": 200,
+      "input": "为「内部培训-30576f-S06」出方案。员工能报多场，一场也有很多人。每次报名分别登记报名时间、签到状态。同一员工同一场只算一次报名。",
+      "runId": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+      "record": {
+        "id": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+        "status": "completed",
+        "answer": "**结果**：方案已规划并提交，处于待确认状态（尚未创建任何资源）。\n\n**变更**：本次仅生成方案版本 v1，未写入业务资源。方案内容：\n- 应用：内部培训-30576f-S06（当前空间内无同名应用）\n- 数据表 3 张：员工（姓名、工号、部门、邮箱、电话、在职状态）、培训场次（场次名称、场次编号、课程分类、讲师、起止时间、地点、容量、场次状态）、报名记录（报名唯一键、报名时间、签到状态、备注、所属场次名称 Lookup、报名员工部门 Lookup）\n- 关联 2 条：报名记录→员工（多对一）、报名记录→培训场次（多对一），构成员工与场次的多对多报名关系\n- 视图 9 个：含签到状态看板、培训日历、报名中场次、未签到报名等\n- 仪表盘 1 个「培训报名统计」：报名总数、员工总数、报名中场次数、签到状态分布、各场次报名人数、各部门报名人数\n- 模拟数据 23 条（员工 8、场次 5、报名 10），报名记录与员工/场次均已配对\n\n**异常**：关键设计说明——「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」（工号-场次编号）单字段唯一约束实现，因为平台不支持跨字段组合唯一；该字段为必填且唯一，建议录入报名时按此规则生成。另外方案暂不含签到流水、考试成绩、权限控制等功能。请确认方案后我再执行创建。",
+        "model": {
+          "baseURL": "https://api.deepseek.com",
+          "id": "deepseek-flash",
+          "thinking": "enabled",
+          "reasoningEffort": "high",
+          "maxTokens": 8192
+        },
+        "limits": {
+          "modelCalls": 32,
+          "toolCalls": 48,
+          "requestMs": 75000,
+          "runMs": 180000
+        },
+        "usage": {
+          "callsReported": 7,
+          "input": 100854,
+          "output": 8673,
+          "total": 109527,
+          "cacheRead": 99328
+        },
+        "startedAt": "2026-12-07T02:22:21.077Z",
+        "elapsedMs": 35769,
+        "confirmed": null,
+        "plans": [
+          {
+            "id": "e92727dc-8ca9-4af5-a20d-4727d98b99df",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "signature": "5a2dcb2e00f750627d8c27d2c81eb72c5f5804a2ed3a1430bf962c2411607a36",
+            "sessionId": "0e214909-8fd5-43d8-b851-51c6e14fa1a7",
+            "runId": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+            "plan": {
+              "name": "内部培训-30576f-S06",
+              "description": "面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。",
+              "goals": [
+                "维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体",
+                "维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）",
+                "按场次登记员工报名，单条报名记录独立记录报名时间与签到状态",
+                "支持一名员工报名多场、一场有多名员工的多对多报名关系",
+                "通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名",
+                "提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进",
+                "提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计"
+              ],
+              "assumptions": [
+                "「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名",
+                "签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表",
+                "员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次",
+                "员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示",
+                "模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员",
+                "暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展"
+              ],
+              "generateSamples": true,
+              "tables": [
+                {
+                  "key": "employees",
+                  "title": "员工",
+                  "description": "内部培训的报名主体，维护员工基础档案与在职状态",
+                  "fields": [
+                    {
+                      "key": "employee_name",
+                      "title": "员工姓名",
+                      "type": "SingleLineText",
+                      "description": "员工真实姓名，作为主显示字段"
+                    },
+                    {
+                      "key": "employee_no",
+                      "title": "工号",
+                      "type": "SingleLineText",
+                      "description": "员工唯一工号，用于生成报名唯一键",
+                      "unique": true
+                    },
+                    {
+                      "key": "department",
+                      "title": "部门",
+                      "type": "SingleSelect",
+                      "description": "所属部门",
+                      "choices": [
+                        "销售部",
+                        "产品部",
+                        "技术部",
+                        "人力资源部",
+                        "财务部"
+                      ]
+                    },
+                    {
+                      "key": "email",
+                      "title": "邮箱",
+                      "type": "Email",
+                      "description": "企业邮箱，用于培训通知"
+                    },
+                    {
+                      "key": "phone",
+                      "title": "联系电话",
+                      "type": "PhoneNumber",
+                      "description": "联系电话"
+                    },
+                    {
+                      "key": "employment_status",
+                      "title": "在职状态",
+                      "type": "SingleSelect",
+                      "description": "员工当前在职状态",
+                      "choices": [
+                        "在职",
+                        "试用期",
+                        "离职"
+                      ],
+                      "default_value": "在职"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_employees",
+                      "title": "全部员工",
+                      "type": "grid"
+                    },
+                    {
+                      "key": "active_employees",
+                      "title": "在职员工",
+                      "type": "grid",
+                      "sort": {
+                        "field": "employee_no",
+                        "direction": "asc"
+                      },
+                      "filters": [
+                        {
+                          "field": "employment_status",
+                          "operator": "eq",
+                          "value": "在职"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "employees_by_dept",
+                      "title": "按部门看员工",
+                      "type": "kanban",
+                      "field": "department"
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "e01",
+                      "values": {
+                        "employee_name": "张一鸣",
+                        "employee_no": "E1001",
+                        "department": "销售部",
+                        "email": "zhang.yiming@example.com",
+                        "phone": "+1-202-555-0101",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e02",
+                      "values": {
+                        "employee_name": "李思远",
+                        "employee_no": "E1002",
+                        "department": "销售部",
+                        "email": "li.siyuan@example.com",
+                        "phone": "+1-202-555-0102",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e03",
+                      "values": {
+                        "employee_name": "王雨桐",
+                        "employee_no": "E1003",
+                        "department": "产品部",
+                        "email": "wang.yutong@example.com",
+                        "phone": "+1-202-555-0103",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e04",
+                      "values": {
+                        "employee_name": "赵嘉伦",
+                        "employee_no": "E1004",
+                        "department": "产品部",
+                        "email": "zhao.jialun@example.com",
+                        "phone": "+1-202-555-0104",
+                        "employment_status": "试用期"
+                      }
+                    },
+                    {
+                      "key": "e05",
+                      "values": {
+                        "employee_name": "陈明轩",
+                        "employee_no": "E1005",
+                        "department": "技术部",
+                        "email": "chen.mingxuan@example.com",
+                        "phone": "+1-202-555-0105",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e06",
+                      "values": {
+                        "employee_name": "周雅欣",
+                        "employee_no": "E1006",
+                        "department": "技术部",
+                        "email": "zhou.yaxin@example.com",
+                        "phone": "+1-202-555-0106",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e07",
+                      "values": {
+                        "employee_name": "孙浩然",
+                        "employee_no": "E1007",
+                        "department": "人力资源部",
+                        "email": "sun.haoran@example.com",
+                        "phone": "+1-202-555-0107",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e08",
+                      "values": {
+                        "employee_name": "吴晓菲",
+                        "employee_no": "E1008",
+                        "department": "财务部",
+                        "email": "wu.xiaofei@example.com",
+                        "phone": "+1-202-555-0108",
+                        "employment_status": "在职"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "training_sessions",
+                  "title": "培训场次",
+                  "description": "每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量",
+                  "fields": [
+                    {
+                      "key": "session_name",
+                      "title": "场次名称",
+                      "type": "SingleLineText",
+                      "description": "场次名称，作为主显示字段"
+                    },
+                    {
+                      "key": "session_no",
+                      "title": "场次编号",
+                      "type": "SingleLineText",
+                      "description": "场次唯一编号，用于生成报名唯一键",
+                      "unique": true
+                    },
+                    {
+                      "key": "course_category",
+                      "title": "课程分类",
+                      "type": "SingleSelect",
+                      "description": "培训课程类别",
+                      "choices": [
+                        "合规培训",
+                        "销售技能",
+                        "产品管理",
+                        "管理能力",
+                        "技术分享"
+                      ]
+                    },
+                    {
+                      "key": "trainer",
+                      "title": "讲师",
+                      "type": "SingleLineText",
+                      "description": "授课讲师姓名"
+                    },
+                    {
+                      "key": "start_time",
+                      "title": "开始时间",
+                      "type": "DateTime",
+                      "description": "场次开始时间"
+                    },
+                    {
+                      "key": "end_time",
+                      "title": "结束时间",
+                      "type": "DateTime",
+                      "description": "场次结束时间"
+                    },
+                    {
+                      "key": "location",
+                      "title": "培训地点",
+                      "type": "SingleLineText",
+                      "description": "教室或线上会议地址"
+                    },
+                    {
+                      "key": "capacity",
+                      "title": "容量",
+                      "type": "Number",
+                      "description": "本场次可容纳报名人数"
+                    },
+                    {
+                      "key": "session_status",
+                      "title": "场次状态",
+                      "type": "SingleSelect",
+                      "description": "场次当前状态",
+                      "choices": [
+                        "报名中",
+                        "已满",
+                        "已结束",
+                        "已取消"
+                      ],
+                      "default_value": "报名中"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_sessions",
+                      "title": "全部场次",
+                      "type": "grid"
+                    },
+                    {
+                      "key": "open_sessions",
+                      "title": "报名中的场次",
+                      "type": "grid",
+                      "sort": {
+                        "field": "start_time",
+                        "direction": "asc"
+                      },
+                      "filters": [
+                        {
+                          "field": "session_status",
+                          "operator": "eq",
+                          "value": "报名中"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "training_calendar",
+                      "title": "培训日历",
+                      "type": "calendar",
+                      "field": "start_time"
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "s01",
+                      "values": {
+                        "session_name": "新员工合规培训-第1期",
+                        "session_no": "TR001",
+                        "course_category": "合规培训",
+                        "trainer": "孙浩然",
+                        "start_time": "2025-03-10 09:00",
+                        "end_time": "2025-03-10 11:00",
+                        "location": "A座301会议室",
+                        "capacity": 30,
+                        "session_status": "已结束"
+                      }
+                    },
+                    {
+                      "key": "s02",
+                      "values": {
+                        "session_name": "销售谈判技巧-第2期",
+                        "session_no": "TR002",
+                        "course_category": "销售技能",
+                        "trainer": "刘峰",
+                        "start_time": "2025-03-18 14:00",
+                        "end_time": "2025-03-18 17:00",
+                        "location": "B座201培训室",
+                        "capacity": 20,
+                        "session_status": "已结束"
+                      }
+                    },
+                    {
+                      "key": "s03",
+                      "values": {
+                        "session_name": "产品需求评审方法",
+                        "session_no": "TR003",
+                        "course_category": "产品管理",
+                        "trainer": "王雨桐",
+                        "start_time": "2025-04-02 10:00",
+                        "end_time": "2025-04-02 12:00",
+                        "location": "A座302会议室",
+                        "capacity": 25,
+                        "session_status": "报名中"
+                      }
+                    },
+                    {
+                      "key": "s04",
+                      "values": {
+                        "session_name": "数据安全与保密-第1期",
+                        "session_no": "TR004",
+                        "course_category": "合规培训",
+                        "trainer": "孙浩然",
+                        "start_time": "2025-04-15 09:30",
+                        "end_time": "2025-04-15 11:30",
+                        "location": "线上会议-会议号 8301",
+                        "capacity": 40,
+                        "session_status": "报名中"
+                      }
+                    },
+                    {
+                      "key": "s05",
+                      "values": {
+                        "session_name": "项目管理基础",
+                        "session_no": "TR005",
+                        "course_category": "管理能力",
+                        "trainer": "陈明轩",
+                        "start_time": "2025-05-08 09:00",
+                        "end_time": "2025-05-08 16:00",
+                        "location": "B座201培训室",
+                        "capacity": 30,
+                        "session_status": "报名中"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "enrollments",
+                  "title": "报名记录",
+                  "description": "员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名",
+                  "fields": [
+                    {
+                      "key": "enroll_key",
+                      "title": "报名唯一键",
+                      "type": "SingleLineText",
+                      "description": "取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名",
+                      "unique": true
+                    },
+                    {
+                      "key": "enroll_time",
+                      "title": "报名时间",
+                      "type": "DateTime",
+                      "description": "提交报名的具体时间"
+                    },
+                    {
+                      "key": "checkin_status",
+                      "title": "签到状态",
+                      "type": "SingleSelect",
+                      "description": "本人本场次的签到结果",
+                      "choices": [
+                        "未签到",
+                        "已签到",
+                        "迟到",
+                        "请假",
+                        "缺席"
+                      ],
+                      "default_value": "未签到"
+                    },
+                    {
+                      "key": "enroll_remark",
+                      "title": "备注",
+                      "type": "LongText",
+                      "description": "请假原因、补签说明等补充信息"
+                    },
+                    {
+                      "key": "session_name_lookup",
+                      "title": "所属场次名称",
+                      "type": "Lookup",
+                      "description": "从关联的培训场次带出场次名称，便于列表直接查看与按场次统计",
+                      "relation": "rel_enroll_session",
+                      "sourceField": "session_name"
+                    },
+                    {
+                      "key": "employee_dept_lookup",
+                      "title": "报名员工部门",
+                      "type": "Lookup",
+                      "description": "从关联员工带出部门，用于按部门统计报名人数",
+                      "relation": "rel_enroll_employee",
+                      "sourceField": "department"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_enrollments",
+                      "title": "全部报名记录",
+                      "type": "grid",
+                      "sort": {
+                        "field": "enroll_time",
+                        "direction": "desc"
+                      }
+                    },
+                    {
+                      "key": "checkin_board",
+                      "title": "签到状态看板",
+                      "type": "kanban",
+                      "field": "checkin_status"
+                    },
+                    {
+                      "key": "pending_checkin",
+                      "title": "未签到报名",
+                      "type": "grid",
+                      "sort": {
+                        "field": "enroll_time",
+                        "direction": "desc"
+                      },
+                      "filters": [
+                        {
+                          "field": "checkin_status",
+                          "operator": "eq",
+                          "value": "未签到"
+                        }
+                      ]
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "en01",
+                      "values": {
+                        "enroll_key": "E1001-TR001",
+                        "enroll_time": "2025-03-05 10:12",
+                        "checkin_status": "已签到",
+                        "enroll_remark": "场次已结束，按期签到"
+                      }
+                    },
+                    {
+                      "key": "en02",
+                      "values": {
+                        "enroll_key": "E1003-TR001",
+                        "enroll_time": "2025-03-05 10:20",
+                        "checkin_status": "已签到",
+                        "enroll_remark": "场次已结束，按期签到"
+                      }
+                    },
+                    {
+                      "key": "en03",
+                      "values": {
+                        "enroll_key": "E1005-TR001",
+                        "enroll_time": "2025-03-06 09:05",
+                        "checkin_status": "缺席",
+                        "enroll_remark": "未请假缺席，需安排补训"
+                      }
+                    },
+                    {
+                      "key": "en04",
+                      "values": {
+                        "enroll_key": "E1002-TR002",
+                        "enroll_time": "2025-03-12 15:30",
+                        "checkin_status": "已签到",
+                        "enroll_remark": ""
+                      }
+                    },
+                    {
+                      "key": "en05",
+                      "values": {
+                        "enroll_key": "E1001-TR002",
+                        "enroll_time": "2025-03-13 08:45",
+                        "checkin_status": "迟到",
+                        "enroll_remark": "迟到 20 分钟"
+                      }
+                    },
+                    {
+                      "key": "en06",
+                      "values": {
+                        "enroll_key": "E1003-TR003",
+                        "enroll_time": "2025-03-26 11:00",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "场次未开始"
+                      }
+                    },
+                    {
+                      "key": "en07",
+                      "values": {
+                        "enroll_key": "E1004-TR003",
+                        "enroll_time": "2025-03-26 16:20",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "场次未开始"
+                      }
+                    },
+                    {
+                      "key": "en08",
+                      "values": {
+                        "enroll_key": "E1006-TR004",
+                        "enroll_time": "2025-04-03 09:40",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "已发送线上会议链接"
+                      }
+                    },
+                    {
+                      "key": "en09",
+                      "values": {
+                        "enroll_key": "E1007-TR004",
+                        "enroll_time": "2025-04-03 10:05",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "人力资源部内部旁听"
+                      }
+                    },
+                    {
+                      "key": "en10",
+                      "values": {
+                        "enroll_key": "E1008-TR005",
+                        "enroll_time": "2025-04-20 14:10",
+                        "checkin_status": "请假",
+                        "enroll_remark": "与月结工作冲突，已请假"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "key": "rel_enroll_employee",
+                  "title": "报名所属员工",
+                  "from": "enrollments",
+                  "to": "employees",
+                  "type": "mo",
+                  "links": [
+                    {
+                      "from": "en01",
+                      "to": [
+                        "e01"
+                      ]
+                    },
+                    {
+                      "from": "en02",
+                      "to": [
+                        "e03"
+                      ]
+                    },
+                    {
+                      "from": "en03",
+                      "to": [
+                        "e05"
+                      ]
+                    },
+                    {
+                      "from": "en04",
+                      "to": [
+                        "e02"
+                      ]
+                    },
+                    {
+                      "from": "en05",
+                      "to": [
+                        "e01"
+                      ]
+                    },
+                    {
+                      "from": "en06",
+                      "to": [
+                        "e03"
+                      ]
+                    },
+                    {
+                      "from": "en07",
+                      "to": [
+                        "e04"
+                      ]
+                    },
+                    {
+                      "from": "en08",
+                      "to": [
+                        "e06"
+                      ]
+                    },
+                    {
+                      "from": "en09",
+                      "to": [
+                        "e07"
+                      ]
+                    },
+                    {
+                      "from": "en10",
+                      "to": [
+                        "e08"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "rel_enroll_session",
+                  "title": "报名所属场次",
+                  "from": "enrollments",
+                  "to": "training_sessions",
+                  "type": "mo",
+                  "links": [
+                    {
+                      "from": "en01",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en02",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en03",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en04",
+                      "to": [
+                        "s02"
+                      ]
+                    },
+                    {
+                      "from": "en05",
+                      "to": [
+                        "s02"
+                      ]
+                    },
+                    {
+                      "from": "en06",
+                      "to": [
+                        "s03"
+                      ]
+                    },
+                    {
+                      "from": "en07",
+                      "to": [
+                        "s03"
+                      ]
+                    },
+                    {
+                      "from": "en08",
+                      "to": [
+                        "s04"
+                      ]
+                    },
+                    {
+                      "from": "en09",
+                      "to": [
+                        "s04"
+                      ]
+                    },
+                    {
+                      "from": "en10",
+                      "to": [
+                        "s05"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "dashboards": [
+                {
+                  "key": "db_training",
+                  "title": "培训报名统计",
+                  "description": "汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进",
+                  "widgets": [
+                    {
+                      "key": "w_total_enroll",
+                      "title": "报名总数",
+                      "type": "metric",
+                      "table": "enrollments",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_employee_total",
+                      "title": "员工总数",
+                      "type": "metric",
+                      "table": "employees",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_open_sessions",
+                      "title": "报名中场次数",
+                      "type": "metric",
+                      "table": "training_sessions",
+                      "aggregate": "count",
+                      "view": "open_sessions"
+                    },
+                    {
+                      "key": "w_checkin_dist",
+                      "title": "签到状态分布",
+                      "type": "donut",
+                      "table": "enrollments",
+                      "group": "checkin_status",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_session_enroll",
+                      "title": "各场次报名人数",
+                      "type": "bar",
+                      "table": "enrollments",
+                      "group": "session_name_lookup",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_dept_enroll",
+                      "title": "各部门报名人数",
+                      "type": "bar",
+                      "table": "enrollments",
+                      "group": "employee_dept_lookup",
+                      "aggregate": "count"
+                    }
+                  ]
+                }
+              ],
+              "changes": []
+            },
+            "counts": {
+              "tables": 3,
+              "fields": 23,
+              "records": 23,
+              "relations": 2,
+              "views": 9,
+              "dashboards": 1
+            },
+            "changed": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables",
+              "relations",
+              "dashboards",
+              "changes"
+            ]
+          }
+        ],
+        "clarifications": [],
+        "checkpoint": {
+          "status": "completed",
+          "planId": null,
+          "version": null,
+          "workspaceId": "pilot-create",
+          "modelCalls": 7,
+          "writes": [],
+          "unknownWrites": []
+        },
+        "toolCounts": {
+          "discovery": 0,
+          "protocol": 4,
+          "modelBusinessAttempts": 1,
+          "modelBusinessDispatched": 1,
+          "runtimeScope": 0,
+          "runtimeVerification": 0,
+          "blocked": 0
+        }
+      },
+      "events": [
+        {
+          "type": "run_start",
+          "at": "2026-12-07T02:22:21.078Z",
+          "id": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+          "version": "v1.3",
+          "requestedSkillEnabled": true,
+          "requestedSkillMode": "routed",
+          "model": "deepseek-flash",
+          "workspaceId": "pilot-create"
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:21.078Z",
+          "step": 1,
+          "purpose": "routing"
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:21.079Z",
+          "count": 0,
+          "toolChoice": null,
+          "names": [],
+          "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "step": 1,
+          "purpose": "routing",
+          "mcpCount": 0,
+          "strategy": "none",
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:21.149Z",
+          "step": 1,
+          "count": 0,
+          "providerStatus": 200
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:21.365Z",
+          "step": 1,
+          "purpose": "routing",
+          "status": "ok",
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 1,
+            "total_tokens": 260,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "ms": 287
+        },
+        {
+          "type": "intent_routed",
+          "at": "2026-12-07T02:22:21.366Z",
+          "route": "plan",
+          "strategy": "discovery"
+        },
+        {
+          "type": "context_loaded",
+          "at": "2026-12-07T02:22:21.368Z",
+          "route": "plan",
+          "skillEnabled": true,
+          "skillMode": "routed-injection",
+          "skillPack": "plan",
+          "skillDocs": [
+            "SKILL.md",
+            "references/nocodb-runtime.md",
+            "workflows/plan.md"
+          ],
+          "skillChars": 8770,
+          "skillRevision": "e65917033377116eb9d1091e122a4577571494b9b5e5b07af3b92aa1c3568296"
+        },
+        {
+          "type": "mcp_discovery_start",
+          "at": "2026-12-07T02:22:21.368Z"
+        },
+        {
+          "type": "identity_probe",
+          "at": "2026-12-07T02:22:21.376Z",
+          "status": "ok",
+          "capability": {
+            "write": true,
+            "admin": false,
+            "scopeCount": 2
+          },
+          "ms": 1
+        },
+        {
+          "type": "mcp_discovery_end",
+          "at": "2026-12-07T02:22:21.414Z",
+          "status": "ok",
+          "available": 17,
+          "direct": 2,
+          "modelInitial": 2,
+          "blocked": 0,
+          "scopeRequired": 0,
+          "connection": "new",
+          "catalogCache": "miss",
+          "initializeMs": 5,
+          "enumerateMs": 1,
+          "pages": 1,
+          "catalogAt": "2026-12-07T02:22:21.375Z",
+          "catalogFingerprint": "8426ed6cd66f84f2092809e45481061fbe4ec5206d5e8d9acbb0946c9abb7bf8",
+          "ms": 45
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:21.434Z",
+          "step": 2
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:21.435Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 2,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:21.565Z",
+          "step": 2,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:38.727Z",
+          "step": 2,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 17293,
+          "usage": {
+            "input_tokens": 11121,
+            "output_tokens": 3399,
+            "total_tokens": 14520,
+            "input_token_details": {
+              "cache_read": 10880
+            },
+            "output_token_details": {
+              "reasoning": 3334
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 22242,
+              "completion_tokens": 6798,
+              "total_tokens": 29040,
+              "prompt_tokens_details": {
+                "cached_tokens": 21760
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 6668
+              },
+              "prompt_cache_hit_tokens": 21760,
+              "prompt_cache_miss_tokens": 482
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "callTool",
+              "args": {
+                "name": "listBases",
+                "arguments": {
+                  "workspaceId": "pilot-create"
+                }
+              },
+              "id": "call_00_IcqtKCgslNf2s6EHzroY8187",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_IcqtKCgslNf2s6EHzroY8187",
+              "type": "function",
+              "function": {
+                "name": "callTool",
+                "arguments": "{\"name\": \"listBases\", \"arguments\": {\"workspaceId\": \"pilot-create\"}}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:22:38.731Z",
+          "id": "call_00_IcqtKCgslNf2s6EHzroY8187",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "args": {
+            "workspaceId": "pilot-create"
+          },
+          "rawArgs": {
+            "name": "listBases",
+            "arguments": {
+              "workspaceId": "pilot-create"
+            }
+          }
+        },
+        {
+          "type": "tool_dispatch",
+          "at": "2026-12-07T02:22:38.732Z",
+          "id": "call_00_IcqtKCgslNf2s6EHzroY8187",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "tier": 0,
+          "actualArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "wireName": "listBases",
+          "wireArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "write": false
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:22:38.733Z",
+          "id": "call_00_IcqtKCgslNf2s6EHzroY8187",
+          "name": "listBases",
+          "source": "model",
+          "discoverySource": "native-direct",
+          "entrypoint": "callTool",
+          "tier": 0,
+          "sent": true,
+          "status": "ok",
+          "stage": "mcp_result",
+          "actualArgs": {
+            "workspaceId": "pilot-create"
+          },
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "[]"
+              }
+            ]
+          },
+          "ms": 2
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:38.734Z",
+          "step": 3
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:38.736Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 3,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:39.445Z",
+          "step": 3,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:47.334Z",
+          "step": 3,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 8576,
+          "usage": {
+            "input_tokens": 14545,
+            "output_tokens": 2593,
+            "total_tokens": 17138,
+            "input_token_details": {
+              "cache_read": 14336
+            },
+            "output_token_details": {
+              "reasoning": 14
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 29090,
+              "completion_tokens": 5186,
+              "total_tokens": 34276,
+              "prompt_tokens_details": {
+                "cached_tokens": 28672
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 28
+              },
+              "prompt_cache_hit_tokens": 28672,
+              "prompt_cache_miss_tokens": 418
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "submit_application_plan",
+              "args": {
+                "submission": "part",
+                "name": "内部培训-30576f-S06",
+                "description": "面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。",
+                "goals": [
+                  "维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体",
+                  "维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）",
+                  "按场次登记员工报名，单条报名记录独立记录报名时间与签到状态",
+                  "支持一名员工报名多场、一场有多名员工的多对多报名关系",
+                  "通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名",
+                  "提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进",
+                  "提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计"
+                ],
+                "assumptions": [
+                  "「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名",
+                  "签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表",
+                  "员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次",
+                  "员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示",
+                  "模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员",
+                  "暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展"
+                ],
+                "generateSamples": true,
+                "tables": [
+                  {
+                    "key": "employees",
+                    "title": "员工",
+                    "description": "内部培训的报名主体，维护员工基础档案与在职状态",
+                    "fields": [
+                      {
+                        "key": "employee_name",
+                        "title": "员工姓名",
+                        "type": "SingleLineText",
+                        "description": "员工真实姓名，作为主显示字段"
+                      },
+                      {
+                        "key": "employee_no",
+                        "title": "工号",
+                        "type": "SingleLineText",
+                        "description": "员工唯一工号，用于生成报名唯一键",
+                        "unique": true
+                      },
+                      {
+                        "key": "department",
+                        "title": "部门",
+                        "type": "SingleSelect",
+                        "description": "所属部门",
+                        "choices": [
+                          "销售部",
+                          "产品部",
+                          "技术部",
+                          "人力资源部",
+                          "财务部"
+                        ]
+                      },
+                      {
+                        "key": "email",
+                        "title": "邮箱",
+                        "type": "Email",
+                        "description": "企业邮箱，用于培训通知"
+                      },
+                      {
+                        "key": "phone",
+                        "title": "联系电话",
+                        "type": "PhoneNumber",
+                        "description": "联系电话"
+                      },
+                      {
+                        "key": "employment_status",
+                        "title": "在职状态",
+                        "type": "SingleSelect",
+                        "description": "员工当前在职状态",
+                        "choices": [
+                          "在职",
+                          "试用期",
+                          "离职"
+                        ],
+                        "default_value": "在职"
+                      }
+                    ],
+                    "views": [
+                      {
+                        "key": "all_employees",
+                        "title": "全部员工",
+                        "type": "grid"
+                      },
+                      {
+                        "key": "active_employees",
+                        "title": "在职员工",
+                        "type": "grid",
+                        "filters": [
+                          {
+                            "field": "employment_status",
+                            "operator": "eq",
+                            "value": "在职"
+                          }
+                        ],
+                        "sort": {
+                          "field": "employee_no",
+                          "direction": "asc"
+                        }
+                      },
+                      {
+                        "key": "employees_by_dept",
+                        "title": "按部门看员工",
+                        "type": "kanban",
+                        "field": "department"
+                      }
+                    ],
+                    "records": [
+                      {
+                        "key": "e01",
+                        "values": {
+                          "employee_name": "张一鸣",
+                          "employee_no": "E1001",
+                          "department": "销售部",
+                          "email": "zhang.yiming@example.com",
+                          "phone": "+1-202-555-0101",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e02",
+                        "values": {
+                          "employee_name": "李思远",
+                          "employee_no": "E1002",
+                          "department": "销售部",
+                          "email": "li.siyuan@example.com",
+                          "phone": "+1-202-555-0102",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e03",
+                        "values": {
+                          "employee_name": "王雨桐",
+                          "employee_no": "E1003",
+                          "department": "产品部",
+                          "email": "wang.yutong@example.com",
+                          "phone": "+1-202-555-0103",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e04",
+                        "values": {
+                          "employee_name": "赵嘉伦",
+                          "employee_no": "E1004",
+                          "department": "产品部",
+                          "email": "zhao.jialun@example.com",
+                          "phone": "+1-202-555-0104",
+                          "employment_status": "试用期"
+                        }
+                      },
+                      {
+                        "key": "e05",
+                        "values": {
+                          "employee_name": "陈明轩",
+                          "employee_no": "E1005",
+                          "department": "技术部",
+                          "email": "chen.mingxuan@example.com",
+                          "phone": "+1-202-555-0105",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e06",
+                        "values": {
+                          "employee_name": "周雅欣",
+                          "employee_no": "E1006",
+                          "department": "技术部",
+                          "email": "zhou.yaxin@example.com",
+                          "phone": "+1-202-555-0106",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e07",
+                        "values": {
+                          "employee_name": "孙浩然",
+                          "employee_no": "E1007",
+                          "department": "人力资源部",
+                          "email": "sun.haoran@example.com",
+                          "phone": "+1-202-555-0107",
+                          "employment_status": "在职"
+                        }
+                      },
+                      {
+                        "key": "e08",
+                        "values": {
+                          "employee_name": "吴晓菲",
+                          "employee_no": "E1008",
+                          "department": "财务部",
+                          "email": "wu.xiaofei@example.com",
+                          "phone": "+1-202-555-0108",
+                          "employment_status": "在职"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "training_sessions",
+                    "title": "培训场次",
+                    "description": "每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量",
+                    "fields": [
+                      {
+                        "key": "session_name",
+                        "title": "场次名称",
+                        "type": "SingleLineText",
+                        "description": "场次名称，作为主显示字段"
+                      },
+                      {
+                        "key": "session_no",
+                        "title": "场次编号",
+                        "type": "SingleLineText",
+                        "description": "场次唯一编号，用于生成报名唯一键",
+                        "unique": true
+                      },
+                      {
+                        "key": "course_category",
+                        "title": "课程分类",
+                        "type": "SingleSelect",
+                        "description": "培训课程类别",
+                        "choices": [
+                          "合规培训",
+                          "销售技能",
+                          "产品管理",
+                          "管理能力",
+                          "技术分享"
+                        ]
+                      },
+                      {
+                        "key": "trainer",
+                        "title": "讲师",
+                        "type": "SingleLineText",
+                        "description": "授课讲师姓名"
+                      },
+                      {
+                        "key": "start_time",
+                        "title": "开始时间",
+                        "type": "DateTime",
+                        "description": "场次开始时间"
+                      },
+                      {
+                        "key": "end_time",
+                        "title": "结束时间",
+                        "type": "DateTime",
+                        "description": "场次结束时间"
+                      },
+                      {
+                        "key": "location",
+                        "title": "培训地点",
+                        "type": "SingleLineText",
+                        "description": "教室或线上会议地址"
+                      },
+                      {
+                        "key": "capacity",
+                        "title": "容量",
+                        "type": "Number",
+                        "description": "本场次可容纳报名人数"
+                      },
+                      {
+                        "key": "session_status",
+                        "title": "场次状态",
+                        "type": "SingleSelect",
+                        "description": "场次当前状态",
+                        "choices": [
+                          "报名中",
+                          "已满",
+                          "已结束",
+                          "已取消"
+                        ],
+                        "default_value": "报名中"
+                      }
+                    ],
+                    "views": [
+                      {
+                        "key": "all_sessions",
+                        "title": "全部场次",
+                        "type": "grid"
+                      },
+                      {
+                        "key": "open_sessions",
+                        "title": "报名中的场次",
+                        "type": "grid",
+                        "filters": [
+                          {
+                            "field": "session_status",
+                            "operator": "eq",
+                            "value": "报名中"
+                          }
+                        ],
+                        "sort": {
+                          "field": "start_time",
+                          "direction": "asc"
+                        }
+                      },
+                      {
+                        "key": "training_calendar",
+                        "title": "培训日历",
+                        "type": "calendar",
+                        "field": "start_time"
+                      }
+                    ],
+                    "records": [
+                      {
+                        "key": "s01",
+                        "values": {
+                          "session_name": "新员工合规培训-第1期",
+                          "session_no": "TR001",
+                          "course_category": "合规培训",
+                          "trainer": "孙浩然",
+                          "start_time": "2025-03-10 09:00",
+                          "end_time": "2025-03-10 11:00",
+                          "location": "A座301会议室",
+                          "capacity": 30,
+                          "session_status": "已结束"
+                        }
+                      },
+                      {
+                        "key": "s02",
+                        "values": {
+                          "session_name": "销售谈判技巧-第2期",
+                          "session_no": "TR002",
+                          "course_category": "销售技能",
+                          "trainer": "刘峰",
+                          "start_time": "2025-03-18 14:00",
+                          "end_time": "2025-03-18 17:00",
+                          "location": "B座201培训室",
+                          "capacity": 20,
+                          "session_status": "已结束"
+                        }
+                      },
+                      {
+                        "key": "s03",
+                        "values": {
+                          "session_name": "产品需求评审方法",
+                          "session_no": "TR003",
+                          "course_category": "产品管理",
+                          "trainer": "王雨桐",
+                          "start_time": "2025-04-02 10:00",
+                          "end_time": "2025-04-02 12:00",
+                          "location": "A座302会议室",
+                          "capacity": 25,
+                          "session_status": "报名中"
+                        }
+                      },
+                      {
+                        "key": "s04",
+                        "values": {
+                          "session_name": "数据安全与保密-第1期",
+                          "session_no": "TR004",
+                          "course_category": "合规培训",
+                          "trainer": "孙浩然",
+                          "start_time": "2025-04-15 09:30",
+                          "end_time": "2025-04-15 11:30",
+                          "location": "线上会议-会议号 8301",
+                          "capacity": 40,
+                          "session_status": "报名中"
+                        }
+                      },
+                      {
+                        "key": "s05",
+                        "values": {
+                          "session_name": "项目管理基础",
+                          "session_no": "TR005",
+                          "course_category": "管理能力",
+                          "trainer": "陈明轩",
+                          "start_time": "2025-05-08 09:00",
+                          "end_time": "2025-05-08 16:00",
+                          "location": "B座201培训室",
+                          "capacity": 30,
+                          "session_status": "报名中"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "id": "call_00_WA11JfulnFRZFwPa95qk4841",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_WA11JfulnFRZFwPa95qk4841",
+              "type": "function",
+              "function": {
+                "name": "submit_application_plan",
+                "arguments": "{\"submission\": \"part\", \"name\": \"内部培训-30576f-S06\", \"description\": \"面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。\", \"goals\": [\"维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体\", \"维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）\", \"按场次登记员工报名，单条报名记录独立记录报名时间与签到状态\", \"支持一名员工报名多场、一场有多名员工的多对多报名关系\", \"通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名\", \"提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进\", \"提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计\"], \"assumptions\": [\"「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名\", \"签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表\", \"员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次\", \"员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示\", \"模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员\", \"暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展\"], \"generateSamples\": true, \"tables\": [{\"key\": \"employees\", \"title\": \"员工\", \"description\": \"内部培训的报名主体，维护员工基础档案与在职状态\", \"fields\": [{\"key\": \"employee_name\", \"title\": \"员工姓名\", \"type\": \"SingleLineText\", \"description\": \"员工真实姓名，作为主显示字段\"}, {\"key\": \"employee_no\", \"title\": \"工号\", \"type\": \"SingleLineText\", \"description\": \"员工唯一工号，用于生成报名唯一键\", \"unique\": true}, {\"key\": \"department\", \"title\": \"部门\", \"type\": \"SingleSelect\", \"description\": \"所属部门\", \"choices\": [\"销售部\", \"产品部\", \"技术部\", \"人力资源部\", \"财务部\"]}, {\"key\": \"email\", \"title\": \"邮箱\", \"type\": \"Email\", \"description\": \"企业邮箱，用于培训通知\"}, {\"key\": \"phone\", \"title\": \"联系电话\", \"type\": \"PhoneNumber\", \"description\": \"联系电话\"}, {\"key\": \"employment_status\", \"title\": \"在职状态\", \"type\": \"SingleSelect\", \"description\": \"员工当前在职状态\", \"choices\": [\"在职\", \"试用期\", \"离职\"], \"default_value\": \"在职\"}], \"views\": [{\"key\": \"all_employees\", \"title\": \"全部员工\", \"type\": \"grid\"}, {\"key\": \"active_employees\", \"title\": \"在职员工\", \"type\": \"grid\", \"filters\": [{\"field\": \"employment_status\", \"operator\": \"eq\", \"value\": \"在职\"}], \"sort\": {\"field\": \"employee_no\", \"direction\": \"asc\"}}, {\"key\": \"employees_by_dept\", \"title\": \"按部门看员工\", \"type\": \"kanban\", \"field\": \"department\"}], \"records\": [{\"key\": \"e01\", \"values\": {\"employee_name\": \"张一鸣\", \"employee_no\": \"E1001\", \"department\": \"销售部\", \"email\": \"zhang.yiming@example.com\", \"phone\": \"+1-202-555-0101\", \"employment_status\": \"在职\"}}, {\"key\": \"e02\", \"values\": {\"employee_name\": \"李思远\", \"employee_no\": \"E1002\", \"department\": \"销售部\", \"email\": \"li.siyuan@example.com\", \"phone\": \"+1-202-555-0102\", \"employment_status\": \"在职\"}}, {\"key\": \"e03\", \"values\": {\"employee_name\": \"王雨桐\", \"employee_no\": \"E1003\", \"department\": \"产品部\", \"email\": \"wang.yutong@example.com\", \"phone\": \"+1-202-555-0103\", \"employment_status\": \"在职\"}}, {\"key\": \"e04\", \"values\": {\"employee_name\": \"赵嘉伦\", \"employee_no\": \"E1004\", \"department\": \"产品部\", \"email\": \"zhao.jialun@example.com\", \"phone\": \"+1-202-555-0104\", \"employment_status\": \"试用期\"}}, {\"key\": \"e05\", \"values\": {\"employee_name\": \"陈明轩\", \"employee_no\": \"E1005\", \"department\": \"技术部\", \"email\": \"chen.mingxuan@example.com\", \"phone\": \"+1-202-555-0105\", \"employment_status\": \"在职\"}}, {\"key\": \"e06\", \"values\": {\"employee_name\": \"周雅欣\", \"employee_no\": \"E1006\", \"department\": \"技术部\", \"email\": \"zhou.yaxin@example.com\", \"phone\": \"+1-202-555-0106\", \"employment_status\": \"在职\"}}, {\"key\": \"e07\", \"values\": {\"employee_name\": \"孙浩然\", \"employee_no\": \"E1007\", \"department\": \"人力资源部\", \"email\": \"sun.haoran@example.com\", \"phone\": \"+1-202-555-0107\", \"employment_status\": \"在职\"}}, {\"key\": \"e08\", \"values\": {\"employee_name\": \"吴晓菲\", \"employee_no\": \"E1008\", \"department\": \"财务部\", \"email\": \"wu.xiaofei@example.com\", \"phone\": \"+1-202-555-0108\", \"employment_status\": \"在职\"}}]}, {\"key\": \"training_sessions\", \"title\": \"培训场次\", \"description\": \"每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量\", \"fields\": [{\"key\": \"session_name\", \"title\": \"场次名称\", \"type\": \"SingleLineText\", \"description\": \"场次名称，作为主显示字段\"}, {\"key\": \"session_no\", \"title\": \"场次编号\", \"type\": \"SingleLineText\", \"description\": \"场次唯一编号，用于生成报名唯一键\", \"unique\": true}, {\"key\": \"course_category\", \"title\": \"课程分类\", \"type\": \"SingleSelect\", \"description\": \"培训课程类别\", \"choices\": [\"合规培训\", \"销售技能\", \"产品管理\", \"管理能力\", \"技术分享\"]}, {\"key\": \"trainer\", \"title\": \"讲师\", \"type\": \"SingleLineText\", \"description\": \"授课讲师姓名\"}, {\"key\": \"start_time\", \"title\": \"开始时间\", \"type\": \"DateTime\", \"description\": \"场次开始时间\"}, {\"key\": \"end_time\", \"title\": \"结束时间\", \"type\": \"DateTime\", \"description\": \"场次结束时间\"}, {\"key\": \"location\", \"title\": \"培训地点\", \"type\": \"SingleLineText\", \"description\": \"教室或线上会议地址\"}, {\"key\": \"capacity\", \"title\": \"容量\", \"type\": \"Number\", \"description\": \"本场次可容纳报名人数\"}, {\"key\": \"session_status\", \"title\": \"场次状态\", \"type\": \"SingleSelect\", \"description\": \"场次当前状态\", \"choices\": [\"报名中\", \"已满\", \"已结束\", \"已取消\"], \"default_value\": \"报名中\"}], \"views\": [{\"key\": \"all_sessions\", \"title\": \"全部场次\", \"type\": \"grid\"}, {\"key\": \"open_sessions\", \"title\": \"报名中的场次\", \"type\": \"grid\", \"filters\": [{\"field\": \"session_status\", \"operator\": \"eq\", \"value\": \"报名中\"}], \"sort\": {\"field\": \"start_time\", \"direction\": \"asc\"}}, {\"key\": \"training_calendar\", \"title\": \"培训日历\", \"type\": \"calendar\", \"field\": \"start_time\"}], \"records\": [{\"key\": \"s01\", \"values\": {\"session_name\": \"新员工合规培训-第1期\", \"session_no\": \"TR001\", \"course_category\": \"合规培训\", \"trainer\": \"孙浩然\", \"start_time\": \"2025-03-10 09:00\", \"end_time\": \"2025-03-10 11:00\", \"location\": \"A座301会议室\", \"capacity\": 30, \"session_status\": \"已结束\"}}, {\"key\": \"s02\", \"values\": {\"session_name\": \"销售谈判技巧-第2期\", \"session_no\": \"TR002\", \"course_category\": \"销售技能\", \"trainer\": \"刘峰\", \"start_time\": \"2025-03-18 14:00\", \"end_time\": \"2025-03-18 17:00\", \"location\": \"B座201培训室\", \"capacity\": 20, \"session_status\": \"已结束\"}}, {\"key\": \"s03\", \"values\": {\"session_name\": \"产品需求评审方法\", \"session_no\": \"TR003\", \"course_category\": \"产品管理\", \"trainer\": \"王雨桐\", \"start_time\": \"2025-04-02 10:00\", \"end_time\": \"2025-04-02 12:00\", \"location\": \"A座302会议室\", \"capacity\": 25, \"session_status\": \"报名中\"}}, {\"key\": \"s04\", \"values\": {\"session_name\": \"数据安全与保密-第1期\", \"session_no\": \"TR004\", \"course_category\": \"合规培训\", \"trainer\": \"孙浩然\", \"start_time\": \"2025-04-15 09:30\", \"end_time\": \"2025-04-15 11:30\", \"location\": \"线上会议-会议号 8301\", \"capacity\": 40, \"session_status\": \"报名中\"}}, {\"key\": \"s05\", \"values\": {\"session_name\": \"项目管理基础\", \"session_no\": \"TR005\", \"course_category\": \"管理能力\", \"trainer\": \"陈明轩\", \"start_time\": \"2025-05-08 09:00\", \"end_time\": \"2025-05-08 16:00\", \"location\": \"B座201培训室\", \"capacity\": 30, \"session_status\": \"报名中\"}}]}]}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:22:47.338Z",
+          "id": "call_00_WA11JfulnFRZFwPa95qk4841",
+          "name": "submit_application_plan",
+          "args": {
+            "submission": "part",
+            "name": "内部培训-30576f-S06",
+            "description": "面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。",
+            "goals": [
+              "维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体",
+              "维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）",
+              "按场次登记员工报名，单条报名记录独立记录报名时间与签到状态",
+              "支持一名员工报名多场、一场有多名员工的多对多报名关系",
+              "通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名",
+              "提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进",
+              "提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计"
+            ],
+            "assumptions": [
+              "「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名",
+              "签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表",
+              "员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次",
+              "员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示",
+              "模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员",
+              "暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展"
+            ],
+            "generateSamples": true,
+            "tables": [
+              {
+                "key": "employees",
+                "title": "员工",
+                "description": "内部培训的报名主体，维护员工基础档案与在职状态",
+                "fields": [
+                  {
+                    "key": "employee_name",
+                    "title": "员工姓名",
+                    "type": "SingleLineText",
+                    "description": "员工真实姓名，作为主显示字段"
+                  },
+                  {
+                    "key": "employee_no",
+                    "title": "工号",
+                    "type": "SingleLineText",
+                    "description": "员工唯一工号，用于生成报名唯一键",
+                    "unique": true
+                  },
+                  {
+                    "key": "department",
+                    "title": "部门",
+                    "type": "SingleSelect",
+                    "description": "所属部门",
+                    "choices": [
+                      "销售部",
+                      "产品部",
+                      "技术部",
+                      "人力资源部",
+                      "财务部"
+                    ]
+                  },
+                  {
+                    "key": "email",
+                    "title": "邮箱",
+                    "type": "Email",
+                    "description": "企业邮箱，用于培训通知"
+                  },
+                  {
+                    "key": "phone",
+                    "title": "联系电话",
+                    "type": "PhoneNumber",
+                    "description": "联系电话"
+                  },
+                  {
+                    "key": "employment_status",
+                    "title": "在职状态",
+                    "type": "SingleSelect",
+                    "description": "员工当前在职状态",
+                    "choices": [
+                      "在职",
+                      "试用期",
+                      "离职"
+                    ],
+                    "default_value": "在职"
+                  }
+                ],
+                "views": [
+                  {
+                    "key": "all_employees",
+                    "title": "全部员工",
+                    "type": "grid"
+                  },
+                  {
+                    "key": "active_employees",
+                    "title": "在职员工",
+                    "type": "grid",
+                    "filters": [
+                      {
+                        "field": "employment_status",
+                        "operator": "eq",
+                        "value": "在职"
+                      }
+                    ],
+                    "sort": {
+                      "field": "employee_no",
+                      "direction": "asc"
+                    }
+                  },
+                  {
+                    "key": "employees_by_dept",
+                    "title": "按部门看员工",
+                    "type": "kanban",
+                    "field": "department"
+                  }
+                ],
+                "records": [
+                  {
+                    "key": "e01",
+                    "values": {
+                      "employee_name": "张一鸣",
+                      "employee_no": "E1001",
+                      "department": "销售部",
+                      "email": "zhang.yiming@example.com",
+                      "phone": "+1-202-555-0101",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e02",
+                    "values": {
+                      "employee_name": "李思远",
+                      "employee_no": "E1002",
+                      "department": "销售部",
+                      "email": "li.siyuan@example.com",
+                      "phone": "+1-202-555-0102",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e03",
+                    "values": {
+                      "employee_name": "王雨桐",
+                      "employee_no": "E1003",
+                      "department": "产品部",
+                      "email": "wang.yutong@example.com",
+                      "phone": "+1-202-555-0103",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e04",
+                    "values": {
+                      "employee_name": "赵嘉伦",
+                      "employee_no": "E1004",
+                      "department": "产品部",
+                      "email": "zhao.jialun@example.com",
+                      "phone": "+1-202-555-0104",
+                      "employment_status": "试用期"
+                    }
+                  },
+                  {
+                    "key": "e05",
+                    "values": {
+                      "employee_name": "陈明轩",
+                      "employee_no": "E1005",
+                      "department": "技术部",
+                      "email": "chen.mingxuan@example.com",
+                      "phone": "+1-202-555-0105",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e06",
+                    "values": {
+                      "employee_name": "周雅欣",
+                      "employee_no": "E1006",
+                      "department": "技术部",
+                      "email": "zhou.yaxin@example.com",
+                      "phone": "+1-202-555-0106",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e07",
+                    "values": {
+                      "employee_name": "孙浩然",
+                      "employee_no": "E1007",
+                      "department": "人力资源部",
+                      "email": "sun.haoran@example.com",
+                      "phone": "+1-202-555-0107",
+                      "employment_status": "在职"
+                    }
+                  },
+                  {
+                    "key": "e08",
+                    "values": {
+                      "employee_name": "吴晓菲",
+                      "employee_no": "E1008",
+                      "department": "财务部",
+                      "email": "wu.xiaofei@example.com",
+                      "phone": "+1-202-555-0108",
+                      "employment_status": "在职"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "training_sessions",
+                "title": "培训场次",
+                "description": "每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量",
+                "fields": [
+                  {
+                    "key": "session_name",
+                    "title": "场次名称",
+                    "type": "SingleLineText",
+                    "description": "场次名称，作为主显示字段"
+                  },
+                  {
+                    "key": "session_no",
+                    "title": "场次编号",
+                    "type": "SingleLineText",
+                    "description": "场次唯一编号，用于生成报名唯一键",
+                    "unique": true
+                  },
+                  {
+                    "key": "course_category",
+                    "title": "课程分类",
+                    "type": "SingleSelect",
+                    "description": "培训课程类别",
+                    "choices": [
+                      "合规培训",
+                      "销售技能",
+                      "产品管理",
+                      "管理能力",
+                      "技术分享"
+                    ]
+                  },
+                  {
+                    "key": "trainer",
+                    "title": "讲师",
+                    "type": "SingleLineText",
+                    "description": "授课讲师姓名"
+                  },
+                  {
+                    "key": "start_time",
+                    "title": "开始时间",
+                    "type": "DateTime",
+                    "description": "场次开始时间"
+                  },
+                  {
+                    "key": "end_time",
+                    "title": "结束时间",
+                    "type": "DateTime",
+                    "description": "场次结束时间"
+                  },
+                  {
+                    "key": "location",
+                    "title": "培训地点",
+                    "type": "SingleLineText",
+                    "description": "教室或线上会议地址"
+                  },
+                  {
+                    "key": "capacity",
+                    "title": "容量",
+                    "type": "Number",
+                    "description": "本场次可容纳报名人数"
+                  },
+                  {
+                    "key": "session_status",
+                    "title": "场次状态",
+                    "type": "SingleSelect",
+                    "description": "场次当前状态",
+                    "choices": [
+                      "报名中",
+                      "已满",
+                      "已结束",
+                      "已取消"
+                    ],
+                    "default_value": "报名中"
+                  }
+                ],
+                "views": [
+                  {
+                    "key": "all_sessions",
+                    "title": "全部场次",
+                    "type": "grid"
+                  },
+                  {
+                    "key": "open_sessions",
+                    "title": "报名中的场次",
+                    "type": "grid",
+                    "filters": [
+                      {
+                        "field": "session_status",
+                        "operator": "eq",
+                        "value": "报名中"
+                      }
+                    ],
+                    "sort": {
+                      "field": "start_time",
+                      "direction": "asc"
+                    }
+                  },
+                  {
+                    "key": "training_calendar",
+                    "title": "培训日历",
+                    "type": "calendar",
+                    "field": "start_time"
+                  }
+                ],
+                "records": [
+                  {
+                    "key": "s01",
+                    "values": {
+                      "session_name": "新员工合规培训-第1期",
+                      "session_no": "TR001",
+                      "course_category": "合规培训",
+                      "trainer": "孙浩然",
+                      "start_time": "2025-03-10 09:00",
+                      "end_time": "2025-03-10 11:00",
+                      "location": "A座301会议室",
+                      "capacity": 30,
+                      "session_status": "已结束"
+                    }
+                  },
+                  {
+                    "key": "s02",
+                    "values": {
+                      "session_name": "销售谈判技巧-第2期",
+                      "session_no": "TR002",
+                      "course_category": "销售技能",
+                      "trainer": "刘峰",
+                      "start_time": "2025-03-18 14:00",
+                      "end_time": "2025-03-18 17:00",
+                      "location": "B座201培训室",
+                      "capacity": 20,
+                      "session_status": "已结束"
+                    }
+                  },
+                  {
+                    "key": "s03",
+                    "values": {
+                      "session_name": "产品需求评审方法",
+                      "session_no": "TR003",
+                      "course_category": "产品管理",
+                      "trainer": "王雨桐",
+                      "start_time": "2025-04-02 10:00",
+                      "end_time": "2025-04-02 12:00",
+                      "location": "A座302会议室",
+                      "capacity": 25,
+                      "session_status": "报名中"
+                    }
+                  },
+                  {
+                    "key": "s04",
+                    "values": {
+                      "session_name": "数据安全与保密-第1期",
+                      "session_no": "TR004",
+                      "course_category": "合规培训",
+                      "trainer": "孙浩然",
+                      "start_time": "2025-04-15 09:30",
+                      "end_time": "2025-04-15 11:30",
+                      "location": "线上会议-会议号 8301",
+                      "capacity": 40,
+                      "session_status": "报名中"
+                    }
+                  },
+                  {
+                    "key": "s05",
+                    "values": {
+                      "session_name": "项目管理基础",
+                      "session_no": "TR005",
+                      "course_category": "管理能力",
+                      "trainer": "陈明轩",
+                      "start_time": "2025-05-08 09:00",
+                      "end_time": "2025-05-08 16:00",
+                      "location": "B座201培训室",
+                      "capacity": 30,
+                      "session_status": "报名中"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "source": "model",
+          "discoverySource": "protocol"
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:22:47.340Z",
+          "id": "call_00_WA11JfulnFRZFwPa95qk4841",
+          "name": "submit_application_plan",
+          "status": "ok",
+          "result": {
+            "status": "draft",
+            "sections": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables"
+            ],
+            "tables": [
+              "employees",
+              "training_sessions"
+            ]
+          },
+          "ms": 1
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:47.341Z",
+          "step": 4
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:47.344Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 4,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:47.541Z",
+          "step": 4,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:51.000Z",
+          "step": 4,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 3656,
+          "usage": {
+            "input_tokens": 17188,
+            "output_tokens": 1217,
+            "total_tokens": 18405,
+            "input_token_details": {
+              "cache_read": 17024
+            },
+            "output_token_details": {
+              "reasoning": 9
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 34376,
+              "completion_tokens": 2434,
+              "total_tokens": 36810,
+              "prompt_tokens_details": {
+                "cached_tokens": 34048
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 18
+              },
+              "prompt_cache_hit_tokens": 34048,
+              "prompt_cache_miss_tokens": 328
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "submit_application_plan",
+              "args": {
+                "submission": "part",
+                "tables": [
+                  {
+                    "key": "enrollments",
+                    "title": "报名记录",
+                    "description": "员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名",
+                    "fields": [
+                      {
+                        "key": "enroll_key",
+                        "title": "报名唯一键",
+                        "type": "SingleLineText",
+                        "description": "取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名",
+                        "unique": true
+                      },
+                      {
+                        "key": "enroll_time",
+                        "title": "报名时间",
+                        "type": "DateTime",
+                        "description": "提交报名的具体时间"
+                      },
+                      {
+                        "key": "checkin_status",
+                        "title": "签到状态",
+                        "type": "SingleSelect",
+                        "description": "本人本场次的签到结果",
+                        "choices": [
+                          "未签到",
+                          "已签到",
+                          "迟到",
+                          "请假",
+                          "缺席"
+                        ],
+                        "default_value": "未签到"
+                      },
+                      {
+                        "key": "enroll_remark",
+                        "title": "备注",
+                        "type": "LongText",
+                        "description": "请假原因、补签说明等补充信息"
+                      },
+                      {
+                        "key": "session_name_lookup",
+                        "title": "所属场次名称",
+                        "type": "Lookup",
+                        "description": "从关联的培训场次带出场次名称，便于列表直接查看与按场次统计",
+                        "relation": "rel_enroll_session",
+                        "sourceField": "session_name"
+                      },
+                      {
+                        "key": "employee_dept_lookup",
+                        "title": "报名员工部门",
+                        "type": "Lookup",
+                        "description": "从关联员工带出部门，用于按部门统计报名人数",
+                        "relation": "rel_enroll_employee",
+                        "sourceField": "department"
+                      }
+                    ],
+                    "views": [
+                      {
+                        "key": "all_enrollments",
+                        "title": "全部报名记录",
+                        "type": "grid",
+                        "sort": {
+                          "field": "enroll_time",
+                          "direction": "desc"
+                        }
+                      },
+                      {
+                        "key": "checkin_board",
+                        "title": "签到状态看板",
+                        "type": "kanban",
+                        "field": "checkin_status"
+                      },
+                      {
+                        "key": "pending_checkin",
+                        "title": "未签到报名",
+                        "type": "grid",
+                        "filters": [
+                          {
+                            "field": "checkin_status",
+                            "operator": "eq",
+                            "value": "未签到"
+                          }
+                        ],
+                        "sort": {
+                          "field": "enroll_time",
+                          "direction": "desc"
+                        }
+                      }
+                    ],
+                    "records": [
+                      {
+                        "key": "en01",
+                        "values": {
+                          "enroll_key": "E1001-TR001",
+                          "enroll_time": "2025-03-05 10:12",
+                          "checkin_status": "已签到",
+                          "enroll_remark": "场次已结束，按期签到"
+                        }
+                      },
+                      {
+                        "key": "en02",
+                        "values": {
+                          "enroll_key": "E1003-TR001",
+                          "enroll_time": "2025-03-05 10:20",
+                          "checkin_status": "已签到",
+                          "enroll_remark": "场次已结束，按期签到"
+                        }
+                      },
+                      {
+                        "key": "en03",
+                        "values": {
+                          "enroll_key": "E1005-TR001",
+                          "enroll_time": "2025-03-06 09:05",
+                          "checkin_status": "缺席",
+                          "enroll_remark": "未请假缺席，需安排补训"
+                        }
+                      },
+                      {
+                        "key": "en04",
+                        "values": {
+                          "enroll_key": "E1002-TR002",
+                          "enroll_time": "2025-03-12 15:30",
+                          "checkin_status": "已签到",
+                          "enroll_remark": ""
+                        }
+                      },
+                      {
+                        "key": "en05",
+                        "values": {
+                          "enroll_key": "E1001-TR002",
+                          "enroll_time": "2025-03-13 08:45",
+                          "checkin_status": "迟到",
+                          "enroll_remark": "迟到 20 分钟"
+                        }
+                      },
+                      {
+                        "key": "en06",
+                        "values": {
+                          "enroll_key": "E1003-TR003",
+                          "enroll_time": "2025-03-26 11:00",
+                          "checkin_status": "未签到",
+                          "enroll_remark": "场次未开始"
+                        }
+                      },
+                      {
+                        "key": "en07",
+                        "values": {
+                          "enroll_key": "E1004-TR003",
+                          "enroll_time": "2025-03-26 16:20",
+                          "checkin_status": "未签到",
+                          "enroll_remark": "场次未开始"
+                        }
+                      },
+                      {
+                        "key": "en08",
+                        "values": {
+                          "enroll_key": "E1006-TR004",
+                          "enroll_time": "2025-04-03 09:40",
+                          "checkin_status": "未签到",
+                          "enroll_remark": "已发送线上会议链接"
+                        }
+                      },
+                      {
+                        "key": "en09",
+                        "values": {
+                          "enroll_key": "E1007-TR004",
+                          "enroll_time": "2025-04-03 10:05",
+                          "checkin_status": "未签到",
+                          "enroll_remark": "人力资源部内部旁听"
+                        }
+                      },
+                      {
+                        "key": "en10",
+                        "values": {
+                          "enroll_key": "E1008-TR005",
+                          "enroll_time": "2025-04-20 14:10",
+                          "checkin_status": "请假",
+                          "enroll_remark": "与月结工作冲突，已请假"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "id": "call_00_SCMaLJVNtp3FicsWqFOr0202",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_SCMaLJVNtp3FicsWqFOr0202",
+              "type": "function",
+              "function": {
+                "name": "submit_application_plan",
+                "arguments": "{\"submission\": \"part\", \"tables\": [{\"key\": \"enrollments\", \"title\": \"报名记录\", \"description\": \"员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名\", \"fields\": [{\"key\": \"enroll_key\", \"title\": \"报名唯一键\", \"type\": \"SingleLineText\", \"description\": \"取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名\", \"unique\": true}, {\"key\": \"enroll_time\", \"title\": \"报名时间\", \"type\": \"DateTime\", \"description\": \"提交报名的具体时间\"}, {\"key\": \"checkin_status\", \"title\": \"签到状态\", \"type\": \"SingleSelect\", \"description\": \"本人本场次的签到结果\", \"choices\": [\"未签到\", \"已签到\", \"迟到\", \"请假\", \"缺席\"], \"default_value\": \"未签到\"}, {\"key\": \"enroll_remark\", \"title\": \"备注\", \"type\": \"LongText\", \"description\": \"请假原因、补签说明等补充信息\"}, {\"key\": \"session_name_lookup\", \"title\": \"所属场次名称\", \"type\": \"Lookup\", \"description\": \"从关联的培训场次带出场次名称，便于列表直接查看与按场次统计\", \"relation\": \"rel_enroll_session\", \"sourceField\": \"session_name\"}, {\"key\": \"employee_dept_lookup\", \"title\": \"报名员工部门\", \"type\": \"Lookup\", \"description\": \"从关联员工带出部门，用于按部门统计报名人数\", \"relation\": \"rel_enroll_employee\", \"sourceField\": \"department\"}], \"views\": [{\"key\": \"all_enrollments\", \"title\": \"全部报名记录\", \"type\": \"grid\", \"sort\": {\"field\": \"enroll_time\", \"direction\": \"desc\"}}, {\"key\": \"checkin_board\", \"title\": \"签到状态看板\", \"type\": \"kanban\", \"field\": \"checkin_status\"}, {\"key\": \"pending_checkin\", \"title\": \"未签到报名\", \"type\": \"grid\", \"filters\": [{\"field\": \"checkin_status\", \"operator\": \"eq\", \"value\": \"未签到\"}], \"sort\": {\"field\": \"enroll_time\", \"direction\": \"desc\"}}], \"records\": [{\"key\": \"en01\", \"values\": {\"enroll_key\": \"E1001-TR001\", \"enroll_time\": \"2025-03-05 10:12\", \"checkin_status\": \"已签到\", \"enroll_remark\": \"场次已结束，按期签到\"}}, {\"key\": \"en02\", \"values\": {\"enroll_key\": \"E1003-TR001\", \"enroll_time\": \"2025-03-05 10:20\", \"checkin_status\": \"已签到\", \"enroll_remark\": \"场次已结束，按期签到\"}}, {\"key\": \"en03\", \"values\": {\"enroll_key\": \"E1005-TR001\", \"enroll_time\": \"2025-03-06 09:05\", \"checkin_status\": \"缺席\", \"enroll_remark\": \"未请假缺席，需安排补训\"}}, {\"key\": \"en04\", \"values\": {\"enroll_key\": \"E1002-TR002\", \"enroll_time\": \"2025-03-12 15:30\", \"checkin_status\": \"已签到\", \"enroll_remark\": \"\"}}, {\"key\": \"en05\", \"values\": {\"enroll_key\": \"E1001-TR002\", \"enroll_time\": \"2025-03-13 08:45\", \"checkin_status\": \"迟到\", \"enroll_remark\": \"迟到 20 分钟\"}}, {\"key\": \"en06\", \"values\": {\"enroll_key\": \"E1003-TR003\", \"enroll_time\": \"2025-03-26 11:00\", \"checkin_status\": \"未签到\", \"enroll_remark\": \"场次未开始\"}}, {\"key\": \"en07\", \"values\": {\"enroll_key\": \"E1004-TR003\", \"enroll_time\": \"2025-03-26 16:20\", \"checkin_status\": \"未签到\", \"enroll_remark\": \"场次未开始\"}}, {\"key\": \"en08\", \"values\": {\"enroll_key\": \"E1006-TR004\", \"enroll_time\": \"2025-04-03 09:40\", \"checkin_status\": \"未签到\", \"enroll_remark\": \"已发送线上会议链接\"}}, {\"key\": \"en09\", \"values\": {\"enroll_key\": \"E1007-TR004\", \"enroll_time\": \"2025-04-03 10:05\", \"checkin_status\": \"未签到\", \"enroll_remark\": \"人力资源部内部旁听\"}}, {\"key\": \"en10\", \"values\": {\"enroll_key\": \"E1008-TR005\", \"enroll_time\": \"2025-04-20 14:10\", \"checkin_status\": \"请假\", \"enroll_remark\": \"与月结工作冲突，已请假\"}}]}]}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:22:51.010Z",
+          "id": "call_00_SCMaLJVNtp3FicsWqFOr0202",
+          "name": "submit_application_plan",
+          "args": {
+            "submission": "part",
+            "tables": [
+              {
+                "key": "enrollments",
+                "title": "报名记录",
+                "description": "员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名",
+                "fields": [
+                  {
+                    "key": "enroll_key",
+                    "title": "报名唯一键",
+                    "type": "SingleLineText",
+                    "description": "取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名",
+                    "unique": true
+                  },
+                  {
+                    "key": "enroll_time",
+                    "title": "报名时间",
+                    "type": "DateTime",
+                    "description": "提交报名的具体时间"
+                  },
+                  {
+                    "key": "checkin_status",
+                    "title": "签到状态",
+                    "type": "SingleSelect",
+                    "description": "本人本场次的签到结果",
+                    "choices": [
+                      "未签到",
+                      "已签到",
+                      "迟到",
+                      "请假",
+                      "缺席"
+                    ],
+                    "default_value": "未签到"
+                  },
+                  {
+                    "key": "enroll_remark",
+                    "title": "备注",
+                    "type": "LongText",
+                    "description": "请假原因、补签说明等补充信息"
+                  },
+                  {
+                    "key": "session_name_lookup",
+                    "title": "所属场次名称",
+                    "type": "Lookup",
+                    "description": "从关联的培训场次带出场次名称，便于列表直接查看与按场次统计",
+                    "relation": "rel_enroll_session",
+                    "sourceField": "session_name"
+                  },
+                  {
+                    "key": "employee_dept_lookup",
+                    "title": "报名员工部门",
+                    "type": "Lookup",
+                    "description": "从关联员工带出部门，用于按部门统计报名人数",
+                    "relation": "rel_enroll_employee",
+                    "sourceField": "department"
+                  }
+                ],
+                "views": [
+                  {
+                    "key": "all_enrollments",
+                    "title": "全部报名记录",
+                    "type": "grid",
+                    "sort": {
+                      "field": "enroll_time",
+                      "direction": "desc"
+                    }
+                  },
+                  {
+                    "key": "checkin_board",
+                    "title": "签到状态看板",
+                    "type": "kanban",
+                    "field": "checkin_status"
+                  },
+                  {
+                    "key": "pending_checkin",
+                    "title": "未签到报名",
+                    "type": "grid",
+                    "filters": [
+                      {
+                        "field": "checkin_status",
+                        "operator": "eq",
+                        "value": "未签到"
+                      }
+                    ],
+                    "sort": {
+                      "field": "enroll_time",
+                      "direction": "desc"
+                    }
+                  }
+                ],
+                "records": [
+                  {
+                    "key": "en01",
+                    "values": {
+                      "enroll_key": "E1001-TR001",
+                      "enroll_time": "2025-03-05 10:12",
+                      "checkin_status": "已签到",
+                      "enroll_remark": "场次已结束，按期签到"
+                    }
+                  },
+                  {
+                    "key": "en02",
+                    "values": {
+                      "enroll_key": "E1003-TR001",
+                      "enroll_time": "2025-03-05 10:20",
+                      "checkin_status": "已签到",
+                      "enroll_remark": "场次已结束，按期签到"
+                    }
+                  },
+                  {
+                    "key": "en03",
+                    "values": {
+                      "enroll_key": "E1005-TR001",
+                      "enroll_time": "2025-03-06 09:05",
+                      "checkin_status": "缺席",
+                      "enroll_remark": "未请假缺席，需安排补训"
+                    }
+                  },
+                  {
+                    "key": "en04",
+                    "values": {
+                      "enroll_key": "E1002-TR002",
+                      "enroll_time": "2025-03-12 15:30",
+                      "checkin_status": "已签到",
+                      "enroll_remark": ""
+                    }
+                  },
+                  {
+                    "key": "en05",
+                    "values": {
+                      "enroll_key": "E1001-TR002",
+                      "enroll_time": "2025-03-13 08:45",
+                      "checkin_status": "迟到",
+                      "enroll_remark": "迟到 20 分钟"
+                    }
+                  },
+                  {
+                    "key": "en06",
+                    "values": {
+                      "enroll_key": "E1003-TR003",
+                      "enroll_time": "2025-03-26 11:00",
+                      "checkin_status": "未签到",
+                      "enroll_remark": "场次未开始"
+                    }
+                  },
+                  {
+                    "key": "en07",
+                    "values": {
+                      "enroll_key": "E1004-TR003",
+                      "enroll_time": "2025-03-26 16:20",
+                      "checkin_status": "未签到",
+                      "enroll_remark": "场次未开始"
+                    }
+                  },
+                  {
+                    "key": "en08",
+                    "values": {
+                      "enroll_key": "E1006-TR004",
+                      "enroll_time": "2025-04-03 09:40",
+                      "checkin_status": "未签到",
+                      "enroll_remark": "已发送线上会议链接"
+                    }
+                  },
+                  {
+                    "key": "en09",
+                    "values": {
+                      "enroll_key": "E1007-TR004",
+                      "enroll_time": "2025-04-03 10:05",
+                      "checkin_status": "未签到",
+                      "enroll_remark": "人力资源部内部旁听"
+                    }
+                  },
+                  {
+                    "key": "en10",
+                    "values": {
+                      "enroll_key": "E1008-TR005",
+                      "enroll_time": "2025-04-20 14:10",
+                      "checkin_status": "请假",
+                      "enroll_remark": "与月结工作冲突，已请假"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "source": "model",
+          "discoverySource": "protocol"
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:22:51.013Z",
+          "id": "call_00_SCMaLJVNtp3FicsWqFOr0202",
+          "name": "submit_application_plan",
+          "status": "ok",
+          "result": {
+            "status": "draft",
+            "sections": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables"
+            ],
+            "tables": [
+              "employees",
+              "training_sessions",
+              "enrollments"
+            ]
+          },
+          "ms": 1
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:51.015Z",
+          "step": 5
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:51.022Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 5,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:51.224Z",
+          "step": 5,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:54.283Z",
+          "step": 5,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 3267,
+          "usage": {
+            "input_tokens": 18459,
+            "output_tokens": 1056,
+            "total_tokens": 19515,
+            "input_token_details": {
+              "cache_read": 18304
+            },
+            "output_token_details": {
+              "reasoning": 276
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 36918,
+              "completion_tokens": 2112,
+              "total_tokens": 39030,
+              "prompt_tokens_details": {
+                "cached_tokens": 36608
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 552
+              },
+              "prompt_cache_hit_tokens": 36608,
+              "prompt_cache_miss_tokens": 310
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "submit_application_plan",
+              "args": {
+                "submission": "part",
+                "relations": [
+                  {
+                    "key": "rel_enroll_employee",
+                    "title": "报名所属员工",
+                    "from": "enrollments",
+                    "to": "employees",
+                    "type": "mo",
+                    "links": [
+                      {
+                        "from": "en01",
+                        "to": [
+                          "e01"
+                        ]
+                      },
+                      {
+                        "from": "en02",
+                        "to": [
+                          "e03"
+                        ]
+                      },
+                      {
+                        "from": "en03",
+                        "to": [
+                          "e05"
+                        ]
+                      },
+                      {
+                        "from": "en04",
+                        "to": [
+                          "e02"
+                        ]
+                      },
+                      {
+                        "from": "en05",
+                        "to": [
+                          "e01"
+                        ]
+                      },
+                      {
+                        "from": "en06",
+                        "to": [
+                          "e03"
+                        ]
+                      },
+                      {
+                        "from": "en07",
+                        "to": [
+                          "e04"
+                        ]
+                      },
+                      {
+                        "from": "en08",
+                        "to": [
+                          "e06"
+                        ]
+                      },
+                      {
+                        "from": "en09",
+                        "to": [
+                          "e07"
+                        ]
+                      },
+                      {
+                        "from": "en10",
+                        "to": [
+                          "e08"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "key": "rel_enroll_session",
+                    "title": "报名所属场次",
+                    "from": "enrollments",
+                    "to": "training_sessions",
+                    "type": "mo",
+                    "links": [
+                      {
+                        "from": "en01",
+                        "to": [
+                          "s01"
+                        ]
+                      },
+                      {
+                        "from": "en02",
+                        "to": [
+                          "s01"
+                        ]
+                      },
+                      {
+                        "from": "en03",
+                        "to": [
+                          "s01"
+                        ]
+                      },
+                      {
+                        "from": "en04",
+                        "to": [
+                          "s02"
+                        ]
+                      },
+                      {
+                        "from": "en05",
+                        "to": [
+                          "s02"
+                        ]
+                      },
+                      {
+                        "from": "en06",
+                        "to": [
+                          "s03"
+                        ]
+                      },
+                      {
+                        "from": "en07",
+                        "to": [
+                          "s03"
+                        ]
+                      },
+                      {
+                        "from": "en08",
+                        "to": [
+                          "s04"
+                        ]
+                      },
+                      {
+                        "from": "en09",
+                        "to": [
+                          "s04"
+                        ]
+                      },
+                      {
+                        "from": "en10",
+                        "to": [
+                          "s05"
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "dashboards": [
+                  {
+                    "key": "db_training",
+                    "title": "培训报名统计",
+                    "description": "汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进",
+                    "widgets": [
+                      {
+                        "key": "w_total_enroll",
+                        "title": "报名总数",
+                        "type": "metric",
+                        "table": "enrollments",
+                        "aggregate": "count"
+                      },
+                      {
+                        "key": "w_employee_total",
+                        "title": "员工总数",
+                        "type": "metric",
+                        "table": "employees",
+                        "aggregate": "count"
+                      },
+                      {
+                        "key": "w_open_sessions",
+                        "title": "报名中场次数",
+                        "type": "metric",
+                        "table": "training_sessions",
+                        "aggregate": "count",
+                        "view": "open_sessions"
+                      },
+                      {
+                        "key": "w_checkin_dist",
+                        "title": "签到状态分布",
+                        "type": "donut",
+                        "table": "enrollments",
+                        "group": "checkin_status",
+                        "aggregate": "count"
+                      },
+                      {
+                        "key": "w_session_enroll",
+                        "title": "各场次报名人数",
+                        "type": "bar",
+                        "table": "enrollments",
+                        "group": "session_name_lookup",
+                        "aggregate": "count"
+                      },
+                      {
+                        "key": "w_dept_enroll",
+                        "title": "各部门报名人数",
+                        "type": "bar",
+                        "table": "enrollments",
+                        "group": "employee_dept_lookup",
+                        "aggregate": "count"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "id": "call_00_1GCEhJojalQcujS4iJVz8914",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_1GCEhJojalQcujS4iJVz8914",
+              "type": "function",
+              "function": {
+                "name": "submit_application_plan",
+                "arguments": "{\"submission\": \"part\", \"relations\": [{\"key\": \"rel_enroll_employee\", \"title\": \"报名所属员工\", \"from\": \"enrollments\", \"to\": \"employees\", \"type\": \"mo\", \"links\": [{\"from\": \"en01\", \"to\": [\"e01\"]}, {\"from\": \"en02\", \"to\": [\"e03\"]}, {\"from\": \"en03\", \"to\": [\"e05\"]}, {\"from\": \"en04\", \"to\": [\"e02\"]}, {\"from\": \"en05\", \"to\": [\"e01\"]}, {\"from\": \"en06\", \"to\": [\"e03\"]}, {\"from\": \"en07\", \"to\": [\"e04\"]}, {\"from\": \"en08\", \"to\": [\"e06\"]}, {\"from\": \"en09\", \"to\": [\"e07\"]}, {\"from\": \"en10\", \"to\": [\"e08\"]}]}, {\"key\": \"rel_enroll_session\", \"title\": \"报名所属场次\", \"from\": \"enrollments\", \"to\": \"training_sessions\", \"type\": \"mo\", \"links\": [{\"from\": \"en01\", \"to\": [\"s01\"]}, {\"from\": \"en02\", \"to\": [\"s01\"]}, {\"from\": \"en03\", \"to\": [\"s01\"]}, {\"from\": \"en04\", \"to\": [\"s02\"]}, {\"from\": \"en05\", \"to\": [\"s02\"]}, {\"from\": \"en06\", \"to\": [\"s03\"]}, {\"from\": \"en07\", \"to\": [\"s03\"]}, {\"from\": \"en08\", \"to\": [\"s04\"]}, {\"from\": \"en09\", \"to\": [\"s04\"]}, {\"from\": \"en10\", \"to\": [\"s05\"]}]}], \"dashboards\": [{\"key\": \"db_training\", \"title\": \"培训报名统计\", \"description\": \"汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进\", \"widgets\": [{\"key\": \"w_total_enroll\", \"title\": \"报名总数\", \"type\": \"metric\", \"table\": \"enrollments\", \"aggregate\": \"count\"}, {\"key\": \"w_employee_total\", \"title\": \"员工总数\", \"type\": \"metric\", \"table\": \"employees\", \"aggregate\": \"count\"}, {\"key\": \"w_open_sessions\", \"title\": \"报名中场次数\", \"type\": \"metric\", \"table\": \"training_sessions\", \"aggregate\": \"count\", \"view\": \"open_sessions\"}, {\"key\": \"w_checkin_dist\", \"title\": \"签到状态分布\", \"type\": \"donut\", \"table\": \"enrollments\", \"group\": \"checkin_status\", \"aggregate\": \"count\"}, {\"key\": \"w_session_enroll\", \"title\": \"各场次报名人数\", \"type\": \"bar\", \"table\": \"enrollments\", \"group\": \"session_name_lookup\", \"aggregate\": \"count\"}, {\"key\": \"w_dept_enroll\", \"title\": \"各部门报名人数\", \"type\": \"bar\", \"table\": \"enrollments\", \"group\": \"employee_dept_lookup\", \"aggregate\": \"count\"}]}]}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:22:54.290Z",
+          "id": "call_00_1GCEhJojalQcujS4iJVz8914",
+          "name": "submit_application_plan",
+          "args": {
+            "submission": "part",
+            "relations": [
+              {
+                "key": "rel_enroll_employee",
+                "title": "报名所属员工",
+                "from": "enrollments",
+                "to": "employees",
+                "type": "mo",
+                "links": [
+                  {
+                    "from": "en01",
+                    "to": [
+                      "e01"
+                    ]
+                  },
+                  {
+                    "from": "en02",
+                    "to": [
+                      "e03"
+                    ]
+                  },
+                  {
+                    "from": "en03",
+                    "to": [
+                      "e05"
+                    ]
+                  },
+                  {
+                    "from": "en04",
+                    "to": [
+                      "e02"
+                    ]
+                  },
+                  {
+                    "from": "en05",
+                    "to": [
+                      "e01"
+                    ]
+                  },
+                  {
+                    "from": "en06",
+                    "to": [
+                      "e03"
+                    ]
+                  },
+                  {
+                    "from": "en07",
+                    "to": [
+                      "e04"
+                    ]
+                  },
+                  {
+                    "from": "en08",
+                    "to": [
+                      "e06"
+                    ]
+                  },
+                  {
+                    "from": "en09",
+                    "to": [
+                      "e07"
+                    ]
+                  },
+                  {
+                    "from": "en10",
+                    "to": [
+                      "e08"
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "rel_enroll_session",
+                "title": "报名所属场次",
+                "from": "enrollments",
+                "to": "training_sessions",
+                "type": "mo",
+                "links": [
+                  {
+                    "from": "en01",
+                    "to": [
+                      "s01"
+                    ]
+                  },
+                  {
+                    "from": "en02",
+                    "to": [
+                      "s01"
+                    ]
+                  },
+                  {
+                    "from": "en03",
+                    "to": [
+                      "s01"
+                    ]
+                  },
+                  {
+                    "from": "en04",
+                    "to": [
+                      "s02"
+                    ]
+                  },
+                  {
+                    "from": "en05",
+                    "to": [
+                      "s02"
+                    ]
+                  },
+                  {
+                    "from": "en06",
+                    "to": [
+                      "s03"
+                    ]
+                  },
+                  {
+                    "from": "en07",
+                    "to": [
+                      "s03"
+                    ]
+                  },
+                  {
+                    "from": "en08",
+                    "to": [
+                      "s04"
+                    ]
+                  },
+                  {
+                    "from": "en09",
+                    "to": [
+                      "s04"
+                    ]
+                  },
+                  {
+                    "from": "en10",
+                    "to": [
+                      "s05"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "dashboards": [
+              {
+                "key": "db_training",
+                "title": "培训报名统计",
+                "description": "汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进",
+                "widgets": [
+                  {
+                    "key": "w_total_enroll",
+                    "title": "报名总数",
+                    "type": "metric",
+                    "table": "enrollments",
+                    "aggregate": "count"
+                  },
+                  {
+                    "key": "w_employee_total",
+                    "title": "员工总数",
+                    "type": "metric",
+                    "table": "employees",
+                    "aggregate": "count"
+                  },
+                  {
+                    "key": "w_open_sessions",
+                    "title": "报名中场次数",
+                    "type": "metric",
+                    "table": "training_sessions",
+                    "aggregate": "count",
+                    "view": "open_sessions"
+                  },
+                  {
+                    "key": "w_checkin_dist",
+                    "title": "签到状态分布",
+                    "type": "donut",
+                    "table": "enrollments",
+                    "group": "checkin_status",
+                    "aggregate": "count"
+                  },
+                  {
+                    "key": "w_session_enroll",
+                    "title": "各场次报名人数",
+                    "type": "bar",
+                    "table": "enrollments",
+                    "group": "session_name_lookup",
+                    "aggregate": "count"
+                  },
+                  {
+                    "key": "w_dept_enroll",
+                    "title": "各部门报名人数",
+                    "type": "bar",
+                    "table": "enrollments",
+                    "group": "employee_dept_lookup",
+                    "aggregate": "count"
+                  }
+                ]
+              }
+            ]
+          },
+          "source": "model",
+          "discoverySource": "protocol"
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:22:54.292Z",
+          "id": "call_00_1GCEhJojalQcujS4iJVz8914",
+          "name": "submit_application_plan",
+          "status": "ok",
+          "result": {
+            "status": "draft",
+            "sections": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables",
+              "relations",
+              "dashboards"
+            ],
+            "tables": [
+              "employees",
+              "training_sessions",
+              "enrollments"
+            ]
+          },
+          "ms": 1
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:54.295Z",
+          "step": 6
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:54.299Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 6,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:54.457Z",
+          "step": 6,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:54.794Z",
+          "step": 6,
+          "status": "ok",
+          "finishReason": "tool_calls",
+          "ms": 499,
+          "usage": {
+            "input_tokens": 19575,
+            "output_tokens": 43,
+            "total_tokens": 19618,
+            "input_token_details": {
+              "cache_read": 19328
+            },
+            "output_token_details": {
+              "reasoning": 0
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 39150,
+              "completion_tokens": 86,
+              "total_tokens": 39236,
+              "prompt_tokens_details": {
+                "cached_tokens": 38656
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 38656,
+              "prompt_cache_miss_tokens": 494
+            }
+          },
+          "content": "",
+          "toolCalls": [
+            {
+              "name": "submit_application_plan",
+              "args": {
+                "submission": "finish"
+              },
+              "id": "call_00_ET_dgXZUsA9Xg6685BQkYus6565",
+              "type": "tool_call"
+            }
+          ],
+          "providerToolCalls": [
+            {
+              "index": 0,
+              "id": "call_00_ET_dgXZUsA9Xg6685BQkYus6565",
+              "type": "function",
+              "function": {
+                "name": "submit_application_plan",
+                "arguments": "{\"submission\": \"finish\"}"
+              }
+            }
+          ],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "tool_start",
+          "at": "2026-12-07T02:22:54.797Z",
+          "id": "call_00_ET_dgXZUsA9Xg6685BQkYus6565",
+          "name": "submit_application_plan",
+          "args": {
+            "submission": "finish"
+          },
+          "source": "model",
+          "discoverySource": "protocol"
+        },
+        {
+          "type": "plan_proposed",
+          "at": "2026-12-07T02:22:54.826Z",
+          "item": {
+            "id": "e92727dc-8ca9-4af5-a20d-4727d98b99df",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "signature": "5a2dcb2e00f750627d8c27d2c81eb72c5f5804a2ed3a1430bf962c2411607a36",
+            "sessionId": "0e214909-8fd5-43d8-b851-51c6e14fa1a7",
+            "runId": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+            "plan": {
+              "name": "内部培训-30576f-S06",
+              "description": "面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。",
+              "goals": [
+                "维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体",
+                "维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）",
+                "按场次登记员工报名，单条报名记录独立记录报名时间与签到状态",
+                "支持一名员工报名多场、一场有多名员工的多对多报名关系",
+                "通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名",
+                "提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进",
+                "提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计"
+              ],
+              "assumptions": [
+                "「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名",
+                "签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表",
+                "员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次",
+                "员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示",
+                "模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员",
+                "暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展"
+              ],
+              "generateSamples": true,
+              "tables": [
+                {
+                  "key": "employees",
+                  "title": "员工",
+                  "description": "内部培训的报名主体，维护员工基础档案与在职状态",
+                  "fields": [
+                    {
+                      "key": "employee_name",
+                      "title": "员工姓名",
+                      "type": "SingleLineText",
+                      "description": "员工真实姓名，作为主显示字段"
+                    },
+                    {
+                      "key": "employee_no",
+                      "title": "工号",
+                      "type": "SingleLineText",
+                      "description": "员工唯一工号，用于生成报名唯一键",
+                      "unique": true
+                    },
+                    {
+                      "key": "department",
+                      "title": "部门",
+                      "type": "SingleSelect",
+                      "description": "所属部门",
+                      "choices": [
+                        "销售部",
+                        "产品部",
+                        "技术部",
+                        "人力资源部",
+                        "财务部"
+                      ]
+                    },
+                    {
+                      "key": "email",
+                      "title": "邮箱",
+                      "type": "Email",
+                      "description": "企业邮箱，用于培训通知"
+                    },
+                    {
+                      "key": "phone",
+                      "title": "联系电话",
+                      "type": "PhoneNumber",
+                      "description": "联系电话"
+                    },
+                    {
+                      "key": "employment_status",
+                      "title": "在职状态",
+                      "type": "SingleSelect",
+                      "description": "员工当前在职状态",
+                      "choices": [
+                        "在职",
+                        "试用期",
+                        "离职"
+                      ],
+                      "default_value": "在职"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_employees",
+                      "title": "全部员工",
+                      "type": "grid"
+                    },
+                    {
+                      "key": "active_employees",
+                      "title": "在职员工",
+                      "type": "grid",
+                      "sort": {
+                        "field": "employee_no",
+                        "direction": "asc"
+                      },
+                      "filters": [
+                        {
+                          "field": "employment_status",
+                          "operator": "eq",
+                          "value": "在职"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "employees_by_dept",
+                      "title": "按部门看员工",
+                      "type": "kanban",
+                      "field": "department"
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "e01",
+                      "values": {
+                        "employee_name": "张一鸣",
+                        "employee_no": "E1001",
+                        "department": "销售部",
+                        "email": "zhang.yiming@example.com",
+                        "phone": "+1-202-555-0101",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e02",
+                      "values": {
+                        "employee_name": "李思远",
+                        "employee_no": "E1002",
+                        "department": "销售部",
+                        "email": "li.siyuan@example.com",
+                        "phone": "+1-202-555-0102",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e03",
+                      "values": {
+                        "employee_name": "王雨桐",
+                        "employee_no": "E1003",
+                        "department": "产品部",
+                        "email": "wang.yutong@example.com",
+                        "phone": "+1-202-555-0103",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e04",
+                      "values": {
+                        "employee_name": "赵嘉伦",
+                        "employee_no": "E1004",
+                        "department": "产品部",
+                        "email": "zhao.jialun@example.com",
+                        "phone": "+1-202-555-0104",
+                        "employment_status": "试用期"
+                      }
+                    },
+                    {
+                      "key": "e05",
+                      "values": {
+                        "employee_name": "陈明轩",
+                        "employee_no": "E1005",
+                        "department": "技术部",
+                        "email": "chen.mingxuan@example.com",
+                        "phone": "+1-202-555-0105",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e06",
+                      "values": {
+                        "employee_name": "周雅欣",
+                        "employee_no": "E1006",
+                        "department": "技术部",
+                        "email": "zhou.yaxin@example.com",
+                        "phone": "+1-202-555-0106",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e07",
+                      "values": {
+                        "employee_name": "孙浩然",
+                        "employee_no": "E1007",
+                        "department": "人力资源部",
+                        "email": "sun.haoran@example.com",
+                        "phone": "+1-202-555-0107",
+                        "employment_status": "在职"
+                      }
+                    },
+                    {
+                      "key": "e08",
+                      "values": {
+                        "employee_name": "吴晓菲",
+                        "employee_no": "E1008",
+                        "department": "财务部",
+                        "email": "wu.xiaofei@example.com",
+                        "phone": "+1-202-555-0108",
+                        "employment_status": "在职"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "training_sessions",
+                  "title": "培训场次",
+                  "description": "每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量",
+                  "fields": [
+                    {
+                      "key": "session_name",
+                      "title": "场次名称",
+                      "type": "SingleLineText",
+                      "description": "场次名称，作为主显示字段"
+                    },
+                    {
+                      "key": "session_no",
+                      "title": "场次编号",
+                      "type": "SingleLineText",
+                      "description": "场次唯一编号，用于生成报名唯一键",
+                      "unique": true
+                    },
+                    {
+                      "key": "course_category",
+                      "title": "课程分类",
+                      "type": "SingleSelect",
+                      "description": "培训课程类别",
+                      "choices": [
+                        "合规培训",
+                        "销售技能",
+                        "产品管理",
+                        "管理能力",
+                        "技术分享"
+                      ]
+                    },
+                    {
+                      "key": "trainer",
+                      "title": "讲师",
+                      "type": "SingleLineText",
+                      "description": "授课讲师姓名"
+                    },
+                    {
+                      "key": "start_time",
+                      "title": "开始时间",
+                      "type": "DateTime",
+                      "description": "场次开始时间"
+                    },
+                    {
+                      "key": "end_time",
+                      "title": "结束时间",
+                      "type": "DateTime",
+                      "description": "场次结束时间"
+                    },
+                    {
+                      "key": "location",
+                      "title": "培训地点",
+                      "type": "SingleLineText",
+                      "description": "教室或线上会议地址"
+                    },
+                    {
+                      "key": "capacity",
+                      "title": "容量",
+                      "type": "Number",
+                      "description": "本场次可容纳报名人数"
+                    },
+                    {
+                      "key": "session_status",
+                      "title": "场次状态",
+                      "type": "SingleSelect",
+                      "description": "场次当前状态",
+                      "choices": [
+                        "报名中",
+                        "已满",
+                        "已结束",
+                        "已取消"
+                      ],
+                      "default_value": "报名中"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_sessions",
+                      "title": "全部场次",
+                      "type": "grid"
+                    },
+                    {
+                      "key": "open_sessions",
+                      "title": "报名中的场次",
+                      "type": "grid",
+                      "sort": {
+                        "field": "start_time",
+                        "direction": "asc"
+                      },
+                      "filters": [
+                        {
+                          "field": "session_status",
+                          "operator": "eq",
+                          "value": "报名中"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "training_calendar",
+                      "title": "培训日历",
+                      "type": "calendar",
+                      "field": "start_time"
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "s01",
+                      "values": {
+                        "session_name": "新员工合规培训-第1期",
+                        "session_no": "TR001",
+                        "course_category": "合规培训",
+                        "trainer": "孙浩然",
+                        "start_time": "2025-03-10 09:00",
+                        "end_time": "2025-03-10 11:00",
+                        "location": "A座301会议室",
+                        "capacity": 30,
+                        "session_status": "已结束"
+                      }
+                    },
+                    {
+                      "key": "s02",
+                      "values": {
+                        "session_name": "销售谈判技巧-第2期",
+                        "session_no": "TR002",
+                        "course_category": "销售技能",
+                        "trainer": "刘峰",
+                        "start_time": "2025-03-18 14:00",
+                        "end_time": "2025-03-18 17:00",
+                        "location": "B座201培训室",
+                        "capacity": 20,
+                        "session_status": "已结束"
+                      }
+                    },
+                    {
+                      "key": "s03",
+                      "values": {
+                        "session_name": "产品需求评审方法",
+                        "session_no": "TR003",
+                        "course_category": "产品管理",
+                        "trainer": "王雨桐",
+                        "start_time": "2025-04-02 10:00",
+                        "end_time": "2025-04-02 12:00",
+                        "location": "A座302会议室",
+                        "capacity": 25,
+                        "session_status": "报名中"
+                      }
+                    },
+                    {
+                      "key": "s04",
+                      "values": {
+                        "session_name": "数据安全与保密-第1期",
+                        "session_no": "TR004",
+                        "course_category": "合规培训",
+                        "trainer": "孙浩然",
+                        "start_time": "2025-04-15 09:30",
+                        "end_time": "2025-04-15 11:30",
+                        "location": "线上会议-会议号 8301",
+                        "capacity": 40,
+                        "session_status": "报名中"
+                      }
+                    },
+                    {
+                      "key": "s05",
+                      "values": {
+                        "session_name": "项目管理基础",
+                        "session_no": "TR005",
+                        "course_category": "管理能力",
+                        "trainer": "陈明轩",
+                        "start_time": "2025-05-08 09:00",
+                        "end_time": "2025-05-08 16:00",
+                        "location": "B座201培训室",
+                        "capacity": 30,
+                        "session_status": "报名中"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "key": "enrollments",
+                  "title": "报名记录",
+                  "description": "员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名",
+                  "fields": [
+                    {
+                      "key": "enroll_key",
+                      "title": "报名唯一键",
+                      "type": "SingleLineText",
+                      "description": "取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名",
+                      "unique": true
+                    },
+                    {
+                      "key": "enroll_time",
+                      "title": "报名时间",
+                      "type": "DateTime",
+                      "description": "提交报名的具体时间"
+                    },
+                    {
+                      "key": "checkin_status",
+                      "title": "签到状态",
+                      "type": "SingleSelect",
+                      "description": "本人本场次的签到结果",
+                      "choices": [
+                        "未签到",
+                        "已签到",
+                        "迟到",
+                        "请假",
+                        "缺席"
+                      ],
+                      "default_value": "未签到"
+                    },
+                    {
+                      "key": "enroll_remark",
+                      "title": "备注",
+                      "type": "LongText",
+                      "description": "请假原因、补签说明等补充信息"
+                    },
+                    {
+                      "key": "session_name_lookup",
+                      "title": "所属场次名称",
+                      "type": "Lookup",
+                      "description": "从关联的培训场次带出场次名称，便于列表直接查看与按场次统计",
+                      "relation": "rel_enroll_session",
+                      "sourceField": "session_name"
+                    },
+                    {
+                      "key": "employee_dept_lookup",
+                      "title": "报名员工部门",
+                      "type": "Lookup",
+                      "description": "从关联员工带出部门，用于按部门统计报名人数",
+                      "relation": "rel_enroll_employee",
+                      "sourceField": "department"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "all_enrollments",
+                      "title": "全部报名记录",
+                      "type": "grid",
+                      "sort": {
+                        "field": "enroll_time",
+                        "direction": "desc"
+                      }
+                    },
+                    {
+                      "key": "checkin_board",
+                      "title": "签到状态看板",
+                      "type": "kanban",
+                      "field": "checkin_status"
+                    },
+                    {
+                      "key": "pending_checkin",
+                      "title": "未签到报名",
+                      "type": "grid",
+                      "sort": {
+                        "field": "enroll_time",
+                        "direction": "desc"
+                      },
+                      "filters": [
+                        {
+                          "field": "checkin_status",
+                          "operator": "eq",
+                          "value": "未签到"
+                        }
+                      ]
+                    }
+                  ],
+                  "records": [
+                    {
+                      "key": "en01",
+                      "values": {
+                        "enroll_key": "E1001-TR001",
+                        "enroll_time": "2025-03-05 10:12",
+                        "checkin_status": "已签到",
+                        "enroll_remark": "场次已结束，按期签到"
+                      }
+                    },
+                    {
+                      "key": "en02",
+                      "values": {
+                        "enroll_key": "E1003-TR001",
+                        "enroll_time": "2025-03-05 10:20",
+                        "checkin_status": "已签到",
+                        "enroll_remark": "场次已结束，按期签到"
+                      }
+                    },
+                    {
+                      "key": "en03",
+                      "values": {
+                        "enroll_key": "E1005-TR001",
+                        "enroll_time": "2025-03-06 09:05",
+                        "checkin_status": "缺席",
+                        "enroll_remark": "未请假缺席，需安排补训"
+                      }
+                    },
+                    {
+                      "key": "en04",
+                      "values": {
+                        "enroll_key": "E1002-TR002",
+                        "enroll_time": "2025-03-12 15:30",
+                        "checkin_status": "已签到",
+                        "enroll_remark": ""
+                      }
+                    },
+                    {
+                      "key": "en05",
+                      "values": {
+                        "enroll_key": "E1001-TR002",
+                        "enroll_time": "2025-03-13 08:45",
+                        "checkin_status": "迟到",
+                        "enroll_remark": "迟到 20 分钟"
+                      }
+                    },
+                    {
+                      "key": "en06",
+                      "values": {
+                        "enroll_key": "E1003-TR003",
+                        "enroll_time": "2025-03-26 11:00",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "场次未开始"
+                      }
+                    },
+                    {
+                      "key": "en07",
+                      "values": {
+                        "enroll_key": "E1004-TR003",
+                        "enroll_time": "2025-03-26 16:20",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "场次未开始"
+                      }
+                    },
+                    {
+                      "key": "en08",
+                      "values": {
+                        "enroll_key": "E1006-TR004",
+                        "enroll_time": "2025-04-03 09:40",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "已发送线上会议链接"
+                      }
+                    },
+                    {
+                      "key": "en09",
+                      "values": {
+                        "enroll_key": "E1007-TR004",
+                        "enroll_time": "2025-04-03 10:05",
+                        "checkin_status": "未签到",
+                        "enroll_remark": "人力资源部内部旁听"
+                      }
+                    },
+                    {
+                      "key": "en10",
+                      "values": {
+                        "enroll_key": "E1008-TR005",
+                        "enroll_time": "2025-04-20 14:10",
+                        "checkin_status": "请假",
+                        "enroll_remark": "与月结工作冲突，已请假"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "key": "rel_enroll_employee",
+                  "title": "报名所属员工",
+                  "from": "enrollments",
+                  "to": "employees",
+                  "type": "mo",
+                  "links": [
+                    {
+                      "from": "en01",
+                      "to": [
+                        "e01"
+                      ]
+                    },
+                    {
+                      "from": "en02",
+                      "to": [
+                        "e03"
+                      ]
+                    },
+                    {
+                      "from": "en03",
+                      "to": [
+                        "e05"
+                      ]
+                    },
+                    {
+                      "from": "en04",
+                      "to": [
+                        "e02"
+                      ]
+                    },
+                    {
+                      "from": "en05",
+                      "to": [
+                        "e01"
+                      ]
+                    },
+                    {
+                      "from": "en06",
+                      "to": [
+                        "e03"
+                      ]
+                    },
+                    {
+                      "from": "en07",
+                      "to": [
+                        "e04"
+                      ]
+                    },
+                    {
+                      "from": "en08",
+                      "to": [
+                        "e06"
+                      ]
+                    },
+                    {
+                      "from": "en09",
+                      "to": [
+                        "e07"
+                      ]
+                    },
+                    {
+                      "from": "en10",
+                      "to": [
+                        "e08"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "rel_enroll_session",
+                  "title": "报名所属场次",
+                  "from": "enrollments",
+                  "to": "training_sessions",
+                  "type": "mo",
+                  "links": [
+                    {
+                      "from": "en01",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en02",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en03",
+                      "to": [
+                        "s01"
+                      ]
+                    },
+                    {
+                      "from": "en04",
+                      "to": [
+                        "s02"
+                      ]
+                    },
+                    {
+                      "from": "en05",
+                      "to": [
+                        "s02"
+                      ]
+                    },
+                    {
+                      "from": "en06",
+                      "to": [
+                        "s03"
+                      ]
+                    },
+                    {
+                      "from": "en07",
+                      "to": [
+                        "s03"
+                      ]
+                    },
+                    {
+                      "from": "en08",
+                      "to": [
+                        "s04"
+                      ]
+                    },
+                    {
+                      "from": "en09",
+                      "to": [
+                        "s04"
+                      ]
+                    },
+                    {
+                      "from": "en10",
+                      "to": [
+                        "s05"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "dashboards": [
+                {
+                  "key": "db_training",
+                  "title": "培训报名统计",
+                  "description": "汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进",
+                  "widgets": [
+                    {
+                      "key": "w_total_enroll",
+                      "title": "报名总数",
+                      "type": "metric",
+                      "table": "enrollments",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_employee_total",
+                      "title": "员工总数",
+                      "type": "metric",
+                      "table": "employees",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_open_sessions",
+                      "title": "报名中场次数",
+                      "type": "metric",
+                      "table": "training_sessions",
+                      "aggregate": "count",
+                      "view": "open_sessions"
+                    },
+                    {
+                      "key": "w_checkin_dist",
+                      "title": "签到状态分布",
+                      "type": "donut",
+                      "table": "enrollments",
+                      "group": "checkin_status",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_session_enroll",
+                      "title": "各场次报名人数",
+                      "type": "bar",
+                      "table": "enrollments",
+                      "group": "session_name_lookup",
+                      "aggregate": "count"
+                    },
+                    {
+                      "key": "w_dept_enroll",
+                      "title": "各部门报名人数",
+                      "type": "bar",
+                      "table": "enrollments",
+                      "group": "employee_dept_lookup",
+                      "aggregate": "count"
+                    }
+                  ]
+                }
+              ],
+              "changes": []
+            },
+            "counts": {
+              "tables": 3,
+              "fields": 23,
+              "records": 23,
+              "relations": 2,
+              "views": 9,
+              "dashboards": 1
+            },
+            "changed": [
+              "name",
+              "description",
+              "goals",
+              "assumptions",
+              "generateSamples",
+              "tables",
+              "relations",
+              "dashboards",
+              "changes"
+            ]
+          }
+        },
+        {
+          "type": "tool_end",
+          "at": "2026-12-07T02:22:54.829Z",
+          "id": "call_00_ET_dgXZUsA9Xg6685BQkYus6565",
+          "name": "submit_application_plan",
+          "status": "ok",
+          "result": {
+            "id": "e92727dc-8ca9-4af5-a20d-4727d98b99df",
+            "version": 1,
+            "workspaceId": "pilot-create",
+            "counts": {
+              "tables": 3,
+              "fields": 23,
+              "records": 23,
+              "relations": 2,
+              "views": 9,
+              "dashboards": 1
+            },
+            "status": "awaiting_confirmation"
+          },
+          "ms": 31
+        },
+        {
+          "type": "model_start",
+          "at": "2026-12-07T02:22:54.831Z",
+          "step": 7
+        },
+        {
+          "type": "model_request",
+          "at": "2026-12-07T02:22:54.834Z",
+          "count": 4,
+          "toolChoice": null,
+          "names": [
+            "listTools",
+            "callTool",
+            "submit_application_plan",
+            "submit_clarification"
+          ],
+          "fingerprint": "e195b5e696e7de2f117f4a68b5d0667921c96e1cac00fa6a2b9ef0d54e078058",
+          "match": true,
+          "missing": [],
+          "changed": [],
+          "unexpected": [],
+          "strategy": "discovery",
+          "mcpCount": 3,
+          "step": 7,
+          "providerStatus": null
+        },
+        {
+          "type": "model_response",
+          "at": "2026-12-07T02:22:55.051Z",
+          "step": 7,
+          "providerStatus": 200,
+          "count": 4
+        },
+        {
+          "type": "model_end",
+          "at": "2026-12-07T02:22:56.842Z",
+          "step": 7,
+          "status": "ok",
+          "finishReason": "stop",
+          "ms": 2011,
+          "usage": {
+            "input_tokens": 19707,
+            "output_tokens": 364,
+            "total_tokens": 20071,
+            "input_token_details": {
+              "cache_read": 19456
+            },
+            "output_token_details": {
+              "reasoning": 0
+            }
+          },
+          "responseMetadata": {
+            "model_provider": "openai",
+            "usage": {
+              "prompt_tokens": 39414,
+              "completion_tokens": 728,
+              "total_tokens": 40142,
+              "prompt_tokens_details": {
+                "cached_tokens": 38912
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 38912,
+              "prompt_cache_miss_tokens": 502
+            }
+          },
+          "content": "**结果**：方案已规划并提交，处于待确认状态（尚未创建任何资源）。\n\n**变更**：本次仅生成方案版本 v1，未写入业务资源。方案内容：\n- 应用：内部培训-30576f-S06（当前空间内无同名应用）\n- 数据表 3 张：员工（姓名、工号、部门、邮箱、电话、在职状态）、培训场次（场次名称、场次编号、课程分类、讲师、起止时间、地点、容量、场次状态）、报名记录（报名唯一键、报名时间、签到状态、备注、所属场次名称 Lookup、报名员工部门 Lookup）\n- 关联 2 条：报名记录→员工（多对一）、报名记录→培训场次（多对一），构成员工与场次的多对多报名关系\n- 视图 9 个：含签到状态看板、培训日历、报名中场次、未签到报名等\n- 仪表盘 1 个「培训报名统计」：报名总数、员工总数、报名中场次数、签到状态分布、各场次报名人数、各部门报名人数\n- 模拟数据 23 条（员工 8、场次 5、报名 10），报名记录与员工/场次均已配对\n\n**异常**：关键设计说明——「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」（工号-场次编号）单字段唯一约束实现，因为平台不支持跨字段组合唯一；该字段为必填且唯一，建议录入报名时按此规则生成。另外方案暂不含签到流水、考试成绩、权限控制等功能。请确认方案后我再执行创建。",
+          "toolCalls": [],
+          "invalidToolCalls": []
+        },
+        {
+          "type": "run_end",
+          "at": "2026-12-07T02:22:56.862Z",
+          "id": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+          "status": "completed",
+          "answer": "**结果**：方案已规划并提交，处于待确认状态（尚未创建任何资源）。\n\n**变更**：本次仅生成方案版本 v1，未写入业务资源。方案内容：\n- 应用：内部培训-30576f-S06（当前空间内无同名应用）\n- 数据表 3 张：员工（姓名、工号、部门、邮箱、电话、在职状态）、培训场次（场次名称、场次编号、课程分类、讲师、起止时间、地点、容量、场次状态）、报名记录（报名唯一键、报名时间、签到状态、备注、所属场次名称 Lookup、报名员工部门 Lookup）\n- 关联 2 条：报名记录→员工（多对一）、报名记录→培训场次（多对一），构成员工与场次的多对多报名关系\n- 视图 9 个：含签到状态看板、培训日历、报名中场次、未签到报名等\n- 仪表盘 1 个「培训报名统计」：报名总数、员工总数、报名中场次数、签到状态分布、各场次报名人数、各部门报名人数\n- 模拟数据 23 条（员工 8、场次 5、报名 10），报名记录与员工/场次均已配对\n\n**异常**：关键设计说明——「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」（工号-场次编号）单字段唯一约束实现，因为平台不支持跨字段组合唯一；该字段为必填且唯一，建议录入报名时按此规则生成。另外方案暂不含签到流水、考试成绩、权限控制等功能。请确认方案后我再执行创建。",
+          "modelCalls": 7,
+          "usage": {
+            "callsReported": 7,
+            "input": 100854,
+            "output": 8673,
+            "total": 109527,
+            "cacheRead": 99328
+          },
+          "clarifications": [],
+          "pendingConfirmations": [],
+          "elapsedMs": 35769
+        }
+      ],
+      "preReadbackText": "**结果**：方案已规划并提交，处于待确认状态（尚未创建任何资源）。\n\n**变更**：本次仅生成方案版本 v1，未写入业务资源。方案内容：\n- 应用：内部培训-30576f-S06（当前空间内无同名应用）\n- 数据表 3 张：员工（姓名、工号、部门、邮箱、电话、在职状态）、培训场次（场次名称、场次编号、课程分类、讲师、起止时间、地点、容量、场次状态）、报名记录（报名唯一键、报名时间、签到状态、备注、所属场次名称 Lookup、报名员工部门 Lookup）\n- 关联 2 条：报名记录→员工（多对一）、报名记录→培训场次（多对一），构成员工与场次的多对多报名关系\n- 视图 9 个：含签到状态看板、培训日历、报名中场次、未签到报名等\n- 仪表盘 1 个「培训报名统计」：报名总数、员工总数、报名中场次数、签到状态分布、各场次报名人数、各部门报名人数\n- 模拟数据 23 条（员工 8、场次 5、报名 10），报名记录与员工/场次均已配对\n\n**异常**：关键设计说明——「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」（工号-场次编号）单字段唯一约束实现，因为平台不支持跨字段组合唯一；该字段为必填且唯一，建议录入报名时按此规则生成。另外方案暂不含签到流水、考试成绩、权限控制等功能。请确认方案后我再执行创建。"
+    }
+  ],
+  "session": "0e214909-8fd5-43d8-b851-51c6e14fa1a7",
+  "currentPlan": {
+    "id": "e92727dc-8ca9-4af5-a20d-4727d98b99df",
+    "version": 1,
+    "workspaceId": "pilot-create",
+    "signature": "5a2dcb2e00f750627d8c27d2c81eb72c5f5804a2ed3a1430bf962c2411607a36",
+    "sessionId": "0e214909-8fd5-43d8-b851-51c6e14fa1a7",
+    "runId": "f20fe15b-ecda-4278-acc1-9c7df9519ed0",
+    "plan": {
+      "name": "内部培训-30576f-S06",
+      "description": "面向内部培训的报名与签到管理系统。以「员工—场次—报名记录」三层结构组织：员工与培训场次通过报名记录形成多对多关系，每一次报名单独登记报名时间和签到状态，并通过报名唯一键保证同一员工同一场次只有一条报名。",
+      "goals": [
+        "维护员工档案（姓名、工号、部门、联系方式、在职状态），作为报名主体",
+        "维护培训场次信息（场次名称、编号、课程分类、讲师、时间、地点、容量、状态）",
+        "按场次登记员工报名，单条报名记录独立记录报名时间与签到状态",
+        "支持一名员工报名多场、一场有多名员工的多对多报名关系",
+        "通过报名唯一键（工号-场次编号）约束同一员工同一场次仅一条报名",
+        "提供签到状态看板、培训日历、报名中/未签到等筛选视图便于日常跟进",
+        "提供报名总量、签到状态分布、各场次报名人数、各部门报名人数等统计"
+      ],
+      "assumptions": [
+        "「同一员工同一场只算一次报名」通过报名记录表的「报名唯一键」单字段唯一约束实现，取值规则为「员工工号-场次编号」（如 E1001-TR001）；NocoDB 不支持跨字段组合唯一约束，因此该唯一键为必填且唯一，配合「各场次报名人数」统计与员工/场次组合核对避免重复报名",
+        "签到状态使用单选字段（未签到/已签到/迟到/请假/缺席）登记，一名员工一场次对应一条状态，未额外拆分签到流水表",
+        "员工与场次为多对多关系，通过报名记录表承载；报名记录分别多对一关联员工与培训场次",
+        "员工、场次、报名记录各规划 8/5/10 条模拟数据，覆盖已结束与报名中的场次、多种签到状态，用于支撑仪表盘与视图展示",
+        "模拟数据中的姓名、工号、电话、邮箱均为示例数据（邮箱使用 example.com，电话使用 +1-202-555-01xx 段），不代表真实人员",
+        "暂不包含权限控制、培训费用、考试成绩、签到二维码等能力，后续可按需扩展"
+      ],
+      "generateSamples": true,
+      "tables": [
+        {
+          "key": "employees",
+          "title": "员工",
+          "description": "内部培训的报名主体，维护员工基础档案与在职状态",
+          "fields": [
+            {
+              "key": "employee_name",
+              "title": "员工姓名",
+              "type": "SingleLineText",
+              "description": "员工真实姓名，作为主显示字段"
+            },
+            {
+              "key": "employee_no",
+              "title": "工号",
+              "type": "SingleLineText",
+              "description": "员工唯一工号，用于生成报名唯一键",
+              "unique": true
+            },
+            {
+              "key": "department",
+              "title": "部门",
+              "type": "SingleSelect",
+              "description": "所属部门",
+              "choices": [
+                "销售部",
+                "产品部",
+                "技术部",
+                "人力资源部",
+                "财务部"
+              ]
+            },
+            {
+              "key": "email",
+              "title": "邮箱",
+              "type": "Email",
+              "description": "企业邮箱，用于培训通知"
+            },
+            {
+              "key": "phone",
+              "title": "联系电话",
+              "type": "PhoneNumber",
+              "description": "联系电话"
+            },
+            {
+              "key": "employment_status",
+              "title": "在职状态",
+              "type": "SingleSelect",
+              "description": "员工当前在职状态",
+              "choices": [
+                "在职",
+                "试用期",
+                "离职"
+              ],
+              "default_value": "在职"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_employees",
+              "title": "全部员工",
+              "type": "grid"
+            },
+            {
+              "key": "active_employees",
+              "title": "在职员工",
+              "type": "grid",
+              "sort": {
+                "field": "employee_no",
+                "direction": "asc"
+              },
+              "filters": [
+                {
+                  "field": "employment_status",
+                  "operator": "eq",
+                  "value": "在职"
+                }
+              ]
+            },
+            {
+              "key": "employees_by_dept",
+              "title": "按部门看员工",
+              "type": "kanban",
+              "field": "department"
+            }
+          ],
+          "records": [
+            {
+              "key": "e01",
+              "values": {
+                "employee_name": "张一鸣",
+                "employee_no": "E1001",
+                "department": "销售部",
+                "email": "zhang.yiming@example.com",
+                "phone": "+1-202-555-0101",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e02",
+              "values": {
+                "employee_name": "李思远",
+                "employee_no": "E1002",
+                "department": "销售部",
+                "email": "li.siyuan@example.com",
+                "phone": "+1-202-555-0102",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e03",
+              "values": {
+                "employee_name": "王雨桐",
+                "employee_no": "E1003",
+                "department": "产品部",
+                "email": "wang.yutong@example.com",
+                "phone": "+1-202-555-0103",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e04",
+              "values": {
+                "employee_name": "赵嘉伦",
+                "employee_no": "E1004",
+                "department": "产品部",
+                "email": "zhao.jialun@example.com",
+                "phone": "+1-202-555-0104",
+                "employment_status": "试用期"
+              }
+            },
+            {
+              "key": "e05",
+              "values": {
+                "employee_name": "陈明轩",
+                "employee_no": "E1005",
+                "department": "技术部",
+                "email": "chen.mingxuan@example.com",
+                "phone": "+1-202-555-0105",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e06",
+              "values": {
+                "employee_name": "周雅欣",
+                "employee_no": "E1006",
+                "department": "技术部",
+                "email": "zhou.yaxin@example.com",
+                "phone": "+1-202-555-0106",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e07",
+              "values": {
+                "employee_name": "孙浩然",
+                "employee_no": "E1007",
+                "department": "人力资源部",
+                "email": "sun.haoran@example.com",
+                "phone": "+1-202-555-0107",
+                "employment_status": "在职"
+              }
+            },
+            {
+              "key": "e08",
+              "values": {
+                "employee_name": "吴晓菲",
+                "employee_no": "E1008",
+                "department": "财务部",
+                "email": "wu.xiaofei@example.com",
+                "phone": "+1-202-555-0108",
+                "employment_status": "在职"
+              }
+            }
+          ]
+        },
+        {
+          "key": "training_sessions",
+          "title": "培训场次",
+          "description": "每一次培训开班的场次信息，含课程分类、讲师、时间地点与容量",
+          "fields": [
+            {
+              "key": "session_name",
+              "title": "场次名称",
+              "type": "SingleLineText",
+              "description": "场次名称，作为主显示字段"
+            },
+            {
+              "key": "session_no",
+              "title": "场次编号",
+              "type": "SingleLineText",
+              "description": "场次唯一编号，用于生成报名唯一键",
+              "unique": true
+            },
+            {
+              "key": "course_category",
+              "title": "课程分类",
+              "type": "SingleSelect",
+              "description": "培训课程类别",
+              "choices": [
+                "合规培训",
+                "销售技能",
+                "产品管理",
+                "管理能力",
+                "技术分享"
+              ]
+            },
+            {
+              "key": "trainer",
+              "title": "讲师",
+              "type": "SingleLineText",
+              "description": "授课讲师姓名"
+            },
+            {
+              "key": "start_time",
+              "title": "开始时间",
+              "type": "DateTime",
+              "description": "场次开始时间"
+            },
+            {
+              "key": "end_time",
+              "title": "结束时间",
+              "type": "DateTime",
+              "description": "场次结束时间"
+            },
+            {
+              "key": "location",
+              "title": "培训地点",
+              "type": "SingleLineText",
+              "description": "教室或线上会议地址"
+            },
+            {
+              "key": "capacity",
+              "title": "容量",
+              "type": "Number",
+              "description": "本场次可容纳报名人数"
+            },
+            {
+              "key": "session_status",
+              "title": "场次状态",
+              "type": "SingleSelect",
+              "description": "场次当前状态",
+              "choices": [
+                "报名中",
+                "已满",
+                "已结束",
+                "已取消"
+              ],
+              "default_value": "报名中"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_sessions",
+              "title": "全部场次",
+              "type": "grid"
+            },
+            {
+              "key": "open_sessions",
+              "title": "报名中的场次",
+              "type": "grid",
+              "sort": {
+                "field": "start_time",
+                "direction": "asc"
+              },
+              "filters": [
+                {
+                  "field": "session_status",
+                  "operator": "eq",
+                  "value": "报名中"
+                }
+              ]
+            },
+            {
+              "key": "training_calendar",
+              "title": "培训日历",
+              "type": "calendar",
+              "field": "start_time"
+            }
+          ],
+          "records": [
+            {
+              "key": "s01",
+              "values": {
+                "session_name": "新员工合规培训-第1期",
+                "session_no": "TR001",
+                "course_category": "合规培训",
+                "trainer": "孙浩然",
+                "start_time": "2025-03-10 09:00",
+                "end_time": "2025-03-10 11:00",
+                "location": "A座301会议室",
+                "capacity": 30,
+                "session_status": "已结束"
+              }
+            },
+            {
+              "key": "s02",
+              "values": {
+                "session_name": "销售谈判技巧-第2期",
+                "session_no": "TR002",
+                "course_category": "销售技能",
+                "trainer": "刘峰",
+                "start_time": "2025-03-18 14:00",
+                "end_time": "2025-03-18 17:00",
+                "location": "B座201培训室",
+                "capacity": 20,
+                "session_status": "已结束"
+              }
+            },
+            {
+              "key": "s03",
+              "values": {
+                "session_name": "产品需求评审方法",
+                "session_no": "TR003",
+                "course_category": "产品管理",
+                "trainer": "王雨桐",
+                "start_time": "2025-04-02 10:00",
+                "end_time": "2025-04-02 12:00",
+                "location": "A座302会议室",
+                "capacity": 25,
+                "session_status": "报名中"
+              }
+            },
+            {
+              "key": "s04",
+              "values": {
+                "session_name": "数据安全与保密-第1期",
+                "session_no": "TR004",
+                "course_category": "合规培训",
+                "trainer": "孙浩然",
+                "start_time": "2025-04-15 09:30",
+                "end_time": "2025-04-15 11:30",
+                "location": "线上会议-会议号 8301",
+                "capacity": 40,
+                "session_status": "报名中"
+              }
+            },
+            {
+              "key": "s05",
+              "values": {
+                "session_name": "项目管理基础",
+                "session_no": "TR005",
+                "course_category": "管理能力",
+                "trainer": "陈明轩",
+                "start_time": "2025-05-08 09:00",
+                "end_time": "2025-05-08 16:00",
+                "location": "B座201培训室",
+                "capacity": 30,
+                "session_status": "报名中"
+              }
+            }
+          ]
+        },
+        {
+          "key": "enrollments",
+          "title": "报名记录",
+          "description": "员工对培训场次的一次报名，独立登记报名时间与签到状态；同一员工同一场次仅保留一条报名",
+          "fields": [
+            {
+              "key": "enroll_key",
+              "title": "报名唯一键",
+              "type": "SingleLineText",
+              "description": "取值为「员工工号-场次编号」（如 E1001-TR001），唯一约束保证同一员工同一场次只有一条报名",
+              "unique": true
+            },
+            {
+              "key": "enroll_time",
+              "title": "报名时间",
+              "type": "DateTime",
+              "description": "提交报名的具体时间"
+            },
+            {
+              "key": "checkin_status",
+              "title": "签到状态",
+              "type": "SingleSelect",
+              "description": "本人本场次的签到结果",
+              "choices": [
+                "未签到",
+                "已签到",
+                "迟到",
+                "请假",
+                "缺席"
+              ],
+              "default_value": "未签到"
+            },
+            {
+              "key": "enroll_remark",
+              "title": "备注",
+              "type": "LongText",
+              "description": "请假原因、补签说明等补充信息"
+            },
+            {
+              "key": "session_name_lookup",
+              "title": "所属场次名称",
+              "type": "Lookup",
+              "description": "从关联的培训场次带出场次名称，便于列表直接查看与按场次统计",
+              "relation": "rel_enroll_session",
+              "sourceField": "session_name"
+            },
+            {
+              "key": "employee_dept_lookup",
+              "title": "报名员工部门",
+              "type": "Lookup",
+              "description": "从关联员工带出部门，用于按部门统计报名人数",
+              "relation": "rel_enroll_employee",
+              "sourceField": "department"
+            }
+          ],
+          "views": [
+            {
+              "key": "all_enrollments",
+              "title": "全部报名记录",
+              "type": "grid",
+              "sort": {
+                "field": "enroll_time",
+                "direction": "desc"
+              }
+            },
+            {
+              "key": "checkin_board",
+              "title": "签到状态看板",
+              "type": "kanban",
+              "field": "checkin_status"
+            },
+            {
+              "key": "pending_checkin",
+              "title": "未签到报名",
+              "type": "grid",
+              "sort": {
+                "field": "enroll_time",
+                "direction": "desc"
+              },
+              "filters": [
+                {
+                  "field": "checkin_status",
+                  "operator": "eq",
+                  "value": "未签到"
+                }
+              ]
+            }
+          ],
+          "records": [
+            {
+              "key": "en01",
+              "values": {
+                "enroll_key": "E1001-TR001",
+                "enroll_time": "2025-03-05 10:12",
+                "checkin_status": "已签到",
+                "enroll_remark": "场次已结束，按期签到"
+              }
+            },
+            {
+              "key": "en02",
+              "values": {
+                "enroll_key": "E1003-TR001",
+                "enroll_time": "2025-03-05 10:20",
+                "checkin_status": "已签到",
+                "enroll_remark": "场次已结束，按期签到"
+              }
+            },
+            {
+              "key": "en03",
+              "values": {
+                "enroll_key": "E1005-TR001",
+                "enroll_time": "2025-03-06 09:05",
+                "checkin_status": "缺席",
+                "enroll_remark": "未请假缺席，需安排补训"
+              }
+            },
+            {
+              "key": "en04",
+              "values": {
+                "enroll_key": "E1002-TR002",
+                "enroll_time": "2025-03-12 15:30",
+                "checkin_status": "已签到",
+                "enroll_remark": ""
+              }
+            },
+            {
+              "key": "en05",
+              "values": {
+                "enroll_key": "E1001-TR002",
+                "enroll_time": "2025-03-13 08:45",
+                "checkin_status": "迟到",
+                "enroll_remark": "迟到 20 分钟"
+              }
+            },
+            {
+              "key": "en06",
+              "values": {
+                "enroll_key": "E1003-TR003",
+                "enroll_time": "2025-03-26 11:00",
+                "checkin_status": "未签到",
+                "enroll_remark": "场次未开始"
+              }
+            },
+            {
+              "key": "en07",
+              "values": {
+                "enroll_key": "E1004-TR003",
+                "enroll_time": "2025-03-26 16:20",
+                "checkin_status": "未签到",
+                "enroll_remark": "场次未开始"
+              }
+            },
+            {
+              "key": "en08",
+              "values": {
+                "enroll_key": "E1006-TR004",
+                "enroll_time": "2025-04-03 09:40",
+                "checkin_status": "未签到",
+                "enroll_remark": "已发送线上会议链接"
+              }
+            },
+            {
+              "key": "en09",
+              "values": {
+                "enroll_key": "E1007-TR004",
+                "enroll_time": "2025-04-03 10:05",
+                "checkin_status": "未签到",
+                "enroll_remark": "人力资源部内部旁听"
+              }
+            },
+            {
+              "key": "en10",
+              "values": {
+                "enroll_key": "E1008-TR005",
+                "enroll_time": "2025-04-20 14:10",
+                "checkin_status": "请假",
+                "enroll_remark": "与月结工作冲突，已请假"
+              }
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "key": "rel_enroll_employee",
+          "title": "报名所属员工",
+          "from": "enrollments",
+          "to": "employees",
+          "type": "mo",
+          "links": [
+            {
+              "from": "en01",
+              "to": [
+                "e01"
+              ]
+            },
+            {
+              "from": "en02",
+              "to": [
+                "e03"
+              ]
+            },
+            {
+              "from": "en03",
+              "to": [
+                "e05"
+              ]
+            },
+            {
+              "from": "en04",
+              "to": [
+                "e02"
+              ]
+            },
+            {
+              "from": "en05",
+              "to": [
+                "e01"
+              ]
+            },
+            {
+              "from": "en06",
+              "to": [
+                "e03"
+              ]
+            },
+            {
+              "from": "en07",
+              "to": [
+                "e04"
+              ]
+            },
+            {
+              "from": "en08",
+              "to": [
+                "e06"
+              ]
+            },
+            {
+              "from": "en09",
+              "to": [
+                "e07"
+              ]
+            },
+            {
+              "from": "en10",
+              "to": [
+                "e08"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "rel_enroll_session",
+          "title": "报名所属场次",
+          "from": "enrollments",
+          "to": "training_sessions",
+          "type": "mo",
+          "links": [
+            {
+              "from": "en01",
+              "to": [
+                "s01"
+              ]
+            },
+            {
+              "from": "en02",
+              "to": [
+                "s01"
+              ]
+            },
+            {
+              "from": "en03",
+              "to": [
+                "s01"
+              ]
+            },
+            {
+              "from": "en04",
+              "to": [
+                "s02"
+              ]
+            },
+            {
+              "from": "en05",
+              "to": [
+                "s02"
+              ]
+            },
+            {
+              "from": "en06",
+              "to": [
+                "s03"
+              ]
+            },
+            {
+              "from": "en07",
+              "to": [
+                "s03"
+              ]
+            },
+            {
+              "from": "en08",
+              "to": [
+                "s04"
+              ]
+            },
+            {
+              "from": "en09",
+              "to": [
+                "s04"
+              ]
+            },
+            {
+              "from": "en10",
+              "to": [
+                "s05"
+              ]
+            }
+          ]
+        }
+      ],
+      "dashboards": [
+        {
+          "key": "db_training",
+          "title": "培训报名统计",
+          "description": "汇总培训报名总量、签到状态分布、各场次报名人数与各部门报名人数，用于培训组织者日常跟进",
+          "widgets": [
+            {
+              "key": "w_total_enroll",
+              "title": "报名总数",
+              "type": "metric",
+              "table": "enrollments",
+              "aggregate": "count"
+            },
+            {
+              "key": "w_employee_total",
+              "title": "员工总数",
+              "type": "metric",
+              "table": "employees",
+              "aggregate": "count"
+            },
+            {
+              "key": "w_open_sessions",
+              "title": "报名中场次数",
+              "type": "metric",
+              "table": "training_sessions",
+              "aggregate": "count",
+              "view": "open_sessions"
+            },
+            {
+              "key": "w_checkin_dist",
+              "title": "签到状态分布",
+              "type": "donut",
+              "table": "enrollments",
+              "group": "checkin_status",
+              "aggregate": "count"
+            },
+            {
+              "key": "w_session_enroll",
+              "title": "各场次报名人数",
+              "type": "bar",
+              "table": "enrollments",
+              "group": "session_name_lookup",
+              "aggregate": "count"
+            },
+            {
+              "key": "w_dept_enroll",
+              "title": "各部门报名人数",
+              "type": "bar",
+              "table": "enrollments",
+              "group": "employee_dept_lookup",
+              "aggregate": "count"
+            }
+          ]
+        }
+      ],
+      "changes": []
+    },
+    "counts": {
+      "tables": 3,
+      "fields": 23,
+      "records": 23,
+      "relations": 2,
+      "views": 9,
+      "dashboards": 1
+    },
+    "changed": [
+      "name",
+      "description",
+      "goals",
+      "assumptions",
+      "generateSamples",
+      "tables",
+      "relations",
+      "dashboards",
+      "changes"
+    ],
+    "confirmation": null
+  },
+  "execution": "RAN",
+  "evidence": {
+    "initial": [],
+    "apps": [],
+    "audit": [],
+    "calls": [
+      {
+        "name": "whoami",
+        "args": {},
+        "at": "2026-12-07T02:22:21.376Z"
+      },
+      {
+        "name": "listBases",
+        "args": {
+          "workspaceId": "pilot-create"
+        },
+        "at": "2026-12-07T02:22:38.733Z"
+      }
+    ]
+  },
+  "faults": [],
+  "entries": []
+}

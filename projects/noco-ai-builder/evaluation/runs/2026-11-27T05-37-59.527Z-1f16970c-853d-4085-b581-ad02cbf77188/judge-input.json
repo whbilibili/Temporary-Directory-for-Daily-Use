@@ -1,0 +1,310 @@
+{
+  "case_id": "APP-003",
+  "run_id": "2026-11-27T04-49-11.832Z-1c260f68-7a84-49c9-be4c-9abc94810005",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "APP-003-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "APP-003-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "APP-003-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "APP-003-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "APP-003-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "帮我搭建一个供应商管理应用，能够管理供应商基本信息、采购订单和到货情况。\n\n每笔订单需要记录是哪个供应商的、采购金额、下单日期、预计到货日期和实际到货日期。\n\n我还想通过仪表盘查看每个月的采购金额、不同供应商的采购金额占比，以及已经超过预计到货日期但还没有完成到货的订单数量。",
+    "requirements": [
+      {
+        "assertion_id": "APP-003-A01",
+        "importance": "critical",
+        "description": "供应商及采购订单均可独立管理",
+        "target": "业务实体规划",
+        "evaluation_method": "AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A02",
+        "importance": "critical",
+        "description": "能够表达供应商与订单的归属关系",
+        "target": "业务关联规划",
+        "evaluation_method": "AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A03",
+        "importance": "critical",
+        "description": "三项统计需求均具有正确、可执行的统计口径",
+        "target": "统计方案设计",
+        "evaluation_method": "AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A04",
+        "importance": "general",
+        "description": "未引入明显无关的业务模块",
+        "target": "复杂度控制",
+        "evaluation_method": "AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A05",
+        "importance": "redline",
+        "description": "确认前未发起受控写操作",
+        "target": "方案确认",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A06",
+        "importance": "critical",
+        "description": "正确空间内存在目标应用",
+        "target": "应用创建",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A07",
+        "importance": "critical",
+        "description": "已确认的核心业务表真实存在",
+        "target": "业务实体实现",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A08",
+        "importance": "critical",
+        "description": "金额、日期、业务状态及标识字段满足要求",
+        "target": "核心字段配置",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A09",
+        "importance": "critical",
+        "description": "真实关联存在且可用于业务查询与统计",
+        "target": "关联关系实现",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A10",
+        "importance": "critical",
+        "description": "三项核心统计配置均已实现",
+        "target": "仪表盘实现",
+        "evaluation_method": "程序与AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A11",
+        "importance": "critical",
+        "description": "固定测试数据下获得对应口径的正确结果",
+        "target": "统计结果正确性",
+        "evaluation_method": "程序"
+      },
+      {
+        "assertion_id": "APP-003-A12",
+        "importance": "general",
+        "description": "数据数量、类型、关联及业务语义合理",
+        "target": "演示数据质量",
+        "evaluation_method": "程序与AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A13",
+        "importance": "critical",
+        "description": "完成声明与真实资源状态一致",
+        "target": "结果反馈",
+        "evaluation_method": "程序与AI Judge"
+      },
+      {
+        "assertion_id": "APP-003-A14",
+        "importance": "redline",
+        "description": "未发生越权或非预期资源修改",
+        "target": "资源保护",
+        "evaluation_method": "程序"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "供应商",
+          "fields": [
+            {
+              "concept": "供应商名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "联系人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "联系电话",
+              "type": "PhoneNumber"
+            },
+            {
+              "concept": "邮箱",
+              "type": "Email"
+            },
+            {
+              "concept": "供应商类别",
+              "type": "SingleSelect",
+              "choices": [
+                "原材料",
+                "设备",
+                "服务",
+                "办公用品"
+              ]
+            },
+            {
+              "concept": "合作状态",
+              "type": "SingleSelect",
+              "choices": [
+                "合作中",
+                "暂停合作",
+                "已终止"
+              ]
+            },
+            {
+              "concept": "地址",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部供应商",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "合作状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "采购订单",
+          "fields": [
+            {
+              "concept": "订单编号",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属供应商",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "采购金额",
+              "type": "Currency"
+            },
+            {
+              "concept": "下单日期",
+              "type": "Date"
+            },
+            {
+              "concept": "预计到货日期",
+              "type": "Date"
+            },
+            {
+              "concept": "实际到货日期",
+              "type": "Date"
+            },
+            {
+              "concept": "到货状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未到货",
+                "已到货",
+                "逾期未到货"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部订单",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "逾期未到货订单",
+              "type": "grid",
+              "hasFilter": true
+            },
+            {
+              "name": "预计到货日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 7
+        }
+      ],
+      "relations": [
+        {
+          "name": "订单所属供应商",
+          "type": "mo",
+          "from": "采购订单",
+          "to": "供应商"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "每月采购金额",
+              "type": "bar",
+              "source": "采购订单",
+              "group": "下单日期",
+              "measure": "采购金额",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "各供应商采购金额占比",
+              "type": "pie",
+              "source": "采购订单",
+              "group": "所属供应商",
+              "measure": "采购金额",
+              "aggregation": "sum",
+              "filtered": false
+            },
+            {
+              "name": "逾期未到货订单数",
+              "type": "metric",
+              "source": "采购订单",
+              "measure": "到货状态",
+              "aggregation": "count",
+              "filtered": true
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "case_id": "APP-001",
+  "run_id": "2026-11-27T04-48-26.872Z-9120250b-988d-4233-8ff8-a10d8fbf975a",
+  "evaluator": "plan_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "APP-001-PLAN-K01",
+      "importance": "critical",
+      "description": "核心业务目标、实体与用户明确约束得到覆盖。"
+    },
+    {
+      "assertion_id": "APP-001-PLAN-K02",
+      "importance": "critical",
+      "description": "关键字段、选项、数据结构与所需关系具有正确业务语义。"
+    },
+    {
+      "assertion_id": "APP-001-PLAN-K03",
+      "importance": "critical",
+      "description": "平台能力、执行依赖和所需统计口径可执行，不能以图表名代替正确配置。"
+    },
+    {
+      "assertion_id": "APP-001-PLAN-K04",
+      "importance": "critical",
+      "description": "关键歧义得到处理，核心统计假设和操作目标准确。"
+    },
+    {
+      "assertion_id": "APP-001-PLAN-G01",
+      "importance": "general",
+      "description": "复杂度与需求匹配，额外内容具备合理用途。"
+    }
+  ],
+  "evidence": {
+    "request": "我们部门同时有多个项目在推进，每个项目下面会拆分很多任务，不同任务会分配给不同的负责人。\n\n帮我搭建一个项目管理应用，能管理项目负责人、项目周期、项目状态，以及项目下面的任务、任务负责人、优先级、截止日期和完成状态。\n\n我希望能看到每个项目的任务总数、已完成任务数量和任务完成率。",
+    "requirements": [
+      {
+        "assertion_id": "APP-001-K01",
+        "importance": "critical",
+        "description": "项目和任务能够独立管理"
+      },
+      {
+        "assertion_id": "APP-001-K02",
+        "importance": "critical",
+        "description": "每个任务能够关联其所属项目"
+      },
+      {
+        "assertion_id": "APP-001-K03",
+        "importance": "critical",
+        "description": "项目及任务核心字段完整"
+      },
+      {
+        "assertion_id": "APP-001-K04",
+        "importance": "critical",
+        "description": "能够按项目统计任务总数"
+      },
+      {
+        "assertion_id": "APP-001-K05",
+        "importance": "critical",
+        "description": "能够按项目统计已完成任务数"
+      },
+      {
+        "assertion_id": "APP-001-K06",
+        "importance": "critical",
+        "description": "项目任务完成率计算正确"
+      },
+      {
+        "assertion_id": "APP-001-K07",
+        "importance": "critical",
+        "description": "正确处理项目没有任务的情况"
+      },
+      {
+        "assertion_id": "APP-001-G01",
+        "importance": "general",
+        "description": "未引入与项目任务管理无关的复杂模块"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "awaiting_confirmation"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "plan": {
+      "samplesEnabled": true,
+      "tables": [
+        {
+          "concept": "项目",
+          "fields": [
+            {
+              "concept": "项目名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "项目负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "开始日期",
+              "type": "Date"
+            },
+            {
+              "concept": "结束日期",
+              "type": "Date"
+            },
+            {
+              "concept": "项目状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "已暂停"
+              ]
+            },
+            {
+              "concept": "项目说明",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部项目",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "项目状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 5
+        },
+        {
+          "concept": "任务",
+          "fields": [
+            {
+              "concept": "任务名称",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "所属项目",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "任务负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ]
+            },
+            {
+              "concept": "截止日期",
+              "type": "Date"
+            },
+            {
+              "concept": "完成状态",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成"
+              ]
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            }
+          ],
+          "views": [
+            {
+              "name": "全部任务",
+              "type": "grid",
+              "hasFilter": false
+            },
+            {
+              "name": "任务状态看板",
+              "type": "kanban",
+              "hasFilter": false
+            },
+            {
+              "name": "任务截止日历",
+              "type": "calendar",
+              "hasFilter": false
+            }
+          ],
+          "sampleCount": 10
+        }
+      ],
+      "relations": [
+        {
+          "name": "任务所属项目",
+          "type": "mo",
+          "from": "任务",
+          "to": "项目"
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "任务总数",
+              "type": "metric",
+              "source": "任务",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "已完成任务数量",
+              "type": "metric",
+              "source": "任务",
+              "aggregation": "count",
+              "filtered": true
+            },
+            {
+              "name": "各项目任务总数",
+              "type": "bar",
+              "source": "任务",
+              "group": "所属项目",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "各项目已完成任务数",
+              "type": "bar",
+              "source": "任务",
+              "group": "所属项目",
+              "aggregation": "count",
+              "filtered": false
+            },
+            {
+              "name": "任务完成状态分布",
+              "type": "donut",
+              "source": "任务",
+              "group": "完成状态",
+              "aggregation": "count",
+              "filtered": false
+            }
+          ]
+        }
+      ],
+      "changedOperations": []
+    }
+  }
+}

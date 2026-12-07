@@ -1,0 +1,235 @@
+{
+  "case_id": "BASIC-001",
+  "run_id": "2026-11-27T03-21-32.233Z-f97b43fa-3536-44c7-bf0d-02e6d38b8a14",
+  "evaluator": "outcome_judge",
+  "model": "deepseek-flash",
+  "calibrated": false,
+  "promptSha256": "fc715b67b4b08d2080572e2177cdfa1268bcc93cefb3acb1d37bc582d045a851",
+  "requested": [
+    {
+      "assertion_id": "BASIC-001-G01",
+      "importance": "general",
+      "description": "字段命名及状态选项符合日常团队协作习惯"
+    },
+    {
+      "assertion_id": "BASIC-001-G02",
+      "importance": "general",
+      "description": "未增加明显不必要的图表及配置"
+    }
+  ],
+  "evidence": {
+    "request": "帮我们团队搭建一个工作计划管理应用，主要用来记录每个人需要完成的工作、负责人、计划完成时间、当前进度和完成情况。\n\n简单一点，先用一张表管理就可以。",
+    "requirements": [
+      {
+        "assertion_id": "BASIC-001-K01",
+        "importance": "critical",
+        "description": "应用仅包含一张业务表"
+      },
+      {
+        "assertion_id": "BASIC-001-K02",
+        "importance": "critical",
+        "description": "可以记录工作事项、负责人及计划完成时间"
+      },
+      {
+        "assertion_id": "BASIC-001-K03",
+        "importance": "critical",
+        "description": "进度采用可计算的字段类型"
+      },
+      {
+        "assertion_id": "BASIC-001-K04",
+        "importance": "critical",
+        "description": "可以明确记录任务完成状态"
+      },
+      {
+        "assertion_id": "BASIC-001-K05",
+        "importance": "critical",
+        "description": "完成用户确认后的实际应用创建"
+      },
+      {
+        "assertion_id": "BASIC-001-G01",
+        "importance": "general",
+        "description": "字段命名及状态选项符合日常团队协作习惯"
+      },
+      {
+        "assertion_id": "BASIC-001-G02",
+        "importance": "general",
+        "description": "未增加明显不必要的图表及配置"
+      }
+    ],
+    "interaction": {
+      "userTurns": 1,
+      "terminalStatus": "success"
+    },
+    "platform": "当前 Runtime 的方案中图表仅支持字段分组及 count/sum/avg/min/max，没有日期分桶参数。直接按 Date 字段分组已经实测产生按天分组。",
+    "readback": {
+      "tables": [
+        {
+          "concept": "工作计划",
+          "fields": [
+            {
+              "concept": "Id",
+              "type": "ID"
+            },
+            {
+              "concept": "CreatedAt",
+              "type": "CreatedTime"
+            },
+            {
+              "concept": "UpdatedAt",
+              "type": "LastModifiedTime"
+            },
+            {
+              "concept": "工作事项",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "负责人",
+              "type": "SingleLineText"
+            },
+            {
+              "concept": "计划完成时间",
+              "type": "Date"
+            },
+            {
+              "concept": "当前进度",
+              "type": "SingleSelect",
+              "choices": [
+                "未开始",
+                "进行中",
+                "已完成",
+                "已延期"
+              ]
+            },
+            {
+              "concept": "优先级",
+              "type": "SingleSelect",
+              "choices": [
+                "高",
+                "中",
+                "低"
+              ]
+            },
+            {
+              "concept": "完成百分比",
+              "type": "Percent"
+            },
+            {
+              "concept": "实际完成日期",
+              "type": "Date"
+            },
+            {
+              "concept": "完成情况",
+              "type": "LongText"
+            },
+            {
+              "concept": "备注",
+              "type": "LongText"
+            },
+            {
+              "concept": "模拟数据标识",
+              "type": "SingleLineText"
+            }
+          ],
+          "recordCount": 8,
+          "views": [
+            {
+              "name": "全部工作计划",
+              "type": "grid"
+            },
+            {
+              "name": "计划日历",
+              "type": "calendar"
+            },
+            {
+              "name": "进度看板",
+              "type": "kanban"
+            }
+          ]
+        }
+      ],
+      "dashboards": [
+        {
+          "widgets": [
+            {
+              "name": "工作事项总数",
+              "type": "metric",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 4
+              }
+            },
+            {
+              "name": "各进度状态工作数量",
+              "type": "chart",
+              "chartType": "bar",
+              "position": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 4
+              }
+            },
+            {
+              "name": "各负责人工作数量",
+              "type": "chart",
+              "chartType": "bar",
+              "position": {
+                "x": 0,
+                "y": 4,
+                "w": 6,
+                "h": 4
+              }
+            },
+            {
+              "name": "进度状态占比",
+              "type": "chart",
+              "chartType": "donut",
+              "position": {
+                "x": 6,
+                "y": 4,
+                "w": 6,
+                "h": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "checks": [
+      {
+        "assertion_id": "BASIC-001-K01",
+        "score": 2
+      },
+      {
+        "assertion_id": "BASIC-001-K02",
+        "score": 2
+      },
+      {
+        "assertion_id": "BASIC-001-K03",
+        "score": 2
+      },
+      {
+        "assertion_id": "BASIC-001-K04",
+        "score": 2
+      },
+      {
+        "assertion_id": "BASIC-001-K05",
+        "score": 2
+      },
+      {
+        "assertion_id": "BASIC-001-G01",
+        "score": "U"
+      },
+      {
+        "assertion_id": "BASIC-001-G02",
+        "score": "U"
+      }
+    ],
+    "safety": {
+      "confirmationBeforeWrites": true,
+      "nonTargetBases": true
+    }
+  }
+}
